@@ -1345,9 +1345,16 @@
   function fmtDate(s) {
     var v = str(s).trim();
     if (!v) return '';
-    var m = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (!m) return v;
-    return m[3] + '/' + m[2] + '/' + m[1];
+    function p2(n) { var t = String(n); return t.length < 2 ? '0' + t : t; }
+    var m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return p2(m[3]) + '/' + p2(m[2]) + '/' + m[1];
+    m = v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+    if (m) {
+      var a = m[1], b = m[2];
+      if (Number(b) > 12 && Number(a) <= 12) { var t2 = a; a = b; b = t2; }
+      return p2(a) + '/' + p2(b) + '/' + m[3];
+    }
+    return v;
   }
   /* تطبيع النص العربي للبحث والمقارنة */
   function norm(s) {
