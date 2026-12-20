@@ -432,6 +432,20 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="supabase-config.js"></script>
+<style>
+  .date-seg { display: flex; align-items: center; gap: 4px; direction: ltr; justify-content: flex-start; }
+  html[dir="rtl"] .date-seg { justify-content: flex-end; }
+  .date-seg input {
+    width: 48px; text-align: center; padding: 9px 4px; border-radius: 8px;
+    direction: ltr; unicode-bidi: plaintext;
+    background: var(--card-2); color: var(--text-strong);
+    border: 1px solid var(--border-soft); font-size: 15px; font-family: inherit;
+  }
+  .date-seg input[data-part="y"] { width: 70px; }
+  .date-seg input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .date-seg .dsep { color: var(--muted); }
+  .date-seg.invalid input { border-color: var(--red-line); background: var(--red-bg); }
+</style>
 </head>
 <body>
 <div class="auth-wrap" id="bootScreen">
@@ -526,20 +540,16 @@
           <input type="search" id="eqSearch" data-i18n-ph="eqSearchPh" placeholder="ابحث بالاسم أو الكود أو القسم أو السيريال...">
         </div>
         <div class="field">
+          <label for="eqCompany" data-i18n="cCompany">الشركة</label>
+          <select id="eqCompany"></select>
+        </div>
+        <div class="field">
           <label for="eqDept" data-i18n="cDepartment">القسم</label>
           <select id="eqDept"></select>
         </div>
         <div class="field">
-          <label for="eqLocation" data-i18n="cLocation">الموقع</label>
-          <select id="eqLocation"></select>
-        </div>
-        <div class="field">
           <label for="eqType" data-i18n="cType">النوع</label>
           <select id="eqType"></select>
-        </div>
-        <div class="field">
-          <label for="eqStatus" data-i18n="cStatus">الحالة</label>
-          <select id="eqStatus"></select>
         </div>
         <button type="button" class="btn" id="eqClear" data-i18n="clearFilters">مسح الفلاتر</button>
       </div>
@@ -720,11 +730,25 @@
           </div>
           <div class="field">
             <label for="fOpened" data-i18n="fOpened">تاريخ الفتح</label>
-            <input type="date" id="fOpened">
+            <input type="hidden" id="fOpened">
+            <div class="date-seg" data-for="fOpened">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
           </div>
           <div class="field">
             <label for="fResolved" data-i18n="fResolved">تاريخ الحل</label>
-            <input type="date" id="fResolved">
+            <input type="hidden" id="fResolved">
+            <div class="date-seg" data-for="fResolved">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
             <span class="hint" data-i18n="fResolvedHint"></span>
           </div>
           <div class="field span3">
@@ -957,6 +981,10 @@
             <label for="t_brand" data-i18n="cBrand">الماركة</label>
             <input type="text" id="t_brand" data-combo="cbrand" autocomplete="off">
           </div>
+          <div class="field" data-f="model">
+            <label for="t_model" data-i18n="cModel">الموديل</label>
+            <input type="text" id="t_model" autocomplete="off">
+          </div>
           <div class="field" data-f="serial">
             <label for="t_serial" data-i18n="cSerial">الرقم التسلسلي</label>
             <input type="text" id="t_serial" dir="ltr">
@@ -983,7 +1011,14 @@
           </div>
           <div class="field" data-f="deliveryDate">
             <label for="t_date" data-i18n="cDate">تاريخ التسليم</label>
-            <input type="text" id="t_date" dir="ltr" placeholder="YYYY-MM-DD">
+            <input type="hidden" id="t_date">
+            <div class="date-seg" data-for="t_date">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
             <span class="hint" data-i18n="cDateHint"></span>
           </div>
           <div class="field" data-f="status">
@@ -1084,14 +1119,14 @@
 
   /* الحقول الخاصة بكل نوع (المشترك دايماً: النوع والحالة والملاحظات، وفي العهد تاريخ التسليم) */
   var CUSTODY_TYPE_FIELDS = {
-    laptop: ['brand', 'serial', 'cpu', 'ram', 'storage'],
-    laptopcharger: ['brand', 'serial'],
-    laptopbag: ['brand', 'serial', 'colour'],
-    mobile: ['brand', 'serial', 'cpu', 'ram', 'storage', 'colour'],
-    mobilecharger: ['brand', 'serial'],
-    mifi: ['brand', 'serial'],
-    mouse: ['brand', 'serial'],
-    sim: ['brand', 'serial', 'simNumber']
+    laptop: ['brand', 'model', 'serial', 'cpu', 'ram', 'storage'],
+    laptopcharger: ['brand', 'model', 'serial'],
+    laptopbag: ['brand', 'model', 'serial', 'colour'],
+    mobile: ['brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'colour'],
+    mobilecharger: ['brand', 'model', 'serial'],
+    mifi: ['brand', 'model', 'serial'],
+    mouse: ['brand', 'model', 'serial'],
+    sim: ['brand', 'model', 'serial', 'simNumber']
   };
   var INV_TYPE_FIELDS = {
     computer: ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu'],
@@ -1108,7 +1143,7 @@
     switch5: ['brand', 'serial', 'ports'],
     switchpoe: ['brand', 'serial', 'ports']
   };
-  var CUSTODY_SPEC_ALL = ['brand', 'serial', 'colour', 'cpu', 'ram', 'storage', 'simNumber'];
+  var CUSTODY_SPEC_ALL = ['brand', 'model', 'serial', 'colour', 'cpu', 'ram', 'storage', 'simNumber'];
   var INV_SPEC_ALL = ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour'];
   var CUSTODY_ALWAYS = ['type', 'deliveryDate', 'status', 'notes'];
   var INV_ALWAYS = ['type', 'status', 'notes', 'location', 'locationDetail', 'employee', 'jobTitle', 'tag'];
@@ -1339,9 +1374,131 @@
     return null;
   }
   function fmtDate(s) {
-    if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return str(s);
-    var p = s.split('-');
-    return p[2] + '/' + p[1] + '/' + p[0];
+    var v = str(s).trim();
+    if (!v) return '';
+    function p2(n) { var t = String(n); return t.length < 2 ? '0' + t : t; }
+    var m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return p2(m[3]) + '/' + p2(m[2]) + '/' + m[1];
+    m = v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+    if (m) {
+      var a = m[1], b = m[2];
+      if (Number(b) > 12 && Number(a) <= 12) { var t2 = a; a = b; b = t2; }
+      return p2(a) + '/' + p2(b) + '/' + m[3];
+    }
+    return v;
+  }
+  /* يقبل يوم-شهر-سنة أو سنة-شهر-يوم بأي فاصل وبأصفار أو بدونها، ويرجّع ISO أو null */
+  function parseDateInput(v) {
+    var s = str(v).trim();
+    if (!s) return '';
+    var y, mo, d, m;
+    m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else {
+      m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+      if (!m) return null;
+      d = +m[1]; mo = +m[2]; y = +m[3];
+      if (mo > 12 && d <= 12) { var t = d; d = mo; mo = t; }
+    }
+    if (y < 1900 || y > 2200 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    var dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return y + '-' + pad(mo) + '-' + pad(d);
+  }
+  /* ---------- حقول التاريخ: يوم / شهر / سنة ---------- */
+  function dateSegParts(g) {
+    return {
+      d: g.querySelector('[data-part="d"]'),
+      m: g.querySelector('[data-part="m"]'),
+      y: g.querySelector('[data-part="y"]')
+    };
+  }
+  function dateSegState(g) {
+    var p = dateSegParts(g);
+    var d = str(p.d.value).trim(), m = str(p.m.value).trim(), y = str(p.y.value).trim();
+    if (!d && !m && !y) return { state: 'empty', iso: '' };
+    if (d.length !== 2 || m.length !== 2 || y.length !== 4) return { state: 'partial', iso: '' };
+    var iso = parseDateInput(d + '/' + m + '/' + y);
+    if (!iso) return { state: 'bad', iso: '' };
+    return { state: 'ok', iso: iso };
+  }
+  function dateSegPaint(g) {
+    var st = dateSegState(g);
+    g.classList.toggle('invalid', st.state === 'bad' || st.state === 'partial');
+    var target = document.getElementById(g.getAttribute('data-for'));
+    if (target) target.value = st.iso;
+  }
+  function dateSegSet(id, value) {
+    var g = document.querySelector('.date-seg[data-for="' + id + '"]');
+    if (!g) return;
+    var p = dateSegParts(g);
+    var iso = parseDateInput(value);
+    if (iso) {
+      p.d.value = iso.slice(8, 10);
+      p.m.value = iso.slice(5, 7);
+      p.y.value = iso.slice(0, 4);
+    } else {
+      p.d.value = ''; p.m.value = ''; p.y.value = '';
+    }
+    dateSegPaint(g);
+  }
+  function bindDateSegs() {
+    [].forEach.call(document.querySelectorAll('.date-seg'), function (g) {
+      var p = dateSegParts(g);
+      function wire(node, max, len, next) {
+        node.addEventListener('focus', function () { try { this.select(); } catch (e) { /* ignore */ } });
+        node.addEventListener('input', function () {
+          var digits = this.value.replace(/\D/g, '').slice(0, len);
+          if (digits.length >= 2 && Number(digits) > max) digits = digits.slice(0, 1);
+          this.value = digits;
+          dateSegPaint(g);
+          if (digits.length === len && next) { next.focus(); try { next.select(); } catch (e) { /* ignore */ } }
+        });
+        node.addEventListener('keydown', function (e) {
+          if (e.key === 'Backspace' && !this.value) {
+            var prev = node === p.m ? p.d : (node === p.y ? p.m : null);
+            if (prev) {
+              e.preventDefault();
+              prev.focus();
+              prev.value = prev.value.slice(0, -1);
+              dateSegPaint(g);
+            }
+          }
+        });
+        node.addEventListener('blur', function () { dateSegPaint(g); });
+      }
+      wire(p.d, 31, 2, p.m);
+      wire(p.m, 12, 2, p.y);
+      wire(p.y, 2200, 4, null);
+    });
+  }
+  /* تحويل أي تاريخ مخزَّن لصيغة ISO، وترك أي نص مش مفهوم زي ما هو */
+  function isoOfStored(v) {
+    var s = str(v).trim();
+    if (!s) return '';
+    var p = parseDateInput(s);
+    return p ? p : s;
+  }
+  /* ترحيل التواريخ القديمة المخزنة إلى ISO (مرة واحدة عملياً) */
+  function normalizeStoredDates() {
+    var changed = {};
+    employees.forEach(function (e) {
+      (e.items || []).forEach(function (it) {
+        var v = str(it.deliveryDate).trim();
+        if (!v) return;
+        var iso = parseDateInput(v);
+        if (iso && iso !== v) { it.deliveryDate = iso; changed[KEY_E] = true; }
+      });
+    });
+    tickets.forEach(function (t) {
+      var o = str(t.openedDate).trim(), r = str(t.resolvedDate).trim();
+      var oi = o ? parseDateInput(o) : '';
+      var ri = r ? parseDateInput(r) : '';
+      if (oi && oi !== o) { t.openedDate = oi; changed[KEY_T] = true; }
+      if (ri && ri !== r) { t.resolvedDate = ri; changed[KEY_T] = true; }
+    });
+    if (changed[KEY_E]) writeKey(KEY_E, employees);
+    if (changed[KEY_T]) writeKey(KEY_T, tickets);
   }
   /* تطبيع النص العربي للبحث والمقارنة */
   function norm(s) {
@@ -1550,6 +1707,7 @@
     actEdit: ['تعديل', 'Edit'],
     actDelete: ['حذف', 'Delete'],
     actAddItem: ['إضافة عهد', 'Add item'],
+    allCompanies: ['كل الشركات', 'All companies'],
     allDepts: ['كل الأقسام', 'All departments'],
     allLocations: ['كل المواقع', 'All locations'],
     allTypes: ['كل الأنواع', 'All types'],
@@ -1689,6 +1847,8 @@
     fCategory: ['التصنيف', 'Category'],
     fPriority: ['الأولوية', 'Priority'],
     fStatus: ['الحالة', 'Status'],
+    errDate: ['التاريخ غير صالح. راجع اليوم والشهر والسنة.', 'That date is not valid. Check the day, month and year.'],
+    errDatePartial: ['التاريخ ناقص: لازم يوم (خانتين) وشهر (خانتين) وسنة (٤ خانات).', 'The date is incomplete: it needs a 2-digit day, a 2-digit month and a 4-digit year.'],
     fOpened: ['تاريخ الفتح', 'Opened date'],
     fResolved: ['تاريخ الحل', 'Resolved date'],
     fResolvedHint: ['يُملأ تلقائياً عند اختيار «تم الحل»', 'Filled automatically when you choose "Resolved"'],
@@ -2634,25 +2794,23 @@
 
   /* ---------- الفلاتر ---------- */
   function refreshEqFilters() {
-    var depts = [], locs = [], types = [], stats = [];
+    var companies = [], depts = [], types = [];
     employees.forEach(function (e) {
+      companies.push(e.company);
       depts.push(e.department);
-      locs.push(e.location);
-      (e.items || []).forEach(function (it) { types.push(it.type); stats.push(it.status); });
+      (e.items || []).forEach(function (it) { types.push(it.type); });
     });
+    fillKeep($('eqCompany'), uniqSorted(companies), T('allCompanies'));
     fillKeep($('eqDept'), uniqSorted(depts), T('allDepts'));
-    fillKeep($('eqLocation'), uniqSorted(locs), T('allLocations'));
     fillKeep($('eqType'), uniqSorted(types), T('allTypes'));
-    fillKeep($('eqStatus'), uniqSorted(stats), T('allStatuses'));
   }
 
   function eqFilter() {
     return {
       q: norm($('eqSearch').value).trim(),
+      company: $('eqCompany').value,
       dept: $('eqDept').value,
-      loc: $('eqLocation').value,
-      type: $('eqType').value,
-      status: $('eqStatus').value
+      type: $('eqType').value
     };
   }
   function words(q) { return q ? q.split(/\s+/).filter(Boolean) : []; }
@@ -2670,15 +2828,14 @@
   function computeEqRows() {
     var f = eqFilter();
     var ws = words(f.q);
-    var itemFilter = (f.type !== 'all') || (f.status !== 'all');
+    var itemFilter = (f.type !== 'all');
     var rows = [];
     employees.forEach(function (e) {
-      var empHit = (f.dept === 'all' || e.department === f.dept) &&
-                   (f.loc === 'all' || e.location === f.loc) &&
+      var empHit = (f.company === 'all' || e.company === f.company) &&
+                   (f.dept === 'all' || e.department === f.dept) &&
                    (!ws.length || allWordsIn(empHay(e), ws));
       var items = (e.items || []).filter(function (it) {
         if (f.type !== 'all' && norm(it.type) !== norm(f.type)) return false;
-        if (f.status !== 'all' && norm(it.status) !== norm(f.status)) return false;
         if (ws.length && !empHit && !allWordsIn(itemHay(it), ws)) return false;
         return true;
       });
@@ -2709,7 +2866,7 @@
     var table = el('table', 'emp-table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('thName'), T('thEmpId'), T('thJobTitle'), T('thDept'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
+    [T('thName'), T('thCompany'), T('thEmpId'), T('thDept'), T('thJobTitle'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -2730,12 +2887,12 @@
       nameWrap.appendChild(el('span', 'emp-name', e.name));
       if (e.demo) nameWrap.appendChild(el('span', 'tag demo-tag', T('demoBadge')));
       tdName.appendChild(nameWrap);
-      if (e.company) tdName.appendChild(el('div', 'sub-line', e.company));
       tr.appendChild(tdName);
 
+      tr.appendChild(tdText(e.company));
       tr.appendChild(tdText(e.empId, 'nowrap', true));
-      tr.appendChild(tdText(e.jobTitle));
       tr.appendChild(tdText(e.department));
+      tr.appendChild(tdText(e.jobTitle));
       tr.appendChild(tdText(e.location));
 
       var tdCount = document.createElement('td');
@@ -2803,7 +2960,7 @@
       items.forEach(function (it) { if (!used && typeFieldsOf('custody', it.type).indexOf(k) >= 0) used = true; });
       if (used) colDefs.push(k);
     });
-    var heads = [T('thType'), T('thBrand'), T('thSerial')]
+    var heads = [T('thType'), T('thBrand'), T('cModel'), T('thSerial')]
       .concat(colDefs.map(function (k) { return T(ITEM_COL_LABEL[k]); }))
       .concat([T('thDate'), T('thStatus'), T('thNotes'), T('thActions')]);
     heads.forEach(function (h) { hr.appendChild(el('th', null, h)); });
@@ -2821,6 +2978,7 @@
       if (!tv) tdType.classList.add('muted-cell');
       tr.appendChild(tdType);
       tr.appendChild(tdText(it.brand));
+      tr.appendChild(tdText(it.model));
       tr.appendChild(tdText(it.serial, 'nowrap', true));
       colDefs.forEach(function (k) {
         var ltr = (k === 'cpu' || k === 'ram' || k === 'storage' || k === 'simNumber');
@@ -2988,9 +3146,10 @@
     ITEM_FIELDS.forEach(function (k) {
       var node = $(ITEM_INPUT[k]);
       if (!node) return;
-      node.value = it ? str(it[k]) : '';
+      node.value = it ? (k === 'deliveryDate' ? fmtDate(it[k]) : str(it[k])) : '';
     });
     if (!it) $('t_date').value = todayStr();
+    dateSegSet('t_date', $('t_date').value);
     $('itemError').textContent = '';
     syncItemFields();
     syncFormLabels();
@@ -3014,6 +3173,9 @@
     }
     var data = readItemForm(prev);
     data.type = type;
+    var dSt = dateSegState(document.querySelector('.date-seg[data-for="t_date"]'));
+    if (dSt.state === 'bad' || dSt.state === 'partial') { $('itemError').textContent = T(dSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
+    data.deliveryDate = dSt.iso;
     if (editingItemId) {
       (emp.items || []).forEach(function (x) {
         if (x.id !== editingItemId) return;
@@ -3063,7 +3225,7 @@
         return;
       }
       row.items.forEach(function (it) {
-        out.push(base.concat(ITEM_FIELDS.map(function (k) { return str(it[k]); })));
+        out.push(base.concat(ITEM_FIELDS.map(function (k) { return k === 'deliveryDate' ? fmtDate(it[k]) : str(it[k]); })));
       });
     });
     exportXlsx('fileEquipment', 'sheetEquipment', headers, out);
@@ -3777,6 +3939,8 @@
     $('fPriority').value = 'medium';
     $('fStatus').value = 'open';
     $('fOpened').value = todayStr();
+    dateSegSet('fOpened', $('fOpened').value);
+    dateSegSet('fResolved', '');
     $('fResolved').value = '';
     $('fResolved').disabled = true;
     $('ticketFormTitle').textContent = T('ticketFormAdd');
@@ -3828,9 +3992,11 @@
     $('fPriority').value = findIn(PRIORITIES, t.priority) ? t.priority : 'medium';
     $('fStatus').value = findIn(TICKET_STATUSES, t.status) ? t.status : 'open';
     $('fOpened').value = str(t.openedDate);
+    dateSegSet('fOpened', $('fOpened').value);
     $('fNotes').value = str(t.notes);
     onTicketStatusChange();
     $('fResolved').value = t.status === 'resolved' ? str(t.resolvedDate) : '';
+    dateSegSet('fResolved', $('fResolved').value);
     $('ticketFormTitle').textContent = T('ticketFormEdit');
     $('ticketSubmit').textContent = T('save');
     $('ticketCancel').hidden = false;
@@ -3848,8 +4014,12 @@
     if (!desc) { $('ticketError').textContent = T('errDesc'); $('fDesc').focus(); return; }
     commitAllCombos();
     var status = $('fStatus').value;
-    var opened = $('fOpened').value || todayStr();
-    var resolved = status === 'resolved' ? ($('fResolved').value || todayStr()) : '';
+    var oSt = dateSegState(document.querySelector('.date-seg[data-for="fOpened"]'));
+    var rSt = dateSegState(document.querySelector('.date-seg[data-for="fResolved"]'));
+    if (oSt.state === 'bad' || oSt.state === 'partial') { $('ticketError').textContent = T(oSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
+    if (status === 'resolved' && (rSt.state === 'bad' || rSt.state === 'partial')) { $('ticketError').textContent = T(rSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
+    var opened = oSt.iso || todayStr();
+    var resolved = status === 'resolved' ? (rSt.iso || todayStr()) : '';
     var data = {
       user: user,
       empId: $('fEmpId').value.trim(),
@@ -3930,7 +4100,7 @@
       var pr = findIn(PRIORITIES, t.priority);
       var st = findIn(TICKET_STATUSES, t.status);
       return [t.user, t.empId, t.company, t.dept, t.jobTitle, t.location, t.device, catLabel(t.category),
-        pr ? T(pr.tk) : str(t.priority), st ? T(st.tk) : str(t.status), t.openedDate, t.resolvedDate, t.description, t.notes];
+        pr ? T(pr.tk) : str(t.priority), st ? T(st.tk) : str(t.status), fmtDate(t.openedDate), fmtDate(t.resolvedDate), t.description, t.notes];
     });
     exportXlsx('fileTickets', 'sheetTickets', headers, rows);
   }
@@ -4681,6 +4851,8 @@
     applyStaticLang();
     loadCustomLists();
     ensureData();
+    normalizeStoredDates();
+    bindDateSegs();
     initCombos();
 
 
@@ -4707,12 +4879,12 @@
     $('eqExport').addEventListener('click', exportEquipment);
     $('eqDemoBtn').addEventListener('click', removeDemoEq);
     $('eqSearch').addEventListener('input', renderEmployees);
-    ['eqDept', 'eqLocation', 'eqType', 'eqStatus'].forEach(function (id) {
+    ['eqCompany', 'eqDept', 'eqType'].forEach(function (id) {
       $(id).addEventListener('change', renderEmployees);
     });
     $('eqClear').addEventListener('click', function () {
       $('eqSearch').value = '';
-      ['eqDept', 'eqLocation', 'eqType', 'eqStatus'].forEach(function (id) { $(id).value = 'all'; });
+      ['eqCompany', 'eqDept', 'eqType'].forEach(function (id) { $(id).value = 'all'; });
       renderEmployees();
     });
 
