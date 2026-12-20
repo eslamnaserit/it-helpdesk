@@ -1232,7 +1232,9 @@
     if (!keys.length) { hideNet(); setSyncState('saved'); return; }
     keys.forEach(function (k) { queueWrite(k, cloudCache[k]); });
   }
+  var lastSyncState = 'idle';
   function setSyncState(s) {
+    lastSyncState = s;
     var n = $('syncState');
     if (!n) return;
     n.className = 'sync-state' + (s === 'saved' ? ' on' : (s === 'error' ? ' err' : ''));
@@ -1240,6 +1242,9 @@
     else if (s === 'saved') { n.textContent = T('syncSaved'); n.hidden = false; }
     else if (s === 'error') { n.textContent = T('syncError'); n.hidden = false; }
     else { n.textContent = ''; n.hidden = true; }
+  }
+  function refreshSyncText() {
+    if (lastSyncState && lastSyncState !== 'idle') setSyncState(lastSyncState);
   }
   function notifyNet(msg, showRetry) {
     var w = $('netWarn');
@@ -1869,6 +1874,7 @@
     refreshComboLists();
     renderAll();
     showWarn();
+    refreshSyncText();
   }
   function syncFormLabels() {
     $('ticketFormTitle').textContent = editingTicketId ? T('ticketFormEdit') : T('ticketFormAdd');
