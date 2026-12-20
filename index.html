@@ -386,9 +386,93 @@
     .toolbar, .tabs, .tab-tools, .actions, .row-actions { display: none !important; }
   }
 </style>
+<style>
+  /* ---------- شاشات الدخول والتحميل ---------- */
+  .auth-wrap {
+    position: relative; z-index: 5;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px;
+  }
+  .auth-card {
+    width: 100%; max-width: 420px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 26px 22px 22px; box-shadow: 0 18px 60px rgba(0,0,0,.55);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .auth-card h1 { margin: 0; font-size: 26px; letter-spacing: .06em; color: var(--accent); text-align: center; }
+  .auth-sub { margin: 0 0 6px; color: var(--muted); font-size: 14.5px; text-align: center; line-height: 1.55; }
+  .auth-label { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .auth-input {
+    width: 100%; padding: 11px 12px; border-radius: 9px;
+    background: var(--card-2); color: var(--text-strong);
+    border: 1px solid var(--border-soft); font-size: 15.5px; font-family: inherit;
+  }
+  .auth-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .auth-btn { width: 100%; justify-content: center; padding: 11px 14px; font-size: 15.5px; margin-top: 6px; }
+  .auth-link, .auth-lang {
+    width: 100%; justify-content: center; background: transparent; border: none;
+    color: var(--muted); font-size: 13.5px; padding: 6px; margin: 0;
+  }
+  .auth-link:hover, .auth-lang:hover { color: var(--accent); }
+  .auth-err { color: var(--red); background: var(--red-bg); border: 1px solid var(--red-line);
+    border-radius: 8px; padding: 8px 10px; font-size: 13.5px; }
+  .auth-err:empty { display: none; }
+  .auth-ok { color: var(--green); background: var(--green-bg); border: 1px solid var(--green-line);
+    border-radius: 8px; padding: 8px 10px; font-size: 13.5px; }
+  .auth-ok:empty { display: none; }
+  .auth-note { color: var(--muted); font-size: 12.5px; text-align: center; margin-top: 4px; }
+  #bootScreen .auth-card { align-items: center; }
+  .who-chip {
+    max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12.5px; color: var(--muted); direction: ltr; align-self: center;
+  }
+  .sync-state { font-size: 12.5px; color: var(--muted); align-self: center; }
+  .sync-state.on { color: var(--green); }
+  .sync-state.err { color: var(--red); }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
 </head>
 <body>
-<div class="page">
+<div class="auth-wrap" id="bootScreen">
+  <div class="auth-card">
+    <h1 data-i18n="appTitle">ESLAM IT</h1>
+    <p class="auth-sub" id="bootText" data-i18n="loadingData">جارٍ التحميل…</p>
+    <div class="auth-err" id="bootError" role="alert"></div>
+    <button class="btn auth-btn" id="bootRetry" type="button" data-i18n="retry" hidden>إعادة المحاولة</button>
+  </div>
+</div>
+
+<div class="auth-wrap" id="loginScreen" hidden>
+  <form class="auth-card" id="loginForm" novalidate>
+    <h1 data-i18n="appTitle">ESLAM IT</h1>
+    <p class="auth-sub" data-i18n="loginSub">سجّل الدخول عشان بياناتك تبقى في السحابة وتظهر على أي جهاز.</p>
+    <label class="auth-label" for="loginEmail" data-i18n="loginEmail">الإيميل</label>
+    <input class="auth-input" id="loginEmail" type="email" autocomplete="username" dir="ltr" spellcheck="false">
+    <label class="auth-label" for="loginPass" data-i18n="loginPass">كلمة السر</label>
+    <input class="auth-input" id="loginPass" type="password" autocomplete="current-password" dir="ltr">
+    <div class="auth-err" id="loginError" role="alert"></div>
+    <div class="auth-ok" id="loginInfo" role="status"></div>
+    <button class="btn primary auth-btn" id="loginBtn" type="submit" data-i18n="loginBtn">دخول</button>
+    <button class="btn auth-link" id="loginReset" type="button" data-i18n="loginForgot">نسيت كلمة السر؟</button>
+    <button class="btn auth-lang" id="loginLang" type="button" data-i18n="langSwitch">English</button>
+  </form>
+</div>
+
+<div class="auth-wrap" id="firstRunScreen" hidden>
+  <div class="auth-card">
+    <h1 data-i18n="appTitle">ESLAM IT</h1>
+    <p class="auth-sub" data-i18n="frTitle">السحابة فاضية. اختار إزاي تبدأ:</p>
+    <button class="btn primary auth-btn" id="frLocal" data-i18n="frLocal" hidden>استورد بيانات الجهاز ده</button>
+    <button class="btn auth-btn" id="frFile" data-i18n="frFile">استورد من ملف نسخة احتياطية</button>
+    <input type="file" id="frFileInput" accept=".json,application/json" hidden>
+    <button class="btn auth-btn" id="frFresh" data-i18n="frFresh">ابدأ من جديد</button>
+    <div class="auth-err" id="frError" role="alert"></div>
+    <div class="auth-note" data-i18n="frNote">الاستيراد بيتم داخل المتصفح بالكامل، والملف بيروح لمشروعك انت بس.</div>
+  </div>
+</div>
+
+<div class="page" id="appPage" hidden>
 
   <header class="app-header">
     <div class="brand">
@@ -402,11 +486,16 @@
       <button type="button" class="btn" id="langBtn" data-i18n-title="langSwitchTitle">English</button>
       <button type="button" class="btn" id="btnExport" data-i18n="btnExport">تصدير نسخة احتياطية</button>
       <button type="button" class="btn" id="btnImport" data-i18n="btnImport">استيراد نسخة احتياطية</button>
+      <span class="who-chip" id="whoAmI" dir="ltr"></span>
+      <span class="sync-state" id="syncState" hidden></span>
+      <button type="button" class="btn" id="btnLocalImport" data-i18n="btnLocalImport" hidden>استيراد بيانات الجهاز</button>
+      <button type="button" class="btn" id="signOutBtn" data-i18n="signOut">تسجيل الخروج</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </header>
 
   <div class="warn" id="storageWarn" hidden data-i18n="storageWarn"></div>
+  <div class="warn" id="netWarn" hidden role="status"><span id="netText"></span> <button type="button" class="btn" id="netRetry" data-i18n="retrySave" hidden>إعادة المحاولة</button></div>
 
   <nav class="tabs" role="tablist">
     <button type="button" class="tab-btn" role="tab" data-tab="equipment" id="tabBtnEquipment" data-i18n="tabEquipment">العهد</button>
@@ -1077,45 +1166,147 @@
 
   function $(id) { return document.getElementById(id); }
 
-  /* ---------- التخزين ---------- */
-  function testStorage() {
-    try {
-      var k = '__it_test__';
-      window.localStorage.setItem(k, '1');
-      window.localStorage.removeItem(k);
-      return true;
-    } catch (e) { return false; }
+  /* ============================================================
+     التخزين: Supabase (Auth + Postgres/PostgREST)
+     كل البيانات في صف واحد لكل مجموعة داخل جدول app_data،
+     ومحمية بـ Row Level Security على صاحب الحساب فقط.
+     ============================================================ */
+  var SB_CONFIG = window.SUPABASE_CONFIG || null;
+  function configReady() {
+    if (!SB_CONFIG) return false;
+    if (!SB_CONFIG.url || !SB_CONFIG.anonKey) return false;
+    if (String(SB_CONFIG.url).indexOf('PASTE') === 0) return false;
+    return true;
   }
+
+  var sb = null, sbUser = null;
+  var cloudCache = {};        /* key -> value كما هي في السحابة */
+  var cloudOnline = true;
+  var writeChain = Promise.resolve();
+  var appStarted = false;
+  var starting = false;
+  var dirtyKeys = {};
+  var TABLE = 'app_data';
+
+  function nowIso() { return new Date().toISOString(); }
+
   function readRaw(key) {
-    try {
-      if (storageOK) return window.localStorage.getItem(key);
-      return (key in memory) ? memory[key] : null;
-    } catch (e) { return (key in memory) ? memory[key] : null; }
+    return (key in cloudCache) ? JSON.stringify(cloudCache[key]) : null;
   }
   function readKey(key) {
-    var raw = readRaw(key);
-    if (!raw) return [];
-    try {
-      var parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) { return []; }
+    var v = cloudCache[key];
+    return Array.isArray(v) ? v : [];
   }
   function readObj(key) {
-    var raw = readRaw(key);
-    if (!raw) return null;
-    try {
-      var parsed = JSON.parse(raw);
-      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : null;
-    } catch (e) { return null; }
+    var v = cloudCache[key];
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null;
   }
+  /* كل إضافة/تعديل/حذف بتمر من هنا: تتحدّث في الذاكرة وتتكتب في السحابة */
   function writeKey(key, val) {
-    var str = JSON.stringify(val);
-    memory[key] = str;
-    if (!storageOK) { showWarn(); return; }
-    try { window.localStorage.setItem(key, str); }
-    catch (e) { storageOK = false; showWarn(); }
+    cloudCache[key] = val;
+    queueWrite(key, val);
   }
-  function showWarn() { var w = $('storageWarn'); if (w) w.hidden = storageOK; }
+  function queueWrite(key, val) {
+    if (!sb || !sbUser) return;
+    setSyncState('saving');
+    writeChain = writeChain.then(function () {
+      return sb.from(TABLE).upsert({
+        user_id: sbUser.id,
+        key: key,
+        value: val,
+        updated_at: nowIso()
+      }, { onConflict: 'user_id,key' }).then(function (res) {
+        if (res && res.error) throw res.error;
+        delete dirtyKeys[key];
+        setSyncState(Object.keys(dirtyKeys).length ? 'error' : 'saved');
+        return true;
+      }).catch(function (e) {
+        dirtyKeys[key] = true;
+        setSyncState('error');
+        notifyNet(T('saveFailed', { m: (e && e.message) ? e.message : '' }), true);
+      });
+    });
+  }
+  function retryWrites() {
+    var keys = Object.keys(dirtyKeys);
+    if (!keys.length) { hideNet(); setSyncState('saved'); return; }
+    keys.forEach(function (k) { queueWrite(k, cloudCache[k]); });
+  }
+  function setSyncState(s) {
+    var n = $('syncState');
+    if (!n) return;
+    n.className = 'sync-state' + (s === 'saved' ? ' on' : (s === 'error' ? ' err' : ''));
+    if (s === 'saving') { n.textContent = T('syncSaving'); n.hidden = false; }
+    else if (s === 'saved') { n.textContent = T('syncSaved'); n.hidden = false; }
+    else if (s === 'error') { n.textContent = T('syncError'); n.hidden = false; }
+    else { n.textContent = ''; n.hidden = true; }
+  }
+  function notifyNet(msg, showRetry) {
+    var w = $('netWarn');
+    if (!w) return;
+    var t = $('netText');
+    if (t) t.textContent = msg; else w.textContent = msg;
+    w.hidden = false;
+    var b = $('netRetry');
+    if (b) b.hidden = !showRetry;
+  }
+  function hideNet() {
+    var w = $('netWarn');
+    if (w) w.hidden = true;
+    var b = $('netRetry');
+    if (b) b.hidden = true;
+  }
+  function showWarn() { var w = $('storageWarn'); if (w) w.hidden = true; }
+
+  function setOnline(on) {
+    var was = cloudOnline;
+    cloudOnline = on;
+    if (on) {
+      hideNet();
+      if (Object.keys(dirtyKeys).length) retryWrites();
+      else if (!was) { setSyncState('saved'); flashNotice('eqCount', T('netBack')); }
+    } else {
+      notifyNet(T('netOffline'), false);
+      setSyncState('offline');
+    }
+  }
+
+  /* تحميل كل بيانات المستخدم من app_data (RLS بيرجّع صفوفه هو بس) */
+  function loadCloud() {
+    return sb.from(TABLE).select('key,value').then(function (res) {
+      if (res && res.error) throw res.error;
+      cloudCache = {};
+      (res && res.data ? res.data : []).forEach(function (row) {
+        if (row && row.key) cloudCache[row.key] = row.value;
+      });
+      return true;
+    });
+  }
+  function cloudHasData() {
+    var keys = [KEY_T, KEY_S, KEY_I, KEY_E, KEY_LISTS, KEY_C_OLD];
+    for (var i = 0; i < keys.length; i++) if (keys[i] in cloudCache) return true;
+    return false;
+  }
+  /* كتابة دفعة كاملة (أول مرة / استيراد) */
+  function writeMany(pairs) {
+    var rows = pairs.map(function (p) {
+      return { user_id: sbUser.id, key: p[0], value: p[1], updated_at: nowIso() };
+    });
+    return sb.from(TABLE).upsert(rows, { onConflict: 'user_id,key' }).then(function (res) {
+      if (res && res.error) throw res.error;
+      return true;
+    });
+  }
+  function localDataAvailable() {
+    var keys = [KEY_T, KEY_S, KEY_I, KEY_E, KEY_LISTS, KEY_C_OLD];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = window.localStorage.getItem(keys[i]);
+        if (raw && raw.length > 2) return true;
+      } catch (e) { /* ignore */ }
+    }
+    return false;
+  }
 
   function genId() {
     try {
@@ -1265,6 +1456,49 @@
   var DICT = {
     appTitle: ['ESLAM IT', 'ESLAM IT'],
     appSubtitle: ['تذاكر الدعم الفني، مكتبة الحلول، عهد الموظفين، وحصر الأصول', 'Support tickets, solution library, employee equipment and asset inventory'],
+    /* ---------- السحابة وتسجيل الدخول ---------- */
+    signOut: ['تسجيل الخروج', 'Sign out'],
+    signOutConfirm: ['تسجيل الخروج؟ البيانات محفوظة في السحابة وهتلاقيها لما تدخل تاني.', 'Sign out? Your data stays in the cloud and comes back when you sign in again.'],
+    loadingData: ['جارٍ تحميل البيانات من السحابة…', 'Loading your data from the cloud…'],
+    loadFailTitle: ['مش قادر أوصل للبيانات', 'Could not reach your data'],
+    loadFail: ['تعذّر تحميل البيانات من السحابة: {m}', 'Could not load your data from the cloud: {m}'],
+    fbInitFail: ['تعذّر تشغيل الاتصال بالسحابة: {m}', 'Could not start the cloud connection: {m}'],
+    loginSub: ['سجّل الدخول عشان بياناتك تبقى في السحابة وتظهر على أي جهاز.', 'Sign in so your data lives in the cloud and shows up on any device.'],
+    loginEmail: ['الإيميل', 'Email'],
+    loginPass: ['كلمة السر', 'Password'],
+    loginBtn: ['دخول', 'Sign in'],
+    loginForgot: ['نسيت كلمة السر؟', 'Forgot password?'],
+    signingIn: ['جارٍ تسجيل الدخول…', 'Signing in…'],
+    loginMissing: ['اكتب الإيميل وكلمة السر.', 'Enter your email and password.'],
+    loginNeedEmail: ['اكتب الإيميل الأول عشان نبعت رابط إعادة التعيين.', 'Enter your email first so we can send the reset link.'],
+    loginBad: ['الإيميل أو كلمة السر غلط.', 'Wrong email or password.'],
+    loginNoUser: ['مفيش حساب بالإيميل ده.', 'No account with that email.'],
+    loginBadEmail: ['صيغة الإيميل غير صحيحة.', 'That email address is not valid.'],
+    loginTooMany: ['محاولات كتير غلط. استنى شوية وجرّب تاني.', 'Too many attempts. Wait a little and try again.'],
+    loginDisabled: ['الحساب ده متوقف.', 'This account is disabled.'],
+    loginFailed: ['تعذّر تسجيل الدخول: {m}', 'Could not sign in: {m}'],
+    resetSent: ['بعتنالك رابط إعادة تعيين كلمة السر على {e}.', 'A password reset link was sent to {e}.'],
+    frTitle: ['السحابة فاضية. اختار إزاي تبدأ:', 'Your cloud is empty. Choose how to start:'],
+    frLocal: ['استورد بيانات الجهاز ده', 'Import this device\u2019s data'],
+    frFile: ['استورد من ملف نسخة احتياطية', 'Import from a backup file'],
+    frFresh: ['ابدأ من جديد', 'Start fresh'],
+    frNote: ['الاستيراد بيتم داخل المتصفح بالكامل، والملف بيروح لمشروعك انت بس.', 'The import runs entirely in your browser; the file only goes to your own project.'],
+    frNoLocal: ['مفيش بيانات قديمة على الجهاز ده.', 'No older data found on this device.'],
+    syncSaving: ['بيتحفظ…', 'Saving…'],
+    syncSaved: ['محفوظ في السحابة', 'Saved to the cloud'],
+    syncError: ['آخر حفظ فشل', 'Last save failed'],
+    saveFailed: ['تعذّر الحفظ في السحابة: {m}', 'Could not save to the cloud: {m}'],
+    netOffline: ['مفيش اتصال بالإنترنت: التعديلات اللي هتعملها مش هتوصل للسحابة لحد ما الاتصال يرجع.', 'No internet connection: changes you make will not reach the cloud until the connection is back.'],
+    netBack: ['رجع الاتصال بالسحابة.', 'Cloud connection is back.'],
+    btnLocalImport: ['استيراد بيانات الجهاز', 'Import device data'],
+    mergeLocalConfirm: ['هيتم دمج بيانات محفوظة على الجهاز ده مع السحابة:\n{t} تذكرة، {s} حل، {e} موظف، {i} أصل.\n\nمتابعة؟', 'Data saved on this device will be merged into the cloud:\n{t} tickets, {s} solutions, {e} employees, {i} assets.\n\nContinue?'],
+    mergeLocalDone: ['تم دمج بيانات الجهاز مع السحابة.', 'Device data merged into the cloud.'],
+    retry: ['إعادة المحاولة', 'Try again'],
+    authSlow: ['مش قادر أوصل للسحابة. اتأكد من الإنترنت وجرّب تاني.', 'Cannot reach the cloud. Check your internet connection and try again.'],
+    noConfig: ['إعدادات الاتصال بالسحابة لسه مش متظبطة (ملف supabase-config.js).', 'The cloud settings are not filled in yet (supabase-config.js).'],
+    retrySave: ['إعادة المحاولة', 'Retry'],
+    loginNotConfirmed: ['الإيميل ده لسه مش متأكد. اكد الإيميل الأول.', 'This email is not confirmed yet. Confirm it first.'],
+    unknownError: ['خطأ غير معروف', 'Unknown error'],
     btnExport: ['تصدير نسخة احتياطية', 'Export backup'],
     btnImport: ['استيراد نسخة احتياطية', 'Import backup'],
     langSwitch: ['English', 'عربي'],
@@ -4429,13 +4663,20 @@
     sortEmployees();
   }
 
-  function init() {
-    storageOK = testStorage();
-    showWarn();
-    initLang();
+  function startApp() {
+    if (appStarted) return;
+    appStarted = true;
+    showScreen('app');
+    var chip = $('whoAmI');
+    if (chip) chip.textContent = (sbUser && sbUser.email) ? sbUser.email : '';
+    bindSignOut();
+    var lib = $('btnLocalImport');
+    if (lib) lib.hidden = !localKeysPresent().length;
+    applyStaticLang();
     loadCustomLists();
     ensureData();
     initCombos();
+
 
     fillCategorySelect($('fCategory'), false);
     fillSelect($('fPriority'), PRIORITIES, false);
@@ -4597,7 +4838,309 @@
     applyLang();
   }
 
-  init();
+  /* ============================================================
+     الشاشات: التحميل، تسجيل الدخول، أول تشغيل، والتطبيق
+     ============================================================ */
+  function showScreen(name) {
+    $('bootScreen').hidden = name !== 'boot';
+    $('loginScreen').hidden = name !== 'login';
+    $('firstRunScreen').hidden = name !== 'firstrun';
+    $('appPage').hidden = name !== 'app';
+  }
+  function setBootText(t) { var n = $('bootText'); if (n) n.textContent = t; }
+  function showBootError(msg) {
+    showScreen('boot');
+    setBootText(T('loadFailTitle'));
+    var n = $('bootError');
+    if (n) n.textContent = msg;
+  }
+  function applyStaticLang() {
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    document.title = T('appTitle');
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (n) {
+      n.textContent = T(n.getAttribute('data-i18n'));
+    });
+    [].forEach.call(document.querySelectorAll('[data-i18n-ph]'), function (n) {
+      n.setAttribute('placeholder', T(n.getAttribute('data-i18n-ph')));
+    });
+    [].forEach.call(document.querySelectorAll('[data-i18n-title]'), function (n) {
+      n.setAttribute('title', T(n.getAttribute('data-i18n-title')));
+    });
+    var lg = $('loginLang');
+    if (lg) lg.textContent = T('langSwitch');
+  }
+
+  function loginErrText(e) {
+    var m = (e && e.message) ? String(e.message) : '';
+    var l = m.toLowerCase();
+    if (l.indexOf('invalid login') >= 0 || l.indexOf('invalid credentials') >= 0) return T('loginBad');
+    if (l.indexOf('email not confirmed') >= 0) return T('loginNotConfirmed');
+    if (l.indexOf('failed to fetch') >= 0 || l.indexOf('networkerror') >= 0 || l.indexOf('load failed') >= 0) return T('netOffline');
+    if (l.indexOf('rate limit') >= 0 || l.indexOf('too many') >= 0) return T('loginTooMany');
+    if (l.indexOf('invalid email') >= 0) return T('loginBadEmail');
+    return T('loginFailed', { m: m || T('unknownError') });
+  }
+  function doSignIn() {
+    var email = str($('loginEmail').value).trim();
+    var pass = $('loginPass').value;
+    var err = $('loginError');
+    var ok = $('loginInfo');
+    if (err) err.textContent = '';
+    if (ok) ok.textContent = '';
+    if (!email || !pass) { if (err) err.textContent = T('loginMissing'); return; }
+    $('loginBtn').disabled = true;
+    sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+      $('loginBtn').disabled = false;
+      if (res && res.error) { if (err) err.textContent = loginErrText(res.error); return; }
+      if (res && res.data && res.data.user) startSession(res.data.user);
+    }).catch(function (e) {
+      $('loginBtn').disabled = false;
+      if (err) err.textContent = loginErrText(e);
+    });
+  }
+  function doReset() {
+    var email = str($('loginEmail').value).trim();
+    var err = $('loginError');
+    var ok = $('loginInfo');
+    if (err) err.textContent = '';
+    if (ok) ok.textContent = '';
+    if (!email) { if (err) err.textContent = T('loginNeedEmail'); return; }
+    sb.auth.resetPasswordForEmail(email).then(function (res) {
+      if (res && res.error) { if (err) err.textContent = loginErrText(res.error); return; }
+      if (ok) ok.textContent = T('resetSent', { e: email });
+    }).catch(function (e) {
+      if (err) err.textContent = loginErrText(e);
+    });
+  }
+
+  function bindAuthUi() {
+    $('loginForm').addEventListener('submit', function (e) { e.preventDefault(); doSignIn(); });
+    $('loginReset').addEventListener('click', doReset);
+    $('loginLang').addEventListener('click', function () {
+      LANG = (LANG === 'ar') ? 'en' : 'ar';
+      try { window.localStorage.setItem(KEY_LANG, LANG); } catch (e) { /* ignore */ }
+      applyStaticLang();
+    });
+    $('bootRetry').addEventListener('click', function () { location.reload(); });
+    $('netRetry').addEventListener('click', retryWrites);
+    $('frLocal').addEventListener('click', importLocalToCloud);
+    $('frFile').addEventListener('click', function () { $('frFileInput').click(); });
+    $('frFileInput').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (f) importBackupFirstRun(f);
+    });
+    $('frFresh').addEventListener('click', startFreshCloud);
+    $('btnLocalImport').addEventListener('click', mergeLocalToCloud);
+    window.addEventListener('online', function () { setOnline(true); });
+    window.addEventListener('offline', function () { setOnline(false); });
+  }
+
+  function frError(msg) { var n = $('frError'); if (n) n.textContent = msg; }
+
+  function importLocalToCloud() {
+    frError('');
+    var pairs = [];
+    [KEY_T, KEY_S, KEY_I, KEY_E, KEY_LISTS, KEY_C_OLD].forEach(function (k) {
+      var raw = null;
+      try { raw = window.localStorage.getItem(k); } catch (e) { raw = null; }
+      if (raw === null || raw.length < 3) return;
+      try {
+        var v = JSON.parse(raw);
+        if (v === null || v === undefined) return;
+        pairs.push([k, v]);
+      } catch (e) { /* ignore broken key */ }
+    });
+    if (!pairs.length) { frError(T('frNoLocal')); return; }
+    setBootText(T('loadingData'));
+    $('frLocal').disabled = true;
+    writeMany(pairs).then(function () {
+      pairs.forEach(function (p) { cloudCache[p[0]] = p[1]; });
+      $('frLocal').disabled = false;
+      startApp();
+    }).catch(function (e) {
+      $('frLocal').disabled = false;
+      frError(T('saveFailed', { m: (e && e.message) ? e.message : '' }));
+    });
+  }
+
+  function importBackupFirstRun(file) {
+    frError('');
+    var reader = new FileReader();
+    reader.onerror = function () { frError(T('alReadFail')); };
+    reader.onload = function () {
+      var data;
+      try { data = JSON.parse(String(reader.result)); }
+      catch (e) { frError(T('alBadJson')); return; }
+      if (Array.isArray(data) || !data || typeof data !== 'object') { frError(T('alBadFormat')); return; }
+      var inT = [], inS = [], inE = [], inI = [];
+      if (Array.isArray(data.tickets)) inT = data.tickets.map(sanitizeTicket).filter(Boolean);
+      if (Array.isArray(data.solutions)) inS = data.solutions.map(sanitizeSol).filter(Boolean);
+      if (Array.isArray(data.employees)) inE = data.employees.map(sanitizeEmployee).filter(Boolean);
+      else if (Array.isArray(data.custody)) inE = legacyRowsToEmployees(data.custody).map(sanitizeEmployee).filter(Boolean);
+      if (Array.isArray(data.inventory)) inI = data.inventory.map(sanitizeInventory).filter(Boolean);
+      if (!inT.length && !inS.length && !inE.length && !inI.length) { frError(T('alNothing')); return; }
+      var lists = {};
+      if (data.lists && typeof data.lists === 'object' && !Array.isArray(data.lists)) {
+        Object.keys(data.lists).forEach(function (k) {
+          if (Array.isArray(data.lists[k])) lists[k] = data.lists[k];
+        });
+      }
+      var pairs = [[KEY_T, inT], [KEY_S, inS], [KEY_E, inE], [KEY_I, inI], [KEY_LISTS, lists]];
+      setBootText(T('loadingData'));
+      writeMany(pairs).then(function () {
+        pairs.forEach(function (p) { cloudCache[p[0]] = p[1]; });
+        startApp();
+      }).catch(function (e) {
+        frError(T('saveFailed', { m: (e && e.message) ? e.message : '' }));
+      });
+    };
+    reader.readAsText(file);
+  }
+
+  function startFreshCloud() {
+    frError('');
+    var pairs = [[KEY_E, SEED_EMPLOYEES], [KEY_I, SEED_INVENTORY], [KEY_T, []], [KEY_S, []], [KEY_LISTS, {}]];
+    setBootText(T('loadingData'));
+    $('frFresh').disabled = true;
+    writeMany(pairs).then(function () {
+      pairs.forEach(function (p) { cloudCache[p[0]] = p[1]; });
+      $('frFresh').disabled = false;
+      startApp();
+    }).catch(function (e) {
+      $('frFresh').disabled = false;
+      frError(T('saveFailed', { m: (e && e.message) ? e.message : '' }));
+    });
+  }
+
+  function afterSignIn() {
+    if (cloudHasData()) { startApp(); return; }
+    $('frLocal').hidden = !localDataAvailable();
+    showScreen('firstrun');
+  }
+
+  function startSession(user) {
+    if (appStarted || starting) return;
+    starting = true;
+    sbUser = user;
+    showScreen('boot');
+    setBootText(T('loadingData'));
+    loadCloud().then(function () {
+      starting = false;
+      setSyncState('saved');
+      afterSignIn();
+    }).catch(function (e) {
+      starting = false;
+      showBootError(T('loadFail', { m: (e && e.message) ? e.message : '' }));
+      $('bootRetry').hidden = false;
+    });
+  }
+
+  function bindSignOut() {
+    $('signOutBtn').addEventListener('click', function () {
+      if (!window.confirm(T('signOutConfirm'))) return;
+      sb.auth.signOut().then(function () {
+        cloudCache = {};
+        location.reload();
+      }).catch(function () { location.reload(); });
+    });
+  }
+
+  function boot() {
+    initLang();
+    applyStaticLang();
+    showScreen('boot');
+    bindAuthUi();
+    if (!configReady()) {
+      showBootError(T('noConfig'));
+      $('bootRetry').hidden = false;
+      return;
+    }
+    try {
+      sb = window.supabase.createClient(SB_CONFIG.url, SB_CONFIG.anonKey);
+    } catch (e) {
+      showBootError(T('fbInitFail', { m: (e && e.message) ? e.message : '' }));
+      $('bootRetry').hidden = false;
+      return;
+    }
+    var settled = false;
+    setTimeout(function () {
+      if (settled) return;
+      showBootError(T('authSlow'));
+      $('bootRetry').hidden = false;
+    }, 12000);
+    sb.auth.getSession().then(function (res) {
+      settled = true;
+      var sess = (res && res.data) ? res.data.session : null;
+      if (sess && sess.user) startSession(sess.user);
+      else showScreen('login');
+    }).catch(function () {
+      settled = true;
+      showScreen('login');
+    });
+    sb.auth.onAuthStateChange(function (evt, sess) {
+      if (evt === 'SIGNED_IN' && sess && sess.user) {
+        settled = true;
+        if (!appStarted && !starting) startSession(sess.user);
+      } else if (evt === 'SIGNED_OUT') {
+        sbUser = null;
+      }
+    });
+  }
+
+  /* دمج بيانات الجهاز القديمة مع السحابة (اختياري من الهيدر) */
+  function localKeysPresent() {
+    var found = [];
+    [KEY_T, KEY_S, KEY_I, KEY_E, KEY_LISTS].forEach(function (k) {
+      try {
+        var raw = window.localStorage.getItem(k);
+        if (raw && raw.length > 2) found.push(k);
+      } catch (e) { /* ignore */ }
+    });
+    return found;
+  }
+  function mergeLocalToCloud() {
+    var found = localKeysPresent();
+    if (!found.length) { flashNotice('eqCount', T('frNoLocal')); return; }
+    var local = {};
+    found.forEach(function (k) {
+      try { local[k] = JSON.parse(window.localStorage.getItem(k)); } catch (e) { /* ignore */ }
+    });
+    var lT = Array.isArray(local[KEY_T]) ? local[KEY_T].map(sanitizeTicket).filter(Boolean) : [];
+    var lS = Array.isArray(local[KEY_S]) ? local[KEY_S].map(sanitizeSol).filter(Boolean) : [];
+    var lE = Array.isArray(local[KEY_E]) ? local[KEY_E].map(sanitizeEmployee).filter(Boolean) : [];
+    var lI = Array.isArray(local[KEY_I]) ? local[KEY_I].map(sanitizeInventory).filter(Boolean) : [];
+    var lL = (local[KEY_LISTS] && typeof local[KEY_LISTS] === 'object' && !Array.isArray(local[KEY_LISTS])) ? local[KEY_LISTS] : {};
+    if (!window.confirm(T('mergeLocalConfirm', {
+      t: num(lT.length), s: num(lS.length), e: num(lE.length), i: num(lI.length)
+    }))) return;
+    tickets = mergeById(tickets, lT);
+    solutions = mergeById(solutions, lS);
+    employees = mergeEmployees(employees, lE);
+    inventory = mergeById(inventory, lI);
+    Object.keys(lL).forEach(function (k) {
+      if (!Array.isArray(lL[k])) return;
+      if (!customLists[k]) customLists[k] = [];
+      lL[k].forEach(function (v) {
+        var t = str(v).trim();
+        if (t && !hasValue(customLists[k], t)) customLists[k].push(t);
+      });
+    });
+    writeKey(KEY_T, tickets);
+    writeKey(KEY_S, solutions);
+    writeKey(KEY_E, employees);
+    writeKey(KEY_I, inventory);
+    saveCustomLists();
+    sortEmployees();
+    refreshEqFilters();
+    refreshInvFilters();
+    refreshComboLists();
+    renderAll();
+    flashNotice('eqCount', T('mergeLocalDone'));
+  }
+
+  boot();
 })();
 </script>
 </body>
