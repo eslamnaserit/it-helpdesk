@@ -1339,9 +1339,11 @@
     return null;
   }
   function fmtDate(s) {
-    if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return str(s);
-    var p = s.split('-');
-    return p[2] + '/' + p[1] + '/' + p[0];
+    var v = str(s).trim();
+    if (!v) return '';
+    var m = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return v;
+    return m[3] + '/' + m[2] + '/' + m[1];
   }
   /* تطبيع النص العربي للبحث والمقارنة */
   function norm(s) {
@@ -3063,7 +3065,7 @@
         return;
       }
       row.items.forEach(function (it) {
-        out.push(base.concat(ITEM_FIELDS.map(function (k) { return str(it[k]); })));
+        out.push(base.concat(ITEM_FIELDS.map(function (k) { return k === 'deliveryDate' ? fmtDate(it[k]) : str(it[k]); })));
       });
     });
     exportXlsx('fileEquipment', 'sheetEquipment', headers, out);
@@ -3930,7 +3932,7 @@
       var pr = findIn(PRIORITIES, t.priority);
       var st = findIn(TICKET_STATUSES, t.status);
       return [t.user, t.empId, t.company, t.dept, t.jobTitle, t.location, t.device, catLabel(t.category),
-        pr ? T(pr.tk) : str(t.priority), st ? T(st.tk) : str(t.status), t.openedDate, t.resolvedDate, t.description, t.notes];
+        pr ? T(pr.tk) : str(t.priority), st ? T(st.tk) : str(t.status), fmtDate(t.openedDate), fmtDate(t.resolvedDate), t.description, t.notes];
     });
     exportXlsx('fileTickets', 'sheetTickets', headers, rows);
   }
