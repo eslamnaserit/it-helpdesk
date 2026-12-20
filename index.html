@@ -432,6 +432,18 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="supabase-config.js"></script>
+<style>
+  .date-seg { display: flex; align-items: center; gap: 4px; }
+  .date-seg input {
+    width: 48px; text-align: center; padding: 9px 4px; border-radius: 8px;
+    background: var(--card-2); color: var(--text-strong);
+    border: 1px solid var(--border-soft); font-size: 15px; font-family: inherit;
+  }
+  .date-seg input[data-part="y"] { width: 70px; }
+  .date-seg input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .date-seg .dsep { color: var(--muted); }
+  .date-seg.invalid input { border-color: var(--red-line); background: var(--red-bg); }
+</style>
 </head>
 <body>
 <div class="auth-wrap" id="bootScreen">
@@ -716,11 +728,25 @@
           </div>
           <div class="field">
             <label for="fOpened" data-i18n="fOpened">تاريخ الفتح</label>
-            <input type="text" id="fOpened" dir="ltr" inputmode="numeric" placeholder="DD/MM/YYYY">
+            <input type="hidden" id="fOpened">
+            <div class="date-seg" data-for="fOpened">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
           </div>
           <div class="field">
             <label for="fResolved" data-i18n="fResolved">تاريخ الحل</label>
-            <input type="text" id="fResolved" dir="ltr" inputmode="numeric" placeholder="DD/MM/YYYY">
+            <input type="hidden" id="fResolved">
+            <div class="date-seg" data-for="fResolved">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
             <span class="hint" data-i18n="fResolvedHint"></span>
           </div>
           <div class="field span3">
@@ -983,7 +1009,14 @@
           </div>
           <div class="field" data-f="deliveryDate">
             <label for="t_date" data-i18n="cDate">تاريخ التسليم</label>
-            <input type="text" id="t_date" dir="ltr" inputmode="numeric" placeholder="DD/MM/YYYY">
+            <input type="hidden" id="t_date">
+            <div class="date-seg" data-for="t_date">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
             <span class="hint" data-i18n="cDateHint"></span>
           </div>
           <div class="field" data-f="status">
@@ -1370,6 +1403,73 @@
     if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
     return y + '-' + pad(mo) + '-' + pad(d);
   }
+  /* ---------- حقول التاريخ: يوم / شهر / سنة ---------- */
+  function dateSegParts(g) {
+    return {
+      d: g.querySelector('[data-part="d"]'),
+      m: g.querySelector('[data-part="m"]'),
+      y: g.querySelector('[data-part="y"]')
+    };
+  }
+  function dateSegState(g) {
+    var p = dateSegParts(g);
+    var d = str(p.d.value).trim(), m = str(p.m.value).trim(), y = str(p.y.value).trim();
+    if (!d && !m && !y) return { state: 'empty', iso: '' };
+    if (d.length !== 2 || m.length !== 2 || y.length !== 4) return { state: 'partial', iso: '' };
+    var iso = parseDateInput(d + '/' + m + '/' + y);
+    if (!iso) return { state: 'bad', iso: '' };
+    return { state: 'ok', iso: iso };
+  }
+  function dateSegPaint(g) {
+    var st = dateSegState(g);
+    g.classList.toggle('invalid', st.state === 'bad' || st.state === 'partial');
+    var target = document.getElementById(g.getAttribute('data-for'));
+    if (target) target.value = st.iso;
+  }
+  function dateSegSet(id, value) {
+    var g = document.querySelector('.date-seg[data-for="' + id + '"]');
+    if (!g) return;
+    var p = dateSegParts(g);
+    var iso = parseDateInput(value);
+    if (iso) {
+      p.d.value = iso.slice(8, 10);
+      p.m.value = iso.slice(5, 7);
+      p.y.value = iso.slice(0, 4);
+    } else {
+      p.d.value = ''; p.m.value = ''; p.y.value = '';
+    }
+    dateSegPaint(g);
+  }
+  function bindDateSegs() {
+    [].forEach.call(document.querySelectorAll('.date-seg'), function (g) {
+      var p = dateSegParts(g);
+      function wire(node, max, len, next) {
+        node.addEventListener('focus', function () { try { this.select(); } catch (e) { /* ignore */ } });
+        node.addEventListener('input', function () {
+          var digits = this.value.replace(/\D/g, '').slice(0, len);
+          if (digits.length >= 2 && Number(digits) > max) digits = digits.slice(0, 1);
+          this.value = digits;
+          dateSegPaint(g);
+          if (digits.length === len && next) { next.focus(); try { next.select(); } catch (e) { /* ignore */ } }
+        });
+        node.addEventListener('keydown', function (e) {
+          if (e.key === 'Backspace' && !this.value) {
+            var prev = node === p.m ? p.d : (node === p.y ? p.m : null);
+            if (prev) {
+              e.preventDefault();
+              prev.focus();
+              prev.value = prev.value.slice(0, -1);
+              dateSegPaint(g);
+            }
+          }
+        });
+        node.addEventListener('blur', function () { dateSegPaint(g); });
+      }
+      wire(p.d, 31, 2, p.m);
+      wire(p.m, 12, 2, p.y);
+      wire(p.y, 2200, 4, null);
+    });
+  }
   /* تحويل أي تاريخ مخزَّن لصيغة ISO، وترك أي نص مش مفهوم زي ما هو */
   function isoOfStored(v) {
     var s = str(v).trim();
@@ -1745,7 +1845,8 @@
     fCategory: ['التصنيف', 'Category'],
     fPriority: ['الأولوية', 'Priority'],
     fStatus: ['الحالة', 'Status'],
-    errDate: ['التاريخ غير صالح. اكتبه يوم/شهر/سنة، مثال 31/12/2026.', 'That date is not valid. Write it as DD/MM/YYYY, for example 31/12/2026.'],
+    errDate: ['التاريخ غير صالح. راجع اليوم والشهر والسنة.', 'That date is not valid. Check the day, month and year.'],
+    errDatePartial: ['التاريخ ناقص: لازم يوم (خانتين) وشهر (خانتين) وسنة (٤ خانات).', 'The date is incomplete: it needs a 2-digit day, a 2-digit month and a 4-digit year.'],
     fOpened: ['تاريخ الفتح', 'Opened date'],
     fResolved: ['تاريخ الحل', 'Resolved date'],
     fResolvedHint: ['يُملأ تلقائياً عند اختيار «تم الحل»', 'Filled automatically when you choose "Resolved"'],
@@ -3045,7 +3146,8 @@
       if (!node) return;
       node.value = it ? (k === 'deliveryDate' ? fmtDate(it[k]) : str(it[k])) : '';
     });
-    if (!it) $('t_date').value = fmtDate(todayStr());
+    if (!it) $('t_date').value = todayStr();
+    dateSegSet('t_date', $('t_date').value);
     $('itemError').textContent = '';
     syncItemFields();
     syncFormLabels();
@@ -3069,9 +3171,9 @@
     }
     var data = readItemForm(prev);
     data.type = type;
-    var dv = parseDateInput(data.deliveryDate);
-    if (dv === null) { $('itemError').textContent = T('errDate'); $('t_date').focus(); return; }
-    data.deliveryDate = dv;
+    var dSt = dateSegState(document.querySelector('.date-seg[data-for="t_date"]'));
+    if (dSt.state === 'bad' || dSt.state === 'partial') { $('itemError').textContent = T(dSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
+    data.deliveryDate = dSt.iso;
     if (editingItemId) {
       (emp.items || []).forEach(function (x) {
         if (x.id !== editingItemId) return;
@@ -3834,7 +3936,9 @@
     $('fCategory').value = CATEGORIES[0];
     $('fPriority').value = 'medium';
     $('fStatus').value = 'open';
-    $('fOpened').value = fmtDate(todayStr());
+    $('fOpened').value = todayStr();
+    dateSegSet('fOpened', $('fOpened').value);
+    dateSegSet('fResolved', '');
     $('fResolved').value = '';
     $('fResolved').disabled = true;
     $('ticketFormTitle').textContent = T('ticketFormAdd');
@@ -3885,10 +3989,12 @@
     $('fCategory').value = CATEGORIES.indexOf(t.category) >= 0 ? t.category : 'أخرى';
     $('fPriority').value = findIn(PRIORITIES, t.priority) ? t.priority : 'medium';
     $('fStatus').value = findIn(TICKET_STATUSES, t.status) ? t.status : 'open';
-    $('fOpened').value = fmtDate(t.openedDate);
+    $('fOpened').value = str(t.openedDate);
+    dateSegSet('fOpened', $('fOpened').value);
     $('fNotes').value = str(t.notes);
     onTicketStatusChange();
-    $('fResolved').value = t.status === 'resolved' ? fmtDate(t.resolvedDate) : '';
+    $('fResolved').value = t.status === 'resolved' ? str(t.resolvedDate) : '';
+    dateSegSet('fResolved', $('fResolved').value);
     $('ticketFormTitle').textContent = T('ticketFormEdit');
     $('ticketSubmit').textContent = T('save');
     $('ticketCancel').hidden = false;
@@ -3906,12 +4012,12 @@
     if (!desc) { $('ticketError').textContent = T('errDesc'); $('fDesc').focus(); return; }
     commitAllCombos();
     var status = $('fStatus').value;
-    var opened = parseDateInput($('fOpened').value);
-    var resolved = status === 'resolved' ? parseDateInput($('fResolved').value) : '';
-    if (opened === null) { $('ticketError').textContent = T('errDate'); $('fOpened').focus(); return; }
-    if (resolved === null) { $('ticketError').textContent = T('errDate'); $('fResolved').focus(); return; }
-    if (!opened) opened = todayStr();
-    if (status === 'resolved' && !resolved) resolved = todayStr();
+    var oSt = dateSegState(document.querySelector('.date-seg[data-for="fOpened"]'));
+    var rSt = dateSegState(document.querySelector('.date-seg[data-for="fResolved"]'));
+    if (oSt.state === 'bad' || oSt.state === 'partial') { $('ticketError').textContent = T(oSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
+    if (status === 'resolved' && (rSt.state === 'bad' || rSt.state === 'partial')) { $('ticketError').textContent = T(rSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
+    var opened = oSt.iso || todayStr();
+    var resolved = status === 'resolved' ? (rSt.iso || todayStr()) : '';
     var data = {
       user: user,
       empId: $('fEmpId').value.trim(),
@@ -4744,6 +4850,7 @@
     loadCustomLists();
     ensureData();
     normalizeStoredDates();
+    bindDateSegs();
     initCombos();
 
 
