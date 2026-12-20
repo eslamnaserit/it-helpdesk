@@ -957,6 +957,10 @@
             <label for="t_brand" data-i18n="cBrand">الماركة</label>
             <input type="text" id="t_brand" data-combo="cbrand" autocomplete="off">
           </div>
+          <div class="field" data-f="model">
+            <label for="t_model" data-i18n="cModel">الموديل</label>
+            <input type="text" id="t_model" autocomplete="off">
+          </div>
           <div class="field" data-f="serial">
             <label for="t_serial" data-i18n="cSerial">الرقم التسلسلي</label>
             <input type="text" id="t_serial" dir="ltr">
@@ -1084,14 +1088,14 @@
 
   /* الحقول الخاصة بكل نوع (المشترك دايماً: النوع والحالة والملاحظات، وفي العهد تاريخ التسليم) */
   var CUSTODY_TYPE_FIELDS = {
-    laptop: ['brand', 'serial', 'cpu', 'ram', 'storage'],
-    laptopcharger: ['brand', 'serial'],
-    laptopbag: ['brand', 'serial', 'colour'],
-    mobile: ['brand', 'serial', 'cpu', 'ram', 'storage', 'colour'],
-    mobilecharger: ['brand', 'serial'],
-    mifi: ['brand', 'serial'],
-    mouse: ['brand', 'serial'],
-    sim: ['brand', 'serial', 'simNumber']
+    laptop: ['brand', 'model', 'serial', 'cpu', 'ram', 'storage'],
+    laptopcharger: ['brand', 'model', 'serial'],
+    laptopbag: ['brand', 'model', 'serial', 'colour'],
+    mobile: ['brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'colour'],
+    mobilecharger: ['brand', 'model', 'serial'],
+    mifi: ['brand', 'model', 'serial'],
+    mouse: ['brand', 'model', 'serial'],
+    sim: ['brand', 'model', 'serial', 'simNumber']
   };
   var INV_TYPE_FIELDS = {
     computer: ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu'],
@@ -1108,7 +1112,7 @@
     switch5: ['brand', 'serial', 'ports'],
     switchpoe: ['brand', 'serial', 'ports']
   };
-  var CUSTODY_SPEC_ALL = ['brand', 'serial', 'colour', 'cpu', 'ram', 'storage', 'simNumber'];
+  var CUSTODY_SPEC_ALL = ['brand', 'model', 'serial', 'colour', 'cpu', 'ram', 'storage', 'simNumber'];
   var INV_SPEC_ALL = ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour'];
   var CUSTODY_ALWAYS = ['type', 'deliveryDate', 'status', 'notes'];
   var INV_ALWAYS = ['type', 'status', 'notes', 'location', 'locationDetail', 'employee', 'jobTitle', 'tag'];
@@ -2805,7 +2809,7 @@
       items.forEach(function (it) { if (!used && typeFieldsOf('custody', it.type).indexOf(k) >= 0) used = true; });
       if (used) colDefs.push(k);
     });
-    var heads = [T('thType'), T('thBrand'), T('thSerial')]
+    var heads = [T('thType'), T('thBrand'), T('cModel'), T('thSerial')]
       .concat(colDefs.map(function (k) { return T(ITEM_COL_LABEL[k]); }))
       .concat([T('thDate'), T('thStatus'), T('thNotes'), T('thActions')]);
     heads.forEach(function (h) { hr.appendChild(el('th', null, h)); });
@@ -2823,6 +2827,7 @@
       if (!tv) tdType.classList.add('muted-cell');
       tr.appendChild(tdType);
       tr.appendChild(tdText(it.brand));
+      tr.appendChild(tdText(it.model));
       tr.appendChild(tdText(it.serial, 'nowrap', true));
       colDefs.forEach(function (k) {
         var ltr = (k === 'cpu' || k === 'ram' || k === 'storage' || k === 'simNumber');
