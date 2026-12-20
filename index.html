@@ -526,20 +526,16 @@
           <input type="search" id="eqSearch" data-i18n-ph="eqSearchPh" placeholder="ابحث بالاسم أو الكود أو القسم أو السيريال...">
         </div>
         <div class="field">
+          <label for="eqCompany" data-i18n="cCompany">الشركة</label>
+          <select id="eqCompany"></select>
+        </div>
+        <div class="field">
           <label for="eqDept" data-i18n="cDepartment">القسم</label>
           <select id="eqDept"></select>
         </div>
         <div class="field">
-          <label for="eqLocation" data-i18n="cLocation">الموقع</label>
-          <select id="eqLocation"></select>
-        </div>
-        <div class="field">
           <label for="eqType" data-i18n="cType">النوع</label>
           <select id="eqType"></select>
-        </div>
-        <div class="field">
-          <label for="eqStatus" data-i18n="cStatus">الحالة</label>
-          <select id="eqStatus"></select>
         </div>
         <button type="button" class="btn" id="eqClear" data-i18n="clearFilters">مسح الفلاتر</button>
       </div>
@@ -1563,6 +1559,7 @@
     actEdit: ['تعديل', 'Edit'],
     actDelete: ['حذف', 'Delete'],
     actAddItem: ['إضافة عهد', 'Add item'],
+    allCompanies: ['كل الشركات', 'All companies'],
     allDepts: ['كل الأقسام', 'All departments'],
     allLocations: ['كل المواقع', 'All locations'],
     allTypes: ['كل الأنواع', 'All types'],
@@ -2647,25 +2644,23 @@
 
   /* ---------- الفلاتر ---------- */
   function refreshEqFilters() {
-    var depts = [], locs = [], types = [], stats = [];
+    var companies = [], depts = [], types = [];
     employees.forEach(function (e) {
+      companies.push(e.company);
       depts.push(e.department);
-      locs.push(e.location);
-      (e.items || []).forEach(function (it) { types.push(it.type); stats.push(it.status); });
+      (e.items || []).forEach(function (it) { types.push(it.type); });
     });
+    fillKeep($('eqCompany'), uniqSorted(companies), T('allCompanies'));
     fillKeep($('eqDept'), uniqSorted(depts), T('allDepts'));
-    fillKeep($('eqLocation'), uniqSorted(locs), T('allLocations'));
     fillKeep($('eqType'), uniqSorted(types), T('allTypes'));
-    fillKeep($('eqStatus'), uniqSorted(stats), T('allStatuses'));
   }
 
   function eqFilter() {
     return {
       q: norm($('eqSearch').value).trim(),
+      company: $('eqCompany').value,
       dept: $('eqDept').value,
-      loc: $('eqLocation').value,
-      type: $('eqType').value,
-      status: $('eqStatus').value
+      type: $('eqType').value
     };
   }
   function words(q) { return q ? q.split(/\s+/).filter(Boolean) : []; }
@@ -2683,15 +2678,14 @@
   function computeEqRows() {
     var f = eqFilter();
     var ws = words(f.q);
-    var itemFilter = (f.type !== 'all') || (f.status !== 'all');
+    var itemFilter = (f.type !== 'all');
     var rows = [];
     employees.forEach(function (e) {
-      var empHit = (f.dept === 'all' || e.department === f.dept) &&
-                   (f.loc === 'all' || e.location === f.loc) &&
+      var empHit = (f.company === 'all' || e.company === f.company) &&
+                   (f.dept === 'all' || e.department === f.dept) &&
                    (!ws.length || allWordsIn(empHay(e), ws));
       var items = (e.items || []).filter(function (it) {
         if (f.type !== 'all' && norm(it.type) !== norm(f.type)) return false;
-        if (f.status !== 'all' && norm(it.status) !== norm(f.status)) return false;
         if (ws.length && !empHit && !allWordsIn(itemHay(it), ws)) return false;
         return true;
       });
@@ -2722,7 +2716,7 @@
     var table = el('table', 'emp-table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('thName'), T('thEmpId'), T('thJobTitle'), T('thDept'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
+    [T('thName'), T('thCompany'), T('thEmpId'), T('thDept'), T('thJobTitle'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -2743,12 +2737,12 @@
       nameWrap.appendChild(el('span', 'emp-name', e.name));
       if (e.demo) nameWrap.appendChild(el('span', 'tag demo-tag', T('demoBadge')));
       tdName.appendChild(nameWrap);
-      if (e.company) tdName.appendChild(el('div', 'sub-line', e.company));
       tr.appendChild(tdName);
 
+      tr.appendChild(tdText(e.company));
       tr.appendChild(tdText(e.empId, 'nowrap', true));
-      tr.appendChild(tdText(e.jobTitle));
       tr.appendChild(tdText(e.department));
+      tr.appendChild(tdText(e.jobTitle));
       tr.appendChild(tdText(e.location));
 
       var tdCount = document.createElement('td');
@@ -4721,12 +4715,12 @@
     $('eqExport').addEventListener('click', exportEquipment);
     $('eqDemoBtn').addEventListener('click', removeDemoEq);
     $('eqSearch').addEventListener('input', renderEmployees);
-    ['eqDept', 'eqLocation', 'eqType', 'eqStatus'].forEach(function (id) {
+    ['eqCompany', 'eqDept', 'eqType'].forEach(function (id) {
       $(id).addEventListener('change', renderEmployees);
     });
     $('eqClear').addEventListener('click', function () {
       $('eqSearch').value = '';
-      ['eqDept', 'eqLocation', 'eqType', 'eqStatus'].forEach(function (id) { $(id).value = 'all'; });
+      ['eqCompany', 'eqDept', 'eqType'].forEach(function (id) { $(id).value = 'all'; });
       renderEmployees();
     });
 
