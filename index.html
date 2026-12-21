@@ -3823,7 +3823,7 @@
       var kl = l ? norm(l) : '__none';
       if (!locCount[kl]) locCount[kl] = { label: l || T('dashUnset'), value: 0 };
       locCount[kl].value++;
-      var e = str(r.employee).trim();
+      var e = invEmployeeOf(r).trim();
       if (e) {
         var ke = norm(e);
         if (!empCount[ke]) empCount[ke] = { label: e, value: 0 };
@@ -3967,7 +3967,7 @@
       if (ft !== 'all' && str(r.type) !== ft) return false;
       if (fs !== 'all' && str(r.status) !== fs) return false;
       if (!ws.length) return true;
-      var hay = norm(INV_FIELDS.map(function (k) { return str(r[k]); }).join(' '));
+      var hay = norm(INV_FIELDS.map(function (k) { return invCell(r, k); }).join(' '));
       return allWordsIn(hay, ws);
     });
   }
@@ -4018,7 +4018,7 @@
         var ltr = (k === 'cpu' || k === 'ram' || k === 'storage' || k === 'gpu' || k === 'inches' || k === 'ports');
         tr.appendChild(tdText(r[k], ltr ? 'nowrap' : '', ltr));
       });
-      tr.appendChild(tdText(r.employee));
+      tr.appendChild(tdText(invEmployeeOf(r)));
       tr.appendChild(tdText(r.tag, 'nowrap', true));
 
       var tdAct = document.createElement('td');
@@ -4093,6 +4093,19 @@
     }
     return null;
   }
+  function invParentOf(r) {
+    if (!r || !r.linkedParentId) return null;
+    for (var i = 0; i < inventory.length; i++) if (inventory[i].id === r.linkedParentId) return inventory[i];
+    return null;
+  }
+  /* الأصل المرتبط بيوري موظف الجهاز الأصلي، حتى لو القيمة المتسجلة عليه لسه مش متزامنة */
+  function invEmployeeOf(r) {
+    var p = invParentOf(r);
+    if (p && str(p.employee).trim()) return str(p.employee);
+    return str(r.employee);
+  }
+  /* القيمة اللي بتتعرض وبتتصدّر للخلية */
+  function invCell(r, k) { return k === 'employee' ? invEmployeeOf(r) : str(r[k]); }
   /* بيمشي على حقول الأصل: ينشئ الأصل المرتبط، يحدّثه، أو يشيله لو الخانة اتفضّت */
   function applyLinkedChildren(rec) {
     if (!rec || !rec.id) return;
@@ -4119,6 +4132,9 @@
       child.status = str(rec.status);
       child.location = str(rec.location);
       child.locationDetail = str(rec.locationDetail);
+      /* الأصل المرتبط بياخد الموظف والمسمى الوظيفي من الجهاز اللي مرتبط بيه */
+      child.employee = str(rec.employee);
+      child.jobTitle = str(rec.jobTitle);
     });
   }
   function saveInv(e) {
@@ -4200,14 +4216,15 @@
     var dl = el('dl', 'details');
     var labels = {};
     INV_FIELDS.forEach(function (k) { labels[k] = T(INV_LABEL[k]); });
+    var linkedPar = invParentOf(rec);
     INV_FIELDS.forEach(function (k) {
       var v = str(rec[k]).trim();
+      if (k === 'employee' && linkedPar) v = invEmployeeOf(rec).trim();
       if (k === 'tag' && !v) return;
       addDetailRow(dl, labels[k], k === 'status' ? statusNode(v) : v, !v);
     });
     if (rec.linkedParentId) {
-      var par = null;
-      for (var j = 0; j < inventory.length; j++) if (inventory[j].id === rec.linkedParentId) { par = inventory[j]; break; }
+      var par = linkedPar;
       var parLabel = par ? (str(par.type) + (str(par.serial).trim() ? ' — ' + str(par.serial).trim() : (str(par.brand).trim() ? ' — ' + str(par.brand).trim() : ''))) : T('invLinkedMissing');
       addDetailRow(dl, T('invLinkedTo'), parLabel, false);
     }
@@ -4220,7 +4237,7 @@
     var cols = INV_FIELDS.filter(function (k) { return k !== 'tag'; });
     var headers = cols.map(function (k) { return T(INV_LABEL[k]); });
     var rows = list.map(function (r) {
-      return cols.map(function (k) { return str(r[k]); });
+      return cols.map(function (k) { return invCell(r, k); });
     });
     exportXlsx('fileInventory', 'sheetInventory', headers, rows);
   }
