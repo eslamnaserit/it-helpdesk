@@ -3146,7 +3146,8 @@
     laptop: ['MSI', 'DELL', 'HP', 'Lenovo'],
     laptopcharger: ['MSI', 'DELL', 'HP', 'Lenovo'],
     laptopbag: ['Cat', 'Samsonite'],
-    mobile: ['Samsung', 'Xiaomi', 'Redmi', 'OPPO', 'Apple iPhone', 'Infinix', 'Realme', 'HONOR', 'Vivo', 'Nokia']
+    mobile: ['Samsung', 'Xiaomi', 'Redmi', 'OPPO', 'Apple iPhone', 'Infinix', 'Realme', 'HONOR', 'Vivo', 'Nokia'],
+    mobilecharger: ['Samsung', 'Xiaomi', 'Redmi', 'OPPO', 'Apple iPhone', 'Infinix', 'Realme', 'HONOR', 'Vivo', 'Nokia']
   };
   function brandListFor(typeName) {
     var k = typeKey(typeName);
@@ -3190,7 +3191,8 @@
   function syncModelLabel() {
     var node = document.querySelector('#itemForm [data-f="model"] label');
     if (!node) return;
-    var isCharger = typeKey($('t_type').value) === 'laptopcharger';
+    var tk = typeKey($('t_type').value);
+    var isCharger = (tk === 'laptopcharger' || tk === 'mobilecharger');
     var key = isCharger ? 'cDetails' : 'cModel';
     node.setAttribute('data-i18n', key);
     node.textContent = T(key);
