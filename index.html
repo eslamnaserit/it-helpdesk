@@ -3159,7 +3159,8 @@
     var val = (typeof cur === 'string') ? cur : currentBrandValue();
     var list = brandListFor($('t_type').value);
     if (!list) {
-      if (sel.value) inp.value = sel.value;
+      if (!sel.hidden && sel.value) inp.value = sel.value;
+      sel.value = '';
       sel.hidden = true;
       inp.hidden = false;
       return;
