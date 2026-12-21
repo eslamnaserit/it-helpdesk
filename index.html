@@ -577,6 +577,7 @@
     <div class="warn" id="invDemoWarn" hidden data-i18n="demoWarnInv"></div>
     <div class="card" id="invCard">
       <h2 id="invFormTitle" data-i18n="invFormAdd">إضافة أصل جديد</h2>
+      <div class="notice" id="invNotice" hidden></div>
       <form id="invForm" novalidate autocomplete="off">
         <div class="grid">
           <div class="field" data-f="status">
@@ -657,7 +658,6 @@
           </div>
         </div>
         <div class="error-msg" id="invError" role="alert"></div>
-        <div class="notice" id="invNotice" hidden></div>
         <div class="actions">
           <button type="submit" class="btn primary" id="invSubmit" data-i18n="invSubmitAdd">إضافة الأصل</button>
           <button type="button" class="btn" id="invCancel" hidden data-i18n="cancel">إلغاء</button>
@@ -1945,6 +1945,7 @@
     errInvEmpty: ['أدخل بيانات الأصل (النوع أو السيريال أو الرقم التعريفي على الأقل).', 'Enter asset details (type, serial or tag at least).'],
     invSavedNotice: ['تم حفظ الأصل. الموقع والمكان باقيين في النموذج لإضافة أصل تاني في نفس المكان.', 'Asset saved. Location and place stay in the form so you can add another asset in the same place.'],
     invLinkedEditNote: ['الأصل ده مرتبط بـ {p}، وبيتعدل من الجهاز الأصلي ده مش من هنا.', 'This asset is linked to {p} and is edited from that device, not here.'],
+    invEditParentTitle: ['تعديل الجهاز الأصلي', 'Editing the parent device'],
     invLinkedDelBlocked: ['الأصل ده مرتبط بـ {p}. عشان تشيله، فضّي خانته في الجهاز الأصلي واحفظه.', 'This asset is linked to {p}. To remove it, clear its field on that device and save it.'],
     actDetails: ['تفاصيل', 'Details'],
 
@@ -4127,6 +4128,7 @@
     var p = invParentOf(rec);
     if (p) {
       startEditInv(p.id);
+      $('invFormTitle').textContent = T('invEditParentTitle');
       $('invNotice').textContent = T('invLinkedEditNote', { p: invParentLabel(p) });
       $('invNotice').hidden = false;
       return;
