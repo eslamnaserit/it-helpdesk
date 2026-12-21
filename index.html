@@ -1006,6 +1006,7 @@
           <div class="field" data-f="colour">
             <label for="t_colour" data-i18n="cColour">اللون</label>
             <input type="text" id="t_colour">
+            <select id="t_colour_sel" hidden></select>
           </div>
           <div class="field" data-f="cpu">
             <label for="t_cpu" data-i18n="cCpu">المعالج</label>
@@ -3191,10 +3192,51 @@
     node.setAttribute('data-i18n', key);
     node.textContent = T(key);
   }
+  /* الألوان القياسية: القيمة تتخزن بالإنجليزي، والعرض بلغة الواجهة */
+  var COLOUR_OPTIONS = [
+    ['Black', 'أسود'], ['White', 'أبيض'], ['Silver', 'فضي'], ['Grey', 'رمادي'],
+    ['Blue', 'أزرق'], ['Red', 'أحمر'], ['Green', 'أخضر'], ['Yellow', 'أصفر'],
+    ['Gold', 'ذهبي'], ['Brown', 'بني'], ['Pink', 'وردي'], ['Purple', 'بنفسجي'],
+    ['Orange', 'برتقالي']
+  ];
+  function colourLabelFor(v) {
+    for (var i = 0; i < COLOUR_OPTIONS.length; i++) {
+      if (COLOUR_OPTIONS[i][0] === v) return LANG === 'ar' ? COLOUR_OPTIONS[i][1] : COLOUR_OPTIONS[i][0];
+    }
+    return v;
+  }
+  /* أي لون قديم مش في القائمة بيفضل ظاهر ومختار */
+  function syncColourControl(cur) {
+    var sel = $('t_colour_sel'), inp = $('t_colour');
+    if (!sel || !inp) return;
+    var val = (typeof cur === 'string') ? cur : ((sel.hidden ? inp.value : sel.value) || '');
+    var opts = COLOUR_OPTIONS.map(function (p) { return p[0]; });
+    var extra = '';
+    if (val && opts.indexOf(val) < 0) extra = val;
+    sel.innerHTML = '';
+    var o0 = document.createElement('option');
+    o0.value = ''; o0.textContent = '—';
+    sel.appendChild(o0);
+    opts.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v; o.textContent = colourLabelFor(v);
+      sel.appendChild(o);
+    });
+    if (extra) {
+      var ox = document.createElement('option');
+      ox.value = extra; ox.textContent = extra;
+      sel.appendChild(ox);
+    }
+    sel.value = (val && (opts.indexOf(val) >= 0 || extra)) ? val : '';
+    inp.value = sel.value;
+    inp.hidden = true;
+    sel.hidden = false;
+  }
   function syncItemFields() {
     applyFieldVisibility('itemForm', visibleFieldsOf('custody', $('t_type').value));
     syncBrandControl();
     syncModelLabel();
+    syncColourControl();
   }
   function syncInvFields() {
     applyFieldVisibility('invForm', visibleFieldsOf('inventory', $('i_type').value));
@@ -3235,6 +3277,8 @@
     dateSegSet('t_date', $('t_date').value);
     if ($('t_brand_sel')) $('t_brand_sel').hidden = true;
     if ($('t_brand')) $('t_brand').hidden = false;
+    if ($('t_colour_sel')) $('t_colour_sel').hidden = true;
+    if ($('t_colour')) $('t_colour').hidden = false;
     $('itemError').textContent = '';
     syncItemFields();
     syncFormLabels();
@@ -4953,7 +4997,7 @@
     refreshEqFilters();
     refreshInvFilters();
 
-    $('langBtn').addEventListener('click', function () { setLang(LANG === 'ar' ? 'en' : 'ar'); });
+    $('langBtn').addEventListener('click', function () { setLang(LANG === 'ar' ? 'en' : 'ar'); try { syncItemFields(); } catch (e) { /* ignore */ } });
     TABS.forEach(function (k) {
       $(TAB_BTN[k]).addEventListener('click', function () { setTab(k); });
     });
@@ -4981,6 +5025,7 @@
     });
 
     if ($('t_brand_sel')) $('t_brand_sel').addEventListener('change', function () { if ($('t_brand')) $('t_brand').value = this.value; });
+    if ($('t_colour_sel')) $('t_colour_sel').addEventListener('change', function () { if ($('t_colour')) $('t_colour').value = this.value; });
     $('t_type').addEventListener('change', syncItemFields);
     $('t_type').addEventListener('input', syncItemFields);
     $('itemForm').addEventListener('submit', function (e) { e.preventDefault(); saveItem(); });
