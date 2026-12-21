@@ -4129,7 +4129,8 @@
       }
       child.type = childType;
       child.brand = val;
-      child.status = str(rec.status);
+      /* الأصل المرتبط مبياخدش حالة Inactive: لو الأصل مش نشط، المرتبط يفضل Active */
+      child.status = (norm(str(rec.status)) === norm('Inactive')) ? INV_STATUS_BASE[0] : str(rec.status);
       child.location = str(rec.location);
       child.locationDetail = str(rec.locationDetail);
       /* الأصل المرتبط بياخد الموظف والمسمى الوظيفي من الجهاز اللي مرتبط بيه */
