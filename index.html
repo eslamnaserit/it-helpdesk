@@ -445,6 +445,17 @@
   .date-seg input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
   .date-seg .dsep { color: var(--muted); }
   .date-seg.invalid input { border-color: var(--red-line); background: var(--red-bg); }
+  .demo-btn { border: 1px dashed var(--accent); background: transparent; color: var(--accent); }
+  .demo-btn:hover { background: var(--accent-soft); }
+  .demo-bar { position: sticky; top: 0; z-index: 60; background: var(--accent-soft); color: var(--text-strong);
+    border-bottom: 1px solid var(--accent); padding: 9px 14px; font-size: 13.5px; text-align: center; }
+  body.demo-mode #eqAddEmp, body.demo-mode #eqImport, body.demo-mode #eqDemoBtn,
+  body.demo-mode #invImport, body.demo-mode #invSubmit, body.demo-mode #invDemoBtn,
+  body.demo-mode #ticketSubmit, body.demo-mode #solSubmit,
+  body.demo-mode #empSave, body.demo-mode #itemSave,
+  body.demo-mode #btnImport, body.demo-mode #btnLocalImport,
+  body.demo-mode #impCommit, body.demo-mode #impPick,
+  body.demo-mode .row-actions, body.demo-mode .card-actions { display: none !important; }
 </style>
 </head>
 <body>
@@ -468,6 +479,7 @@
     <div class="auth-err" id="loginError" role="alert"></div>
     <div class="auth-ok" id="loginInfo" role="status"></div>
     <button class="btn primary auth-btn" id="loginBtn" type="submit" data-i18n="loginBtn">دخول</button>
+    <button class="btn auth-btn demo-btn" id="loginDemo" type="button" data-i18n="demoBtn">شوف النسخة التجريبية</button>
     <button class="btn auth-link" id="loginReset" type="button" data-i18n="loginForgot">نسيت كلمة السر؟</button>
     <button class="btn auth-lang" id="loginLang" type="button" data-i18n="langSwitch">English</button>
   </form>
@@ -1222,6 +1234,10 @@
   var starting = false;
   var dirtyKeys = {};
   var TABLE = 'app_data';
+  /* وضع العرض التجريبي: حساب منفصل تماماً، والكتابة مقفولة هنا كمان غير RLS */
+  var DEMO_MODE = false;
+  function setDemoMode(v) { DEMO_MODE = !!v; }
+  function demoBlockedNotice() { try { flashNotice('demoBar', T('demoBlocked')); } catch (e) { /* ignore */ } }
 
   function nowIso() { return new Date().toISOString(); }
 
@@ -1238,10 +1254,12 @@
   }
   /* كل إضافة/تعديل/حذف بتمر من هنا: تتحدّث في الذاكرة وتتكتب في السحابة */
   function writeKey(key, val) {
+    if (DEMO_MODE) { demoBlockedNotice(); return; }
     cloudCache[key] = val;
     queueWrite(key, val);
   }
   function queueWrite(key, val) {
+    if (DEMO_MODE) return;
     if (!sb || !sbUser) return;
     setSyncState('saving');
     writeChain = writeChain.then(function () {
@@ -1329,6 +1347,7 @@
   }
   /* كتابة دفعة كاملة (أول مرة / استيراد) */
   function writeMany(pairs) {
+    if (DEMO_MODE) { demoBlockedNotice(); return Promise.resolve(false); }
     var rows = pairs.map(function (p) {
       return { user_id: sbUser.id, key: p[0], value: p[1], updated_at: nowIso() };
     });
@@ -1661,6 +1680,11 @@
     retrySave: ['إعادة المحاولة', 'Retry'],
     loginNotConfirmed: ['الإيميل ده لسه مش متأكد. اكد الإيميل الأول.', 'This email is not confirmed yet. Confirm it first.'],
     unknownError: ['خطأ غير معروف', 'Unknown error'],
+    demoBtn: ['شوف النسخة التجريبية', 'View demo'],
+    demoSignIn: ['جارٍ فتح النسخة التجريبية…', 'Opening the demo…'],
+    demoFail: ['تعذّر فتح النسخة التجريبية: {m}', 'Could not open the demo: {m}'],
+    demoBanner: ['دي نسخة تجريبية للعرض فقط — الإضافة والتعديل والحذف والاستيراد متوقفة، وبيانات العرض وهمية.', 'This is a demo version for viewing only — adding, editing, deleting and importing are turned off, and the data shown is made up.'],
+    demoBlocked: ['دي نسخة تجريبية للعرض فقط: مش ممكن تعدّل أو تضيف أو تحذف أو تستورد.', 'This is a demo version for viewing only: you cannot add, edit, delete or import.'],
     btnExport: ['تصدير نسخة احتياطية', 'Export backup'],
     btnImport: ['استيراد نسخة احتياطية', 'Import backup'],
     langSwitch: ['English', 'عربي'],
@@ -5047,6 +5071,8 @@
     });
     var lg = $('loginLang');
     if (lg) lg.textContent = T('langSwitch');
+    var bar = $('demoBar');
+    if (bar) bar.textContent = T('demoBanner');
   }
 
   function loginErrText(e) {
@@ -5077,6 +5103,37 @@
       if (err) err.textContent = loginErrText(e);
     });
   }
+  function startDemo() {
+    var err = $('loginError'), ok = $('loginInfo');
+    if (err) err.textContent = '';
+    if (ok) ok.textContent = '';
+    if (!SB_CONFIG || !SB_CONFIG.demoEmail || !SB_CONFIG.demoPass) {
+      if (err) err.textContent = T('demoFail', { m: 'demo account is not configured' });
+      return;
+    }
+    var b = $('loginDemo');
+    if (b) b.disabled = true;
+    if (ok) ok.textContent = T('demoSignIn');
+    sb.auth.signInWithPassword({ email: SB_CONFIG.demoEmail, password: SB_CONFIG.demoPass }).then(function (res) {
+      if (b) b.disabled = false;
+      if (ok) ok.textContent = '';
+      if (res && res.error) { if (err) err.textContent = T('demoFail', { m: res.error.message || '' }); return; }
+      if (res && res.data && res.data.user) startSession(res.data.user);
+    }).catch(function (e) {
+      if (b) b.disabled = false;
+      if (ok) ok.textContent = '';
+      if (err) err.textContent = T('demoFail', { m: (e && e.message) ? e.message : '' });
+    });
+  }
+  function applyDemoMode() {
+    document.body.classList.add('demo-mode');
+    if (document.getElementById('demoBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'demoBar';
+    bar.className = 'demo-bar';
+    bar.textContent = T('demoBanner');
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
   function doReset() {
     var email = str($('loginEmail').value).trim();
     var err = $('loginError');
@@ -5095,6 +5152,8 @@
   function bindAuthUi() {
     $('loginForm').addEventListener('submit', function (e) { e.preventDefault(); doSignIn(); });
     $('loginReset').addEventListener('click', doReset);
+    var db = $('loginDemo');
+    if (db) db.addEventListener('click', startDemo);
     $('loginLang').addEventListener('click', function () {
       LANG = (LANG === 'ar') ? 'en' : 'ar';
       try { window.localStorage.setItem(KEY_LANG, LANG); } catch (e) { /* ignore */ }
@@ -5202,6 +5261,8 @@
     if (appStarted || starting) return;
     starting = true;
     sbUser = user;
+    setDemoMode(!!(SB_CONFIG && SB_CONFIG.demoUserId && user.id === SB_CONFIG.demoUserId));
+    if (DEMO_MODE) applyDemoMode();
     showScreen('boot');
     setBootText(T('loadingData'));
     loadCloud().then(function () {
