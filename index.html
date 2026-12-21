@@ -1944,6 +1944,8 @@
     confirmDelInv: ['حذف هذا الأصل؟ لا يمكن التراجع.', 'Delete this asset? This cannot be undone.'],
     errInvEmpty: ['أدخل بيانات الأصل (النوع أو السيريال أو الرقم التعريفي على الأقل).', 'Enter asset details (type, serial or tag at least).'],
     invSavedNotice: ['تم حفظ الأصل. الموقع والمكان باقيين في النموذج لإضافة أصل تاني في نفس المكان.', 'Asset saved. Location and place stay in the form so you can add another asset in the same place.'],
+    invLinkedEditNote: ['الأصل ده مرتبط بـ {p}، وبيتعدل من الجهاز الأصلي ده مش من هنا.', 'This asset is linked to {p} and is edited from that device, not here.'],
+    invLinkedDelBlocked: ['الأصل ده مرتبط بـ {p}. عشان تشيله، فضّي خانته في الجهاز الأصلي واحفظه.', 'This asset is linked to {p}. To remove it, clear its field on that device and save it.'],
     actDetails: ['تفاصيل', 'Details'],
 
     /* ---------- التذاكر ---------- */
@@ -4028,7 +4030,11 @@
       bDet.addEventListener('click', function () { openInvDetails(r.id); });
       var bEdit = el('button', 'btn sm', T('actEdit'));
       bEdit.type = 'button';
-      bEdit.addEventListener('click', function () { startEditInv(r.id); });
+      bEdit.addEventListener('click', function () { editInv(r.id); });
+      if (r.linkedParentId) {
+        var lp = invParentOf(r);
+        if (lp) bEdit.title = T('invLinkedEditNote', { p: invParentLabel(lp) });
+      }
       var bDel = el('button', 'btn sm danger', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function () { deleteInv(r.id); });
@@ -4106,6 +4112,27 @@
   }
   /* القيمة اللي بتتعرض وبتتصدّر للخلية */
   function invCell(r, k) { return k === 'employee' ? invEmployeeOf(r) : str(r[k]); }
+  /* وصف الجهاز الأصلي: النوع — السيريال (أو الموديل أو الماركة) */
+  function invParentLabel(p) {
+    if (!p) return '';
+    var t = str(p.type) || T('iType');
+    var id = str(p.serial).trim() || str(p.model).trim() || str(p.brand).trim();
+    return id ? (t + ' — ' + id) : t;
+  }
+  /* تعديل أصل مرتبط بيفتح تعديل الجهاز الأصلي، لأن قيمته جاية من خانته */
+  function editInv(id) {
+    var rec = null;
+    for (var i = 0; i < inventory.length; i++) if (inventory[i].id === id) { rec = inventory[i]; break; }
+    if (!rec) return;
+    var p = invParentOf(rec);
+    if (p) {
+      startEditInv(p.id);
+      $('invNotice').textContent = T('invLinkedEditNote', { p: invParentLabel(p) });
+      $('invNotice').hidden = false;
+      return;
+    }
+    startEditInv(id);
+  }
   /* تصحيح مرة واحدة عند التحميل: أصل مرتبط اتسجل بـ Inactive قبل القاعدة الجديدة */
   function reconcileLinkedChildren() {
     var changed = false, byId = {};
@@ -4206,6 +4233,15 @@
   }
 
   function deleteInv(id) {
+    var linkedRec = null;
+    for (var i = 0; i < inventory.length; i++) if (inventory[i].id === id) { linkedRec = inventory[i]; break; }
+    if (linkedRec && linkedRec.linkedParentId) {
+      var linkedPar = invParentOf(linkedRec);
+      if (linkedPar) {
+        flashNotice('invCount', T('invLinkedDelBlocked', { p: invParentLabel(linkedPar) }));
+        return;
+      }
+    }
     if (!window.confirm(T('confirmDelInv'))) return;
     inventory = inventory.filter(function (r) { return r.id !== id && r.linkedParentId !== id; });
     writeKey(KEY_I, inventory);
@@ -4242,7 +4278,7 @@
     });
     if (rec.linkedParentId) {
       var par = linkedPar;
-      var parLabel = par ? (str(par.type) + (str(par.serial).trim() ? ' — ' + str(par.serial).trim() : (str(par.brand).trim() ? ' — ' + str(par.brand).trim() : ''))) : T('invLinkedMissing');
+      var parLabel = par ? invParentLabel(par) : T('invLinkedMissing');
       addDetailRow(dl, T('invLinkedTo'), parLabel, false);
     }
     openRec(T('invDetailsSub'), str(rec.model) || str(rec.type) || T('iType'), dl, null);
