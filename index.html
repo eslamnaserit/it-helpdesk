@@ -3235,7 +3235,12 @@
     sel.hidden = false;
   }
   function syncItemFields() {
-    applyFieldVisibility('itemForm', visibleFieldsOf('custody', $('t_type').value));
+    var vis = visibleFieldsOf('custody', $('t_type').value);
+    /* في الإضافة بس: الحالة مش ظاهرة، والجديد بيتحفظ Active. في التعديل بتفضل ظاهرة */
+    if (!editingItemId) {
+      vis = vis.filter(function (k) { return k !== 'status'; });
+    }
+    applyFieldVisibility('itemForm', vis);
     syncBrandControl();
     syncModelLabel();
     syncColourControl();
@@ -3323,6 +3328,7 @@
     }
     var data = readItemForm(prev);
     data.type = type;
+    if (!str(data.status)) data.status = 'Active';
     var dSt = dateSegState(document.querySelector('.date-seg[data-for="t_date"]'));
     if (dSt.state === 'bad' || dSt.state === 'partial') { $('itemError').textContent = T(dSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
     data.deliveryDate = dSt.iso;
