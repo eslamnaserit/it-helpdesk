@@ -4106,6 +4106,22 @@
   }
   /* القيمة اللي بتتعرض وبتتصدّر للخلية */
   function invCell(r, k) { return k === 'employee' ? invEmployeeOf(r) : str(r[k]); }
+  /* تصحيح مرة واحدة عند التحميل: أصل مرتبط اتسجل بـ Inactive قبل القاعدة الجديدة */
+  function reconcileLinkedChildren() {
+    var changed = false, byId = {};
+    inventory.forEach(function (r) { if (r && r.id) byId[r.id] = r; });
+    inventory.forEach(function (r) {
+      if (!r || !r.linkedParentId) return;
+      var p = byId[r.linkedParentId];
+      if (!p) return;
+      if (norm(str(r.status)) === norm('Inactive') && norm(str(p.status)) === norm('Inactive')) {
+        r.status = INV_STATUS_BASE[0];
+        changed = true;
+      }
+    });
+    if (changed) writeKey(KEY_I, inventory);
+    return changed;
+  }
   /* بيمشي على حقول الأصل: ينشئ الأصل المرتبط، يحدّثه، أو يشيله لو الخانة اتفضّت */
   function applyLinkedChildren(rec) {
     if (!rec || !rec.id) return;
@@ -5312,6 +5328,7 @@
     if (readRaw(KEY_I) === null) writeKey(KEY_I, SEED_INVENTORY);
     employees = readKey(KEY_E).map(sanitizeEmployee).filter(Boolean);
     inventory = readKey(KEY_I).map(sanitizeInventory).filter(Boolean);
+    reconcileLinkedChildren();
     tickets = readKey(KEY_T).map(sanitizeTicket).filter(Boolean);
     solutions = readKey(KEY_S).map(sanitizeSol).filter(Boolean);
     sortEmployees();
