@@ -1122,6 +1122,8 @@
   var KEY_C_OLD = 'it_helpdesk_custody_v1';    /* الصيغة القديمة (تُقرأ للترحيل فقط) */
   var KEY_LISTS = 'it_helpdesk_lists_v1';      /* قيم مخصصة أضافها المستخدم للقوائم */
   var KEY_LANG = 'it_helpdesk_lang';
+  var KEY_LASTDATE = 'it_helpdesk_last_delivery_date';
+  var KEY_PREFS = 'it_helpdesk_prefs_v1';
   var KEY_TAB = 'it_helpdesk_active_tab';
 
   /* ============================================================
@@ -3258,6 +3260,25 @@
   }
 
   /* ---------- مودال العهدة ---------- */
+  /* آخر تاريخ تسليم اتسجل: محفوظ على الجهاز وفي السحابة عشان يشتغل على أي جهاز */
+  function lastDeliveryDate() {
+    var v = '';
+    var p = readObj(KEY_PREFS);
+    if (p && typeof p.lastDeliveryDate === 'string') v = p.lastDeliveryDate;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      try { v = window.localStorage.getItem(KEY_LASTDATE) || ''; } catch (e) { v = ''; }
+    }
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+  }
+  function rememberDeliveryDate(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(str(iso))) return;
+    try { window.localStorage.setItem(KEY_LASTDATE, iso); } catch (e) { /* ignore */ }
+    var p = readObj(KEY_PREFS) || {};
+    if (p.lastDeliveryDate === iso) return;
+    p.lastDeliveryDate = iso;
+    writeKey(KEY_PREFS, p);
+  }
+
   function openItemModal(empId, itemId, opener) {
     var emp = findEmployee(empId);
     if (!emp) return;
@@ -3273,7 +3294,7 @@
       if (!node) return;
       node.value = it ? (k === 'deliveryDate' ? fmtDate(it[k]) : str(it[k])) : '';
     });
-    if (!it) $('t_date').value = todayStr();
+    if (!it) $('t_date').value = lastDeliveryDate() || todayStr();
     dateSegSet('t_date', $('t_date').value);
     if ($('t_brand_sel')) $('t_brand_sel').hidden = true;
     if ($('t_brand')) $('t_brand').hidden = false;
@@ -3305,6 +3326,7 @@
     var dSt = dateSegState(document.querySelector('.date-seg[data-for="t_date"]'));
     if (dSt.state === 'bad' || dSt.state === 'partial') { $('itemError').textContent = T(dSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
     data.deliveryDate = dSt.iso;
+    if (dSt.iso) rememberDeliveryDate(dSt.iso);
     if (editingItemId) {
       (emp.items || []).forEach(function (x) {
         if (x.id !== editingItemId) return;
