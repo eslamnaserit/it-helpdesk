@@ -993,6 +993,7 @@
           <div class="field" data-f="brand">
             <label for="t_brand" data-i18n="cBrand">الماركة</label>
             <input type="text" id="t_brand" data-combo="cbrand" autocomplete="off">
+            <select id="t_brand_sel" hidden></select>
           </div>
           <div class="field" data-f="model">
             <label for="t_model" data-i18n="cModel">الموديل</label>
@@ -1134,12 +1135,12 @@
   var CUSTODY_TYPE_FIELDS = {
     laptop: ['brand', 'model', 'serial', 'cpu', 'ram', 'storage'],
     laptopcharger: ['brand', 'model', 'serial'],
-    laptopbag: ['brand', 'model', 'serial', 'colour'],
+    laptopbag: ['brand', 'model', 'colour'],
     mobile: ['brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'colour'],
     mobilecharger: ['brand', 'model', 'serial'],
     mifi: ['brand', 'model', 'serial'],
     mouse: ['brand', 'model', 'serial'],
-    sim: ['brand', 'model', 'serial', 'simNumber']
+    sim: ['brand', 'serial', 'simNumber']
   };
   var INV_TYPE_FIELDS = {
     computer: ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu'],
@@ -1874,6 +1875,7 @@
     fStatus: ['الحالة', 'Status'],
     errDate: ['التاريخ غير صالح. راجع اليوم والشهر والسنة.', 'That date is not valid. Check the day, month and year.'],
     errDatePartial: ['التاريخ ناقص: لازم يوم (خانتين) وشهر (خانتين) وسنة (٤ خانات).', 'The date is incomplete: it needs a 2-digit day, a 2-digit month and a 4-digit year.'],
+    cDetails: ['تفاصيل', 'Details'],
     fOpened: ['تاريخ الفتح', 'Opened date'],
     fResolved: ['تاريخ الحل', 'Resolved date'],
     fResolvedHint: ['يُملأ تلقائياً عند اختيار «تم الحل»', 'Filled automatically when you choose "Resolved"'],
@@ -3135,8 +3137,62 @@
       nodes[i].hidden = vis.indexOf(f) === -1;
     }
   }
+  /* ماركات محددة لكل نوع: قائمة منسدلة بدل النص الحر */
+  var BRAND_LISTS = {
+    sim: ['Vodafone', 'Etisalat', 'Orange'],
+    laptop: ['MSI', 'DELL', 'HP', 'Lenovo'],
+    laptopcharger: ['MSI', 'DELL', 'HP', 'Lenovo']
+  };
+  function brandListFor(typeName) {
+    var k = typeKey(typeName);
+    return BRAND_LISTS[k] || null;
+  }
+  function currentBrandValue() {
+    var sel = $('t_brand_sel'), inp = $('t_brand');
+    if (sel && !sel.hidden) return sel.value;
+    return inp ? inp.value : '';
+  }
+  /* لما النوع ليه ماركات محددة: نعرض قائمة منسدلة، وأي ماركة قديمة محفوظة تفضل ظاهرة */
+  function syncBrandControl(cur) {
+    var sel = $('t_brand_sel'), inp = $('t_brand');
+    if (!sel || !inp) return;
+    var val = (typeof cur === 'string') ? cur : currentBrandValue();
+    var list = brandListFor($('t_type').value);
+    if (!list) {
+      if (sel.value) inp.value = sel.value;
+      sel.hidden = true;
+      inp.hidden = false;
+      return;
+    }
+    var opts = list.slice();
+    if (val && opts.indexOf(val) < 0) opts.push(val);
+    sel.innerHTML = '';
+    var o0 = document.createElement('option');
+    o0.value = ''; o0.textContent = '—';
+    sel.appendChild(o0);
+    opts.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v; o.textContent = v;
+      sel.appendChild(o);
+    });
+    sel.value = (val && opts.indexOf(val) >= 0) ? val : '';
+    inp.value = sel.value;
+    inp.hidden = true;
+    sel.hidden = false;
+  }
+  /* نوع شاحن اللاب: خانة الموديل تبقى لكن اسمها «تفاصيل» */
+  function syncModelLabel() {
+    var node = document.querySelector('#itemForm [data-f="model"] label');
+    if (!node) return;
+    var isCharger = typeKey($('t_type').value) === 'laptopcharger';
+    var key = isCharger ? 'cDetails' : 'cModel';
+    node.setAttribute('data-i18n', key);
+    node.textContent = T(key);
+  }
   function syncItemFields() {
     applyFieldVisibility('itemForm', visibleFieldsOf('custody', $('t_type').value));
+    syncBrandControl();
+    syncModelLabel();
   }
   function syncInvFields() {
     applyFieldVisibility('invForm', visibleFieldsOf('inventory', $('i_type').value));
@@ -3175,6 +3231,8 @@
     });
     if (!it) $('t_date').value = todayStr();
     dateSegSet('t_date', $('t_date').value);
+    if ($('t_brand_sel')) $('t_brand_sel').hidden = true;
+    if ($('t_brand')) $('t_brand').hidden = false;
     $('itemError').textContent = '';
     syncItemFields();
     syncFormLabels();
@@ -4920,6 +4978,7 @@
       if (e.target === $('empBackdrop')) closeModal('empBackdrop');
     });
 
+    if ($('t_brand_sel')) $('t_brand_sel').addEventListener('change', function () { if ($('t_brand')) $('t_brand').value = this.value; });
     $('t_type').addEventListener('change', syncItemFields);
     $('t_type').addEventListener('input', syncItemFields);
     $('itemForm').addEventListener('submit', function (e) { e.preventDefault(); saveItem(); });
