@@ -535,6 +535,7 @@
   <nav class="tabs" role="tablist">
     <button type="button" class="tab-btn" role="tab" data-tab="equipment" id="tabBtnEquipment" data-i18n="tabEquipment">العهد</button>
     <button type="button" class="tab-btn" role="tab" data-tab="inventory" id="tabBtnInventory" data-i18n="tabInventory">الحصر</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="stock" id="tabBtnStock">stock</button>
     <button type="button" class="tab-btn" role="tab" data-tab="tickets" id="tabBtnTickets" data-i18n="tabTickets">التذاكر</button>
     <button type="button" class="tab-btn" role="tab" data-tab="solutions" id="tabBtnSolutions" data-i18n="tabSolutions">الحلول</button>
     <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
@@ -716,6 +717,21 @@
       </div>
       <div class="count-line" id="invCount"></div>
       <div id="invListHost"></div>
+    </div>
+  </section>
+
+  <!-- ============ stock ============ -->
+  <section class="tab-panel" id="panelStock" role="tabpanel" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>stock</h2>
+        <div class="toolbar">
+          <button type="button" class="btn gold" id="stockExport" data-i18n="btnExportXlsx">تصدير Excel</button>
+        </div>
+      </div>
+      <div class="hint" data-i18n="stockHint">حاجات الاستوك بتتسجل هنا لوحدها، ومش بتظهر في الحصر ولا في العهد ولا في تصدير الحصر.</div>
+      <div class="count-line" id="stockCount"></div>
+      <div id="stockListHost"></div>
     </div>
   </section>
 
@@ -1228,6 +1244,7 @@
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
   var KEY_I = 'it_helpdesk_inventory_v1';
+  var KEY_ST = 'it_helpdesk_stock_v1';         /* الاستوك: مجموعة لوحدها، مش بتظهر في الحصر */
   var KEY_E = 'it_helpdesk_employees_v1';      /* جديد: الموظفون وعهدهم */
   var KEY_C_OLD = 'it_helpdesk_custody_v1';    /* الصيغة القديمة (تُقرأ للترحيل فقط) */
   var KEY_LISTS = 'it_helpdesk_lists_v1';      /* قيم مخصصة أضافها المستخدم للقوائم */
@@ -1316,6 +1333,7 @@
   var tickets = [];
   var solutions = [];
   var inventory = [];
+  var stock = [];
   var employees = [];
   var customLists = {};
   var expanded = {};            /* employee id -> true */
@@ -1816,8 +1834,13 @@
     tabDashboard: ['لوحة العهد', 'Custody dashboard'],
     tabInvDashboard: ['لوحة الحصر', 'Inventory dashboard'],
     invDashTotal: ['إجمالي الأصول', 'Total assets'],
-    invDashStockSub: ['عدد الأصول اللي في stock: {n}', 'Assets held by stock: {n}'],
-    invDashStockEmpty: ['مفيش أصول مسجلة باسم stock.', 'No assets recorded under stock.'],
+    stockHint: ['حاجات الاستوك بتتسجل هنا لوحدها، ومش بتظهر في الحصر ولا في العهد ولا في تصدير الحصر.', 'Stock items are recorded here on their own. They do not appear in الحصر, in العهد, or in the الحصر export.'],
+    stockSub: ['عدد قطع الاستوك: {n}', 'Stock items: {n}'],
+    stockEmpty: ['مفيش حاجات في الاستوك لحد الآن. أضف من الفورم فوق.', 'No stock items yet. Add one with the form above.'],
+    stockSavedNotice: ['تم حفظ القطعة في الاستوك.', 'Saved to stock.'],
+    stockDetailsSub: ['تفاصيل قطعة في الاستوك', 'Stock item details'],
+    fileStock: ['stock', 'stock'],
+    sheetStock: ['stock', 'stock'],
     invDashTotalSub: ['أصل مسجل في الحصر', 'assets recorded in inventory'],
     invDashTypes: ['عدد الأنواع', 'Types in use'],
     invDashTypesSub: ['أنواع موجودة في الحصر', 'types present in inventory'],
@@ -2145,7 +2168,7 @@
     alBadJson: ['الملف غير صالح. تأكد أنه ملف نسخة احتياطية بصيغة JSON.', 'Invalid file. Make sure it is a JSON backup file.'],
     alBadFormat: ['صيغة الملف غير مدعومة.', 'Unsupported file format.'],
     alNothing: ['مفيش تذاكر أو حلول أو عهد أو أصول في الملف ده.', 'No tickets, solutions, equipment or assets found in the file.'],
-    alSummary: ['الملف فيه: {t} تذكرة، {s} حل، {e} موظف، {i} أصل.\n\nاضغط «موافق» لدمج البيانات مع الموجودة.\nاضغط «إلغاء» للاختيار بين الاستبدال الكامل أو الإيقاف.', 'The file holds: {t} tickets, {s} solutions, {e} employees, {i} assets.\n\nPress OK to merge with the current data.\nPress Cancel to choose a full replace or stop.'],
+    alSummary: ['الملف فيه: {t} تذكرة، {s} حل، {e} موظف، {i} أصل، {st} في stock.\n\nاضغط «موافق» لدمج البيانات مع الموجودة.\nاضغط «إلغاء» للاختيار بين الاستبدال الكامل أو الإيقاف.', 'The file holds: {t} tickets, {s} solutions, {e} employees, {i} assets, {st} in stock.\n\nPress OK to merge with the current data.\nPress Cancel to choose a full replace or stop.'],
     alReplaceAll: ['استبدال كل البيانات الحالية بمحتوى الملف؟ البيانات الموجودة هتتمسح.', 'Replace all current data with the file contents? The current data will be deleted.'],
     alImported: ['تم استيراد النسخة الاحتياطية بنجاح.', 'Backup imported successfully.'],
 
@@ -3530,30 +3553,15 @@
     for (var j = 0; j < order.length; j++) if (map[order[j]]) grid.appendChild(map[order[j]]);
     for (var key in map) if (order.indexOf(key) < 0) grid.appendChild(map[key]);
   }
-  /* موظف اسمه stock + النوع كمبيوتر: مخزن من غير شاشة وكيبورد وماوس */
-  var INV_STOCK_HIDDEN = ['monitor', 'monitorSerial', 'keyboard', 'mouse'];
-  function isStockComputer(empName, typeName) {
-    var e = str(empName).trim().toLowerCase();
-    return e === 'stock' && typeKey(typeName) === 'computer';
-  }
-  function stockRuleActive() {
-    return isStockComputer($('i_employee') ? $('i_employee').value : '', $('i_type') ? $('i_type').value : '');
-  }
-  function applyStockRule() {
-    if (!stockRuleActive()) {
-      applyFieldVisibility('invForm', visibleFieldsOf('inventory', $('i_type').value));
-      return;
-    }
-    INV_STOCK_HIDDEN.forEach(function (f) {
-      var n = document.querySelector('#invForm [data-f="' + f + '"]');
-      if (n) n.hidden = true;
-    });
-  }
   function syncInvFields() {
     orderInvFields();
     syncSerialLabel();
     applyFieldVisibility('invForm', visibleFieldsOf('inventory', $('i_type').value));
-    applyStockRule();
+    /* تبويب stock: مفيش موظف */
+    if (invFormTarget === 'stock') {
+      var ef = document.querySelector('#invForm [data-f="employee"]');
+      if (ef) ef.hidden = true;
+    }
   }
 
   /* الحقول المخفية لنوع معين بتتحفظ زي ما هي (مش بتتمسح) */
@@ -4530,7 +4538,7 @@
       .concat(colDefs.map(function (k) { return T(INV_COL_LABEL[k]); }))
       .concat([T('thEmployee'), T('thCompany'), T('thTag'), T('thActions')]);
   }
-  function buildInvRow(r, colDefs) {
+  function buildInvRow(r, colDefs, stockMode) {
       var tr = document.createElement('tr');
       var tdS = document.createElement('td');
       tdS.className = 'nowrap';
@@ -4556,42 +4564,43 @@
       var acts = el('div', 'row-actions');
       var bDet = el('button', 'btn sm', T('actDetails'));
       bDet.type = 'button';
-      bDet.addEventListener('click', function () { openInvDetails(r.id); });
+      bDet.addEventListener('click', function () { stockMode ? openStockDetails(r.id) : openInvDetails(r.id); });
       var bEdit = el('button', 'btn sm', T('actEdit'));
       bEdit.type = 'button';
-      bEdit.addEventListener('click', function () { editInv(r.id); });
-      if (r.linkedParentId) {
+      bEdit.addEventListener('click', function () { stockMode ? startEditStock(r.id) : editInv(r.id); });
+      if (!stockMode && r.linkedParentId) {
         var lp = invParentOf(r);
         if (lp) bEdit.title = T('invLinkedEditNote', { p: invParentLabel(lp) });
       }
-      var bTr = el('button', 'btn sm', '⇄ ' + T('actTransfer'));
-      bTr.type = 'button';
-      bTr.addEventListener('click', function () { openTransferModal('asset', { assetId: r.id }, bTr); });
-      var bDel = el('button', 'btn sm danger', T('actDelete'));
-      bDel.type = 'button';
-      bDel.addEventListener('click', function () { deleteInv(r.id); });
       acts.appendChild(bDet);
       acts.appendChild(bEdit);
-      acts.appendChild(bTr);
+      if (!stockMode) {
+        var bTr = el('button', 'btn sm', '⇄ ' + T('actTransfer'));
+        bTr.type = 'button';
+        bTr.addEventListener('click', function () { openTransferModal('asset', { assetId: r.id }, bTr); });
+        acts.appendChild(bTr);
+      }
+      var bDel = el('button', 'btn sm danger', T('actDelete'));
+      bDel.type = 'button';
+      bDel.addEventListener('click', function () { stockMode ? deleteStock(r.id) : deleteInv(r.id); });
       acts.appendChild(bDel);
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
       return tr;
   }
 
-  /* لوحة stock: كل الأصول اللي على اسم الموظف stock */
-  function stockAssets() {
-    return (inventory || []).filter(function (r) { return str(r.employee).trim().toLowerCase() === 'stock'; });
+  /* ---------- تبويب stock: مجموعة قطع لوحدها ---------- */
+  var editingStockId = null;
+  function stockRec(id) {
+    for (var i = 0; i < stock.length; i++) if (stock[i].id === id) return stock[i];
+    return null;
   }
-  function renderStockPanel() {
-    var host = $('invDashStockList');
+  function renderStockInto(host, sub, list) {
+    if (sub) sub.textContent = T('stockSub', { n: num(list.length) });
     if (!host) return;
-    var list = stockAssets();
-    var sub = $('invDashStockSub');
-    if (sub) sub.textContent = T('invDashStockSub', { n: num(list.length) });
     host.textContent = '';
     if (!list.length) {
-      host.appendChild(el('div', 'empty', T('invDashStockEmpty')));
+      host.appendChild(el('div', 'empty', T('stockEmpty')));
       return;
     }
     var colDefs = invColDefsFor(list);
@@ -4603,10 +4612,100 @@
     thead.appendChild(hr);
     table.appendChild(thead);
     var tbody = document.createElement('tbody');
-    list.forEach(function (r) { tbody.appendChild(buildInvRow(r, colDefs)); });
+    list.forEach(function (r) { tbody.appendChild(buildInvRow(r, colDefs, true)); });
     table.appendChild(tbody);
     wrap.appendChild(table);
     host.appendChild(wrap);
+  }
+  function renderStockPanel() {
+    var list = stock || [];
+    renderStockInto($('stockListHost'), $('stockCount'), list);
+    renderStockInto($('invDashStockList'), $('invDashStockSub'), list);
+  }
+  function openStockDetails(id) {
+    var rec = stockRec(id);
+    if (!rec) return;
+    var dl = el('dl', 'details');
+    INV_FIELDS.forEach(function (k) {
+      var v = str(rec[k]).trim();
+      if (k === 'tag' && !v) return;
+      addDetailRow(dl, T(INV_LABEL[k]), k === 'status' ? statusNode(v) : v, !v);
+    });
+    openRec(T('stockDetailsSub'), str(rec.model) || str(rec.type) || T('iType'), dl, null);
+  }
+  function startEditStock(id) {
+    var rec = stockRec(id);
+    if (!rec) return;
+    resetInvForm();
+    editingStockId = id;
+    setInvForm(rec);
+    $('invFormTitle').textContent = T('invFormEdit');
+    $('invSubmit').textContent = T('save');
+    $('invCancel').hidden = false;
+    $('invCard').classList.add('editing');
+    $('invError').textContent = '';
+    $('invCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('i_type').focus();
+  }
+  function deleteStock(id) {
+    if (!window.confirm(T('confirmDelInv'))) return;
+    stock = stock.filter(function (r) { return r.id !== id; });
+    writeKey(KEY_ST, stock);
+    if (editingStockId === id) resetInvForm();
+    renderStockPanel();
+  }
+  function exportStock() {
+    var list = stock || [];
+    var cols = INV_FIELDS.filter(function (k) { return k !== 'tag'; });
+    var headers = cols.map(function (k) { return T(INV_LABEL[k]); });
+    var rows = list.map(function (r) { return cols.map(function (k) { return invCell(r, k); }); });
+    exportXlsx('fileStock', 'sheetStock', headers, rows);
+  }
+  function saveStock(e) {
+    if (e) e.preventDefault();
+    var prev = editingStockId ? stockRec(editingStockId) : null;
+    var data = readInvForm(prev);
+    var any = false;
+    INV_FIELDS.forEach(function (k) { if (data[k]) any = true; });
+    if (!any) {
+      $('invError').textContent = T('errInvEmpty');
+      return;
+    }
+    /* قطع الاستوك مش على عهدة حد، ومفيش أصول مرتبطة بتتعمل منها */
+    data.employee = '';
+    data.jobTitle = '';
+    data.linked = false;
+    data.linkedParentId = '';
+    data.linkedField = '';
+    commitAllCombos();
+    var isNew = !editingStockId;
+    if (!isNew) {
+      for (var i = 0; i < stock.length; i++) {
+        if (stock[i].id === editingStockId) {
+          var merged = { id: stock[i].id, createdAt: stock[i].createdAt || Date.now() };
+          INV_FIELDS.forEach(function (k) { merged[k] = data[k]; });
+          stock[i] = merged;
+          break;
+        }
+      }
+    } else {
+      var rec = { id: genId(), createdAt: Date.now() };
+      INV_FIELDS.forEach(function (k) { rec[k] = data[k]; });
+      stock.push(rec);
+    }
+    writeKey(KEY_ST, stock);
+    resetInvForm();
+    if (isNew) {
+      $('i_status').value = data.status || INV_STATUS_BASE[0];
+      $('i_location').value = data.location;
+      $('i_locationDetail').value = data.locationDetail;
+      $('invNotice').textContent = T('stockSavedNotice');
+      $('invNotice').hidden = false;
+      syncInvFields();
+      $('i_type').focus();
+    }
+    refreshComboLists();
+    renderStockPanel();
   }
 
   function syncInvDemo() {
@@ -4618,6 +4717,7 @@
 
   function resetInvForm() {
     editingInvId = null;
+    editingStockId = null;
     if ($('i_companyErr')) $('i_companyErr').hidden = true;
     $('invForm').reset();
     setInvForm(null);
@@ -4793,10 +4893,6 @@
     if (!any) {
       $('invError').textContent = T('errInvEmpty');
       return;
-    }
-    /* ستوك + كمبيوتر: مفيش شاشة/كيبورد/ماوس، ومفيش أصول مرتبطة بتتعمل */
-    if (isStockComputer(data.employee, data.type)) {
-      INV_STOCK_HIDDEN.forEach(function (k) { data[k] = ''; });
     }
     /* المسمى الوظيفي مش في النموذج: بييجي من سجل الموظف */
     var empForJob = invEmpByName(data.employee);
@@ -5845,15 +5941,39 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'tickets', 'solutions', 'dashboard', 'invdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'tickets', 'solutions', 'dashboard', 'invdash'];
   var TAB_PANEL = {
-    equipment: 'panelEquipment', inventory: 'panelInventory', tickets: 'panelTickets',
+    equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash'
   };
   var TAB_BTN = {
-    equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', tickets: 'tabBtnTickets',
+    equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard'
   };
+
+  /* فورم إضافة القطعة بيتنقل بين تبويب الحصر وتبويب stock */
+  var invFormTarget = 'inventory';
+  function syncInvCardPlacement() {
+    var card = $('invCard');
+    if (!card) return;
+    invFormTarget = activeTab === 'stock' ? 'stock' : 'inventory';
+    if (invFormTarget === 'stock' && editingInvId) resetInvForm();
+    if (invFormTarget === 'inventory' && editingStockId) resetInvForm();
+    if (invFormTarget === 'stock') {
+      var sp = $('panelStock');
+      if (sp && card.parentNode !== sp) sp.insertBefore(card, sp.firstChild);
+    } else {
+      var ip = $('panelInventory');
+      var listCard = $('invListHost') ? $('invListHost').closest('.card') : null;
+      if (ip && card.parentNode !== ip) {
+        if (listCard && listCard.parentNode === ip) ip.insertBefore(card, listCard);
+        else ip.appendChild(card);
+      }
+    }
+    if (!editingInvId && !editingStockId) syncInvFields();
+    else if (invFormTarget === 'inventory') applyFieldVisibility('invForm', visibleFieldsOf('inventory', $('i_type').value));
+    else syncInvFields();
+  }
 
   function setTab(name) {
     activeTab = TABS.indexOf(name) >= 0 ? name : 'equipment';
@@ -5867,12 +5987,15 @@
     if (activeTab === 'dashboard') renderDashboard();
     if (activeTab === 'invdash') renderInvDashboard();
     if (activeTab === 'tickets') renderMonthReport();
+    syncInvCardPlacement();
+    if (activeTab === 'stock') renderStockPanel();
   }
 
   function renderAll() {
     renderTickets();
     renderSolutions();
     renderInventory();
+    renderStockPanel();
     renderEmployees();
     renderMonthReport();
     renderDashboard();
@@ -5889,6 +6012,7 @@
       solutions: solutions,
       employees: employees,
       inventory: inventory,
+      stock: stock,
       lists: customLists
     };
     var json = JSON.stringify(payload, null, 2);
@@ -5949,22 +6073,26 @@
       if (Array.isArray(data.employees)) inE = data.employees.map(sanitizeEmployee).filter(Boolean);
       else if (Array.isArray(data.custody)) inE = legacyRowsToEmployees(data.custody).map(sanitizeEmployee).filter(Boolean);
       if (Array.isArray(data.inventory)) inI = data.inventory.map(sanitizeInventory).filter(Boolean);
-      if (!inT.length && !inS.length && !inE.length && !inI.length) {
+      var inSt = [];
+      if (Array.isArray(data.stock)) inSt = data.stock.map(sanitizeInventory).filter(Boolean);
+      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length) {
         window.alert(T('alNothing'));
         return;
       }
-      var summary = T('alSummary', { t: num(inT.length), s: num(inS.length), e: num(inE.length), i: num(inI.length) });
+      var summary = T('alSummary', { t: num(inT.length), s: num(inS.length), e: num(inE.length), i: num(inI.length), st: num(inSt.length) });
       if (window.confirm(summary)) {
         tickets = mergeById(tickets, inT);
         solutions = mergeById(solutions, inS);
         employees = mergeEmployees(employees, inE);
         inventory = mergeById(inventory, inI);
+        stock = mergeById(stock, inSt);
       } else {
         if (!window.confirm(T('alReplaceAll'))) return;
         tickets = inT;
         solutions = inS;
         employees = inE;
         inventory = inI;
+        stock = inSt;
       }
       if (data.lists && typeof data.lists === 'object' && !Array.isArray(data.lists)) {
         Object.keys(data.lists).forEach(function (k) {
@@ -5981,6 +6109,7 @@
       writeKey(KEY_S, solutions);
       writeKey(KEY_E, employees);
       writeKey(KEY_I, inventory);
+      writeKey(KEY_ST, stock);
       sortEmployees();
       resetTicketForm();
       resetSolForm();
@@ -6003,6 +6132,7 @@
     if (readRaw(KEY_I) === null) writeKey(KEY_I, SEED_INVENTORY);
     employees = readKey(KEY_E).map(sanitizeEmployee).filter(Boolean);
     inventory = readKey(KEY_I).map(sanitizeInventory).filter(Boolean);
+    stock = readKey(KEY_ST).map(sanitizeInventory).filter(Boolean);
     reconcileLinkedChildren();
     tickets = readKey(KEY_T).map(sanitizeTicket).filter(Boolean);
     solutions = readKey(KEY_S).map(sanitizeSol).filter(Boolean);
@@ -6082,7 +6212,10 @@
     });
 
     /* الحصر */
-    $('invForm').addEventListener('submit', saveInv);
+    $('invForm').addEventListener('submit', function (e) {
+      if (invFormTarget === 'stock') saveStock(e);
+      else saveInv(e);
+    });
     $('invCancel').addEventListener('click', resetInvForm);
     $('i_type').addEventListener('change', syncInvFields);
     $('i_type').addEventListener('input', syncInvFields);
@@ -6096,8 +6229,6 @@
     if ($('i_employee')) {
       $('i_employee').addEventListener('input', fillInvCompanyFromEmployee);
       $('i_employee').addEventListener('change', fillInvCompanyFromEmployee);
-      $('i_employee').addEventListener('input', applyStockRule);
-      $('i_employee').addEventListener('change', applyStockRule);
     }
     $('iqSearch').addEventListener('input', renderInventory);
     $('iqLocation').addEventListener('change', renderInventory);
@@ -6116,6 +6247,7 @@
     $('invViewAll').addEventListener('click', function () { setInvView('all'); });
     $('invImport').addEventListener('click', function () { openImp('inventory', this); });
     $('invExport').addEventListener('click', exportInventory);
+    $('stockExport').addEventListener('click', exportStock);
     $('invDemoBtn').addEventListener('click', removeDemoInv);
 
     /* التذاكر */
@@ -6390,14 +6522,16 @@
       if (Array.isArray(data.employees)) inE = data.employees.map(sanitizeEmployee).filter(Boolean);
       else if (Array.isArray(data.custody)) inE = legacyRowsToEmployees(data.custody).map(sanitizeEmployee).filter(Boolean);
       if (Array.isArray(data.inventory)) inI = data.inventory.map(sanitizeInventory).filter(Boolean);
-      if (!inT.length && !inS.length && !inE.length && !inI.length) { frError(T('alNothing')); return; }
+      var inSt = [];
+      if (Array.isArray(data.stock)) inSt = data.stock.map(sanitizeInventory).filter(Boolean);
+      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length) { frError(T('alNothing')); return; }
       var lists = {};
       if (data.lists && typeof data.lists === 'object' && !Array.isArray(data.lists)) {
         Object.keys(data.lists).forEach(function (k) {
           if (Array.isArray(data.lists[k])) lists[k] = data.lists[k];
         });
       }
-      var pairs = [[KEY_T, inT], [KEY_S, inS], [KEY_E, inE], [KEY_I, inI], [KEY_LISTS, lists]];
+      var pairs = [[KEY_T, inT], [KEY_S, inS], [KEY_E, inE], [KEY_I, inI], [KEY_ST, inSt], [KEY_LISTS, lists]];
       setBootText(T('loadingData'));
       writeMany(pairs).then(function () {
         pairs.forEach(function (p) { cloudCache[p[0]] = p[1]; });
@@ -6411,7 +6545,7 @@
 
   function startFreshCloud() {
     frError('');
-    var pairs = [[KEY_E, SEED_EMPLOYEES], [KEY_I, SEED_INVENTORY], [KEY_T, []], [KEY_S, []], [KEY_LISTS, {}]];
+    var pairs = [[KEY_E, SEED_EMPLOYEES], [KEY_I, SEED_INVENTORY], [KEY_ST, []], [KEY_T, []], [KEY_S, []], [KEY_LISTS, {}]];
     setBootText(T('loadingData'));
     $('frFresh').disabled = true;
     writeMany(pairs).then(function () {
