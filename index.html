@@ -1270,7 +1270,7 @@
   var CUSTODY_SPEC_ALL = ['brand', 'model', 'serial', 'colour', 'cpu', 'ram', 'storage', 'simNumber'];
   var INV_SPEC_ALL = ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour'];
   var CUSTODY_ALWAYS = ['type', 'deliveryDate', 'status', 'notes'];
-  var INV_ALWAYS = ['type', 'status', 'notes', 'location', 'locationDetail', 'employee', 'company', 'jobTitle'];
+  var INV_ALWAYS = ['type', 'status', 'notes', 'location', 'locationDetail', 'employee', 'company'];
 
   function typeKey(v) { return norm(v).replace(/[\s\-_]+/g, ''); }
   /* حقول النوع: لو النوع مش في القائمة نعرض كل حقول المجموعة (نوع مخصص) */
@@ -3493,7 +3493,8 @@
     lab.textContent = LANG === 'ar' ? ('سيريال ' + name) : (name + ' serial');
   }
   /* ترتيب حقول الحصر: النوع، ثم السيريال (بعنوان نوعه)، وبعديهم باقي الحقول.
-     الكمبيوتر: النوع، سيريال الكمبيوتر، الشاشة، سيريال الشاشة، الكيبورد، الماوس، ثم الباقي. */
+     الكمبيوتر: النوع، سيريال الكمبيوتر، الشاشة، سيريال الشاشة، الكيبورد، الماوس، ثم الباقي.
+     الآخر: الحالة، الشركة، الموقع، المكان التفصيلي، الموظف، ملاحظات. */
   function invFieldOrder(typeName) {
     var k = typeKey(typeName);
     var likeComputer = (k === 'computer' || k === 'server');
@@ -3508,7 +3509,7 @@
       if (likeComputer && ['monitor', 'monitorSerial', 'keyboard', 'mouse'].indexOf(f) >= 0) continue;
       mid.push(f);
     }
-    return head.concat(mid, ['status', 'location', 'locationDetail', 'employee', 'company', 'jobTitle', 'notes']);
+    return head.concat(mid, ['status', 'company', 'location', 'locationDetail', 'employee', 'notes']);
   }
   function orderInvFields() {
     var form = $('invForm');
@@ -4715,6 +4716,9 @@
       $('invError').textContent = T('errInvEmpty');
       return;
     }
+    /* المسمى الوظيفي مش في النموذج: بييجي من سجل الموظف */
+    var empForJob = invEmpByName(data.employee);
+    if (empForJob) data.jobTitle = str(empForJob.jobTitle);
     /* الشركة مطلوبة للأصل الجديد بس: تعديل أصل قديم من غير شركة لازم يتحفظ عادي */
     if (!editingInvId && !str(data.company).trim()) {
       if ($('i_companyErr')) {
@@ -5682,9 +5686,12 @@
       var rec = { id: genId(), createdAt: Date.now() };
       INV_FIELDS.forEach(function (k) { rec[k] = str(r[k]).trim(); });
       /* صف من غير شركة: بنجيبها من سجل الموظف، ولو مفيش بنتخطاه */
-      if (!rec.company) {
+      if (!rec.company || !rec.jobTitle) {
         var empRec = invEmpByName(rec.employee);
-        if (empRec && str(empRec.company).trim()) rec.company = str(empRec.company).trim();
+        if (empRec) {
+          if (!rec.company && str(empRec.company).trim()) rec.company = str(empRec.company).trim();
+          if (!rec.jobTitle && str(empRec.jobTitle).trim()) rec.jobTitle = str(empRec.jobTitle).trim();
+        }
       }
       if (!rec.company) { skippedNoCompany++; return; }
       inventory.push(rec);
