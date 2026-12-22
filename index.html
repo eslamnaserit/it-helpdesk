@@ -1981,6 +1981,7 @@
     eqListTitle: ['عهد الموظفين', 'Assigned Equipment'],
     eqAddEmp: ['إضافة موظف', 'Add employee'],
     eqHint: ['اضغط على أي موظف لتفتح عهده وتضيف أو تعدّل من داخل سجله.', 'Click any employee to open their equipment and add or edit it inside their own record.'],
+    eqHintViewer: ['اضغط على أي موظف لتفتح عهده وتشوف تفاصيله.', 'Click any employee to open their equipment record and view it.'],
     eqSearchPh: ['ابحث بالاسم أو الكود أو القسم أو السيريال...', 'Search by name, ID, department, serial...'],
     eqCount: ['الموظفون المعروضون: {shown} من {total} — عدد القطع في المعروض: {items}', 'Employees shown: {shown} of {total} — items shown: {items}'],
     eqEmptyNone: ['مفيش موظفين مسجلين. اضغط «إضافة موظف» فوق، أو استورد ملف CSV/TSV.', 'No employees yet. Use "Add employee" above, or import a CSV/TSV file.'],
@@ -2319,6 +2320,12 @@
     try { saved = window.localStorage.getItem(KEY_LANG); } catch (e) { saved = null; }
     LANG = saved === 'en' ? 'en' : 'ar';
   }
+  /* نصوص وضع المشاهدة (viewer): من غير كلام عن الإضافة والتعديل */
+  function applyViewerTexts() {
+    if (!VIEWER_MODE) return;
+    var vh = document.querySelector('[data-i18n="eqHint"]');
+    if (vh) vh.textContent = T('eqHintViewer');
+  }
   function applyLang() {
     document.documentElement.lang = LANG;
     document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
@@ -2334,6 +2341,7 @@
       n.setAttribute('title', T(n.getAttribute('data-i18n-title')));
     });
 
+    applyViewerTexts();
     var lb = $('langBtn');
     lb.textContent = T('langSwitch');
     lb.setAttribute('title', T('langSwitchTitle'));
@@ -6620,6 +6628,7 @@
     [].forEach.call(document.querySelectorAll('[data-i18n-title]'), function (n) {
       n.setAttribute('title', T(n.getAttribute('data-i18n-title')));
     });
+    applyViewerTexts();
     var lg = $('loginLang');
     if (lg) lg.textContent = T('langSwitch');
     var bar = $('demoBar');
