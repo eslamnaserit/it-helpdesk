@@ -1230,7 +1230,7 @@
      ============================================================ */
   /* مجموعتان من الأنواع: العهد والحصر. كل تبويب يعرض أنواعه فقط */
   var CUSTODY_TYPES = ['Laptop', 'Laptop Charger', 'Laptop Bag', 'Mobile', 'Mobile Charger', 'Mifi', 'Mouse', 'SIM'];
-  var INVENTORY_TYPES = ['Computer', 'Monitor', 'Keyboard', 'Mouse', 'Printer', 'Scaner', 'Router', 'NVR', 'Camera', 'Access Point', 'Switch24', 'Switch8', 'Switch5', 'Switch POE'];
+  var INVENTORY_TYPES = ['Computer', 'Server', 'Monitor', 'Keyboard', 'Mouse', 'Printer', 'Scaner', 'Router', 'NVR', 'Camera', 'Access Point', 'Switch24', 'Switch8', 'Switch5', 'Switch POE'];
   var TYPE_BASE = CUSTODY_TYPES.concat(INVENTORY_TYPES);
 
   /* الحقول الخاصة بكل نوع (المشترك دايماً: النوع والحالة والملاحظات، وفي العهد تاريخ التسليم) */
@@ -1246,6 +1246,7 @@
   };
   var INV_TYPE_FIELDS = {
     computer: ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'monitor', 'monitorSerial', 'keyboard', 'mouse'],
+    server: ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'monitor', 'monitorSerial', 'keyboard', 'mouse'],
     monitor: ['brand', 'serial', 'inches'],
     keyboard: ['brand', 'serial'],
     mouse: ['brand', 'serial'],
@@ -3468,7 +3469,7 @@
   }
   /* أسماء أنواع الحصر، عشان عنوان خانة السيريال يبقى "سيريال <النوع>" */
   var INV_TYPE_NAMES = {
-    computer: ['الكمبيوتر', 'Computer'], monitor: ['الشاشة', 'Monitor'], keyboard: ['الكيبورد', 'Keyboard'],
+    computer: ['الكمبيوتر', 'Computer'], server: ['السيرفر', 'Server'], monitor: ['الشاشة', 'Monitor'], keyboard: ['الكيبورد', 'Keyboard'],
     printer: ['الطابعة', 'Printer'], scaner: ['السكانر', 'Scaner'], router: ['الراوتر', 'Router'],
     nvr: ['الـ NVR', 'NVR'], camera: ['الكاميرا', 'Camera'], accesspoint: ['الأكسس بوينت', 'Access Point'],
     switch24: ['السويتش', 'Switch24'], switch8: ['السويتش', 'Switch8'], switch5: ['السويتش', 'Switch5'],
@@ -3487,7 +3488,8 @@
      الكمبيوتر: النوع، سيريال الكمبيوتر، الشاشة، سيريال الشاشة، الكيبورد، الماوس، ثم الباقي. */
   function invFieldOrder(typeName) {
     var k = typeKey(typeName);
-    var head = (k === 'computer')
+    var likeComputer = (k === 'computer' || k === 'server');
+    var head = likeComputer
       ? ['type', 'serial', 'monitor', 'monitorSerial', 'keyboard', 'mouse']
       : ['type', 'serial'];
     var spec = typeFieldsOf('inventory', typeName);
@@ -3495,7 +3497,7 @@
     for (var i = 0; i < spec.length; i++) {
       var f = spec[i];
       if (head.indexOf(f) >= 0) continue;
-      if (k === 'computer' && ['monitor', 'monitorSerial', 'keyboard', 'mouse'].indexOf(f) >= 0) continue;
+      if (likeComputer && ['monitor', 'monitorSerial', 'keyboard', 'mouse'].indexOf(f) >= 0) continue;
       mid.push(f);
     }
     return head.concat(mid, ['status', 'location', 'locationDetail', 'employee', 'jobTitle', 'notes']);
@@ -4561,6 +4563,7 @@
   /* الأصول اللي بتتولد لوحدها من حقول الكمبيوتر والـ NVR */
   var INV_LINK_FIELDS = {
     computer: [['monitor', 'Monitor'], ['keyboard', 'Keyboard'], ['mouse', 'Mouse']],
+    server: [['monitor', 'Monitor'], ['keyboard', 'Keyboard'], ['mouse', 'Mouse']],
     nvr: [['mouse', 'Mouse']]
   };
   function findLinkedChild(parentId, field) {
