@@ -1457,6 +1457,10 @@
   var VIEWER_MODE = false;
   function readOnly() { return DEMO_MODE || VIEWER_MODE; }
   function demoBlockedNotice() { try { flashNotice('demoBar', T('demoBlocked')); } catch (e) { /* ignore */ } }
+  function readOnlyNotice() {
+    if (DEMO_MODE) { demoBlockedNotice(); return; }
+    try { flashNotice('whoAmI', T('viewerBlocked')); } catch (e) { /* ignore */ }
+  }
 
   function nowIso() { return new Date().toISOString(); }
 
@@ -1923,6 +1927,7 @@
     demoFail: ['تعذّر فتح النسخة التجريبية: {m}', 'Could not open the demo: {m}'],
     demoBanner: ['دي نسخة تجريبية للعرض فقط — الإضافة والتعديل والحذف والاستيراد متوقفة، وبيانات العرض وهمية.', 'This is a demo version for viewing only — adding, editing, deleting and importing are turned off, and the data shown is made up.'],
     demoBlocked: ['دي نسخة تجريبية للعرض فقط: مش ممكن تعدّل أو تضيف أو تحذف أو تستورد.', 'This is a demo version for viewing only: you cannot add, edit, delete or import.'],
+    viewerBlocked: ['حسابك للعرض فقط: مش ممكن تضيف أو تعدّل أو تحذف.', 'Your account is view-only: you cannot add, edit or delete.'],
     btnExport: ['تصدير نسخة احتياطية', 'Export backup'],
     btnImport: ['استيراد نسخة احتياطية', 'Import backup'],
     langSwitch: ['English', 'عربي'],
@@ -3413,6 +3418,7 @@
   }
 
   function saveEmployee() {
+    if (readOnly()) { readOnlyNotice(); return; }
     var name = $('e_name').value.trim();
     var empId = $('e_empId').value.trim();
     if (!name) {
@@ -3480,6 +3486,7 @@
   }
 
   function deleteEmployee(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
     var e = findEmployee(id);
     if (!e) return;
     if (!window.confirm(T('confirmDelEmp', { name: e.name, n: (e.items || []).length }))) return;
@@ -3490,6 +3497,7 @@
   }
 
   function removeDemoEq() {
+    if (readOnly()) { readOnlyNotice(); return; }
     var n = employees.filter(function (e) { return e.demo; }).length;
     if (!n) return;
     if (!window.confirm(T('confirmDelDemoEq', { n: n }))) return;
@@ -3762,6 +3770,7 @@
   }
 
   function saveItem() {
+    if (readOnly()) { readOnlyNotice(); return; }
     var emp = findEmployee(itemTargetEmpId);
     if (!emp) { closeModal('itemBackdrop'); return; }
     var type = $('t_type').value.trim();
@@ -3801,6 +3810,7 @@
   }
 
   function deleteItem(empId, itemId) {
+    if (readOnly()) { readOnlyNotice(); return; }
     var emp = findEmployee(empId);
     if (!emp) return;
     if (!window.confirm(T('confirmDelItem'))) return;
@@ -4415,6 +4425,7 @@
     openModal('trBackdrop', opener || document.activeElement);
   }
   function doTransfer() {
+    if (readOnly()) { readOnlyNotice(); return; }
     if (!trTarget) return;
     var target = findEmployee($('trTo').value);
     if (!target) { $('trError').textContent = T('trNoEmp'); return; }
@@ -4863,6 +4874,7 @@
     $('i_type').focus();
   }
   function deleteStock(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
     if (!window.confirm(T('confirmDelInv'))) return;
     stock = stock.filter(function (r) { return r.id !== id; });
     writeKey(KEY_ST, stock);
@@ -4877,6 +4889,7 @@
     exportXlsx('fileStock', 'sheetStock', headers, rows);
   }
   function saveStock(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
     if (e) e.preventDefault();
     var prev = editingStockId ? stockRec(editingStockId) : null;
     var data = readInvForm(prev);
@@ -5104,6 +5117,7 @@
     });
   }
   function saveInv(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
     if (e) e.preventDefault();
     var prev = null;
     var savedInvRec = null;
@@ -5172,6 +5186,7 @@
   }
 
   function deleteInv(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
     var linkedRec = null;
     for (var i = 0; i < inventory.length; i++) if (inventory[i].id === id) { linkedRec = inventory[i]; break; }
     if (linkedRec && linkedRec.linkedParentId) {
@@ -5191,6 +5206,7 @@
   }
 
   function removeDemoInv() {
+    if (readOnly()) { readOnlyNotice(); return; }
     var n = inventory.filter(function (r) { return r.demo; }).length;
     if (!n) return;
     if (!window.confirm(T('confirmDelDemoInv', { n: n }))) return;
@@ -5484,6 +5500,7 @@
   }
 
   function saveTicket(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
     if (e) e.preventDefault();
     var user = $('fUser').value.trim();
     var desc = $('fDesc').value.trim();
@@ -5536,6 +5553,7 @@
   }
 
   function deleteTicket(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
     if (!window.confirm(T('confirmDelTicket'))) return;
     tickets = tickets.filter(function (t) { return t.id !== id; });
     writeKey(KEY_T, tickets);
@@ -5679,6 +5697,7 @@
   }
 
   function saveSol(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
     if (e) e.preventDefault();
     var title = $('sTitle').value.trim();
     if (!title) {
@@ -5712,6 +5731,7 @@
   }
 
   function deleteSol(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
     if (!window.confirm(T('confirmDelSol'))) return;
     solutions = solutions.filter(function (s) { return s.id !== id; });
     writeKey(KEY_S, solutions);
@@ -6028,6 +6048,7 @@
   }
 
   function commitImport() {
+    if (readOnly()) { readOnlyNotice(); return; }
     if (!impResult || !impResult.records.length) return;
     var target = impTarget;
     var mode = $('impMode').value;
@@ -6300,6 +6321,7 @@
   }
 
   function importBackup(file) {
+    if (readOnly()) { readOnlyNotice(); return; }
     var reader = new FileReader();
     reader.onerror = function () { window.alert(T('alReadFail')); };
     reader.onload = function () {
@@ -6741,6 +6763,7 @@
   function frError(msg) { var n = $('frError'); if (n) n.textContent = msg; }
 
   function importLocalToCloud() {
+    if (readOnly()) { readOnlyNotice(); return; }
     frError('');
     var pairs = [];
     [KEY_T, KEY_S, KEY_I, KEY_E, KEY_LISTS, KEY_C_OLD].forEach(function (k) {
@@ -6767,6 +6790,7 @@
   }
 
   function importBackupFirstRun(file) {
+    if (readOnly()) { readOnlyNotice(); return; }
     frError('');
     var reader = new FileReader();
     reader.onerror = function () { frError(T('alReadFail')); };
@@ -6803,6 +6827,7 @@
   }
 
   function startFreshCloud() {
+    if (readOnly()) { readOnlyNotice(); return; }
     frError('');
     var pairs = [[KEY_E, SEED_EMPLOYEES], [KEY_I, SEED_INVENTORY], [KEY_ST, []], [KEY_T, []], [KEY_S, []], [KEY_LISTS, {}]];
     setBootText(T('loadingData'));
@@ -6908,6 +6933,7 @@
     return found;
   }
   function mergeLocalToCloud() {
+    if (readOnly()) { readOnlyNotice(); return; }
     var found = localKeysPresent();
     if (!found.length) { flashNotice('eqCount', T('frNoLocal')); return; }
     var local = {};
