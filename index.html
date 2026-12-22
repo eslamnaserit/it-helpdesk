@@ -990,6 +990,11 @@
     </div>
     <div class="dash-grid">
       <div class="card span-all">
+        <h2>stock</h2>
+        <div class="dash-sub" id="invDashStockSub"></div>
+        <div id="invDashStockList"></div>
+      </div>
+      <div class="card span-all">
         <h2 data-i18n="invDashByType">الأصول حسب النوع</h2>
         <div class="dash-sub" id="invDashTypeSub"></div>
         <div id="invDashTypeList"></div>
@@ -1811,6 +1816,8 @@
     tabDashboard: ['لوحة العهد', 'Custody dashboard'],
     tabInvDashboard: ['لوحة الحصر', 'Inventory dashboard'],
     invDashTotal: ['إجمالي الأصول', 'Total assets'],
+    invDashStockSub: ['عدد الأصول اللي في stock: {n}', 'Assets held by stock: {n}'],
+    invDashStockEmpty: ['مفيش أصول مسجلة باسم stock.', 'No assets recorded under stock.'],
     invDashTotalSub: ['أصل مسجل في الحصر', 'assets recorded in inventory'],
     invDashTypes: ['عدد الأنواع', 'Types in use'],
     invDashTypesSub: ['أنواع موجودة في الحصر', 'types present in inventory'],
@@ -4477,6 +4484,7 @@
 
   function renderInventory() {
     var list = getFilteredInventory();
+    renderStockPanel();
     $('invCount').textContent = T('invCount', { shown: num(list.length), total: num(inventory.length) });
     var host = $('invListHost');
     host.textContent = '';
@@ -4491,21 +4499,38 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    var colDefs = [];
-    ['cpu', 'ram', 'storage', 'gpu', 'inches', 'ports'].forEach(function (k) {
-      var used = false;
-      list.forEach(function (r) { if (!used && typeFieldsOf('inventory', r.type).indexOf(k) >= 0) used = true; });
-      if (used) colDefs.push(k);
-    });
-    var heads = [T('thStatus'), T('thLocation'), T('thPlace'), T('thType'), T('thBrand'), T('thSerial')]
-      .concat(colDefs.map(function (k) { return T(INV_COL_LABEL[k]); }))
-      .concat([T('thEmployee'), T('thCompany'), T('thTag'), T('thActions')]);
+    var colDefs = invColDefsFor(list);
+    var heads = invHeadsFor(colDefs);
     heads.forEach(function (h) { hr.appendChild(el('th', null, h)); });
     thead.appendChild(hr);
     table.appendChild(thead);
 
     var tbody = document.createElement('tbody');
     list.forEach(function (r) {
+      var tr = buildInvRow(r, colDefs);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+  }
+
+  /* عمود المواصفات وحقول الجدول — مشترك بين قايمة الحصر ولوحة stock */
+  function invColDefsFor(list) {
+    var colDefs = [];
+    ['cpu', 'ram', 'storage', 'gpu', 'inches', 'ports'].forEach(function (k) {
+      var used = false;
+      list.forEach(function (r) { if (!used && typeFieldsOf('inventory', r.type).indexOf(k) >= 0) used = true; });
+      if (used) colDefs.push(k);
+    });
+    return colDefs;
+  }
+  function invHeadsFor(colDefs) {
+    return [T('thStatus'), T('thLocation'), T('thPlace'), T('thType'), T('thBrand'), T('thSerial')]
+      .concat(colDefs.map(function (k) { return T(INV_COL_LABEL[k]); }))
+      .concat([T('thEmployee'), T('thCompany'), T('thTag'), T('thActions')]);
+  }
+  function buildInvRow(r, colDefs) {
       var tr = document.createElement('tr');
       var tdS = document.createElement('td');
       tdS.className = 'nowrap';
@@ -4551,9 +4576,34 @@
       acts.appendChild(bDel);
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
+      return tr;
+  }
 
-      tbody.appendChild(tr);
-    });
+  /* لوحة stock: كل الأصول اللي على اسم الموظف stock */
+  function stockAssets() {
+    return (inventory || []).filter(function (r) { return str(r.employee).trim().toLowerCase() === 'stock'; });
+  }
+  function renderStockPanel() {
+    var host = $('invDashStockList');
+    if (!host) return;
+    var list = stockAssets();
+    var sub = $('invDashStockSub');
+    if (sub) sub.textContent = T('invDashStockSub', { n: num(list.length) });
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', T('invDashStockEmpty')));
+      return;
+    }
+    var colDefs = invColDefsFor(list);
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    invHeadsFor(colDefs).forEach(function (h) { hr.appendChild(el('th', null, h)); });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    list.forEach(function (r) { tbody.appendChild(buildInvRow(r, colDefs)); });
     table.appendChild(tbody);
     wrap.appendChild(table);
     host.appendChild(wrap);
