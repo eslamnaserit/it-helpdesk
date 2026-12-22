@@ -1957,6 +1957,7 @@
     allEmployees: ['كل الموظفين', 'All employees'],
     invAddAssetShort: ['+ أصل', '+ Asset'],
     actEditEmp: ['تعديل الموظف', 'Edit employee'],
+    invThCount: ['الأصول', 'Assets'],
     invEditEmpHint: ['تعديل بيانات الموظف: الاسم، الكود، المسمى الوظيفي، القسم، الموقع', 'Edit the employee record: name, code, job title, department, location'],
     thPlace: ['المكان', 'Place'],
     thTag: ['الرقم التعريفي', 'Asset tag'],
@@ -4174,7 +4175,7 @@
       var table = el('table', 'emp-table');
       var thead = document.createElement('thead');
       var hr = document.createElement('tr');
-      [T('thName'), T('thEmpId'), T('thCompany'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
+      [T('thName'), T('thEmpId'), T('thCompany'), T('thLocation'), T('invThCount'), T('thActions')].forEach(function (h) {
         hr.appendChild(el('th', null, h));
       });
       thead.appendChild(hr);
