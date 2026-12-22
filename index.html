@@ -82,6 +82,10 @@
   }
   .brand-text p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .view-toggle { display: inline-flex; gap: 6px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+  .view-toggle .btn { border-radius: 999px; }
+  .emp-empty-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 2px 6px; }
+  .emp-empty-list .tag { font-size: 13px; padding: 4px 10px; }
 
   .warn {
     background: var(--amber-bg); color: var(--amber);
@@ -669,12 +673,16 @@
       <div class="card-head">
         <h2 data-i18n="invListTitle">حصر الأصول</h2>
         <div class="toolbar">
+          <div class="view-toggle" role="group" aria-label="view">
+            <button type="button" class="btn sm primary" id="invViewEmp" data-i18n="invViewByEmployee">بالموظف</button>
+            <button type="button" class="btn sm" id="invViewAll" data-i18n="invViewAll">كل الأصول</button>
+          </div>
           <button type="button" class="btn" id="invImport" data-i18n="importBtn">استيراد CSV / TSV</button>
           <button type="button" class="btn gold" id="invExport" data-i18n="btnExportXlsx">تصدير Excel</button>
           <button type="button" class="btn danger" id="invDemoBtn" hidden></button>
         </div>
       </div>
-      <div class="filters f5">
+      <div class="filters f6">
         <div class="field">
           <label for="iqSearch" data-i18n="search">بحث</label>
           <input type="search" id="iqSearch" data-i18n-ph="iSearchPh">
@@ -690,6 +698,10 @@
         <div class="field">
           <label for="iqStatus" data-i18n="iStatus">الحالة</label>
           <select id="iqStatus"></select>
+        </div>
+        <div class="field">
+          <label for="iqEmployee" data-i18n="thEmployee">الموظف</label>
+          <select id="iqEmployee"></select>
         </div>
         <button type="button" class="btn" id="iqClear" data-i18n="clearFilters">مسح الفلاتر</button>
       </div>
@@ -1935,6 +1947,15 @@
     invCount: ['عدد الأصول المعروضة: {shown} من {total}', 'Showing {shown} of {total} assets'],
     invEmptyNone: ['حصر الأصول فاضي. استورد ملف CSV/TSV من الزر فوق، أو أضف أول أصل من النموذج.', 'The inventory is empty. Import a CSV/TSV file above, or add the first asset with the form.'],
     invEmptyFiltered: ['مفيش أصول مطابقة للبحث أو الفلاتر الحالية.', 'No assets match the current search or filters.'],
+    invViewByEmployee: ['بالموظف', 'By employee'],
+    invViewAll: ['كل الأصول', 'All assets'],
+    invEmpAssetsTitle: ['أصول الموظف', "Employee's assets"],
+    invEmpNone: ['مفيش أصول مسجلة على الموظف ده. اضغط «+ أصل» لتبدأ.', 'No assets recorded for this employee yet. Use "+ Asset" to start.'],
+    invEmpNoEmp: ['بدون موظف', 'No employee'],
+    invEmpNoneTitle: ['موظفين بدون أصول', 'Employees with no assets'],
+    invEmpNoneFilteredTitle: ['موظفين بدون أصول مطابقة', 'Employees with no matching assets'],
+    allEmployees: ['كل الموظفين', 'All employees'],
+    invAddAssetShort: ['+ أصل', '+ Asset'],
     thPlace: ['المكان', 'Place'],
     thTag: ['الرقم التعريفي', 'Asset tag'],
     invDetailsSub: ['تفاصيل الأصل', 'Asset details'],
@@ -3909,6 +3930,14 @@
      الحصر (حصر الأصول)
      ============================================================ */
   var INV_FIELDS = ['status', 'location', 'locationDetail', 'type', 'brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour', 'monitor', 'monitorSerial', 'mouse', 'keyboard', 'employee', 'jobTitle', 'tag', 'notes'];
+  /* عرض الحصر: بالموظف (الافتراضي) أو كل الأصول */
+  var KEY_INVVIEW = 'it_helpdesk_inv_view';
+  var invView = 'employee';
+  var invExpanded = {};
+  try {
+    var invViewSaved = window.localStorage.getItem(KEY_INVVIEW);
+    if (invViewSaved === 'all' || invViewSaved === 'employee') invView = invViewSaved;
+  } catch (e) { /* ignore */ }
   var INV_COL_LABEL = { cpu: 'thCpu', ram: 'thRam', storage: 'thStorage', gpu: 'thGpu', inches: 'thInches', ports: 'thPorts' };
   var INV_LABEL = { notes: 'iNotes', status: 'iStatus', location: 'iLocation', locationDetail: 'iLocationDetail', type: 'iType', brand: 'iBrand', model: 'iModel', serial: 'iSerial', cpu: 'iCpu', ram: 'iRam', storage: 'iStorage', gpu: 'iGpu', inches: 'iInches', ports: 'iPorts', colour: 'iColour', monitor: 'iMonitor', monitorSerial: 'iMonitorSerial', mouse: 'iMouse', keyboard: 'iKeyboard', employee: 'iEmployee', jobTitle: 'iJobTitle', tag: 'iTag' };
   var INV_INPUT = { notes: 'i_notes', status: 'i_status', location: 'i_location', locationDetail: 'i_locationDetail', type: 'i_type', brand: 'i_brand', model: 'i_model', serial: 'i_serial', cpu: 'i_cpu', ram: 'i_ram', storage: 'i_storage', gpu: 'i_gpu', inches: 'i_inches', ports: 'i_ports', colour: 'i_colour', monitor: 'i_monitor', mouse: 'i_mouse', keyboard: 'i_keyboard', monitorSerial: 'i_monitorSerial', employee: 'i_employee', jobTitle: 'i_jobTitle', tag: 'i_tag' };
@@ -3959,20 +3988,220 @@
     fillKeep($('iqLocation'), uniqSorted(inventory.map(function (r) { return str(r.location); })), T('allLocations'));
     fillKeep($('iqType'), uniqSorted(inventory.map(function (r) { return str(r.type); })), T('allTypes'));
     fillKeep($('iqStatus'), uniqSorted(inventory.map(function (r) { return str(r.status); })), T('allStatuses'));
+    var empNames = employees.map(function (e) { return str(e.name); }).concat(inventory.map(function (r) { return invEmployeeOf(r); }));
+    fillKeep($('iqEmployee'), uniqSorted(empNames), T('allEmployees'));
   }
 
   function getFilteredInventory() {
     var q = norm($('iqSearch').value).trim();
     var ws = words(q);
     var fl = $('iqLocation').value, ft = $('iqType').value, fs = $('iqStatus').value;
+    var fe = $('iqEmployee') ? $('iqEmployee').value : 'all';
     return inventory.filter(function (r) {
       if (fl !== 'all' && str(r.location) !== fl) return false;
       if (ft !== 'all' && str(r.type) !== ft) return false;
       if (fs !== 'all' && str(r.status) !== fs) return false;
+      if (fe !== 'all' && norm(invEmployeeOf(r)) !== norm(fe)) return false;
       if (!ws.length) return true;
       var hay = norm(INV_FIELDS.map(function (k) { return invCell(r, k); }).join(' '));
       return allWordsIn(hay, ws);
     });
+  }
+
+  function setInvView(v) {
+    invView = (v === 'all') ? 'all' : 'employee';
+    try { window.localStorage.setItem(KEY_INVVIEW, invView); } catch (e) { /* ignore */ }
+    renderInventory();
+  }
+  function syncInvViewButtons() {
+    var a = $('invViewEmp'), b = $('invViewAll');
+    if (!a || !b) return;
+    a.className = 'btn sm' + (invView === 'employee' ? ' primary' : '');
+    b.className = 'btn sm' + (invView === 'all' ? ' primary' : '');
+    a.setAttribute('aria-pressed', invView === 'employee' ? 'true' : 'false');
+    b.setAttribute('aria-pressed', invView === 'all' ? 'true' : 'false');
+  }
+  function invFilterActive() {
+    if ($('iqSearch') && norm($('iqSearch').value).trim()) return true;
+    if ($('iqLocation') && $('iqLocation').value !== 'all') return true;
+    if ($('iqType') && $('iqType').value !== 'all') return true;
+    if ($('iqStatus') && $('iqStatus').value !== 'all') return true;
+    if ($('iqEmployee') && $('iqEmployee').value !== 'all') return true;
+    return false;
+  }
+  /* تجميع الأصول على الموظفين: قايمة الموظفين الأول، وبعدين أي اسم متسجل على أصل، وأخيراً "بدون موظف" */
+  function invEmpGroups(list) {
+    var byKey = {}, order = [];
+    function ensure(name) {
+      var k = name ? norm(name) : '__none';
+      if (!byKey[k]) {
+        byKey[k] = { key: k, name: name || T('invEmpNoEmp'), emp: null, assets: [], none: !name };
+        order.push(k);
+      }
+      return byKey[k];
+    }
+    employees.forEach(function (e) {
+      var n = str(e.name).trim();
+      if (!n) return;
+      var g = ensure(n);
+      if (!g.emp) g.emp = e;
+    });
+    list.forEach(function (r) { ensure(str(invEmployeeOf(r)).trim()).assets.push(r); });
+    var roster = [], extras = [], noneG = null;
+    order.forEach(function (k) {
+      var g = byKey[k];
+      if (g.none) noneG = g;
+      else if (g.emp) roster.push(g);
+      else extras.push(g);
+    });
+    extras.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    var out = roster.concat(extras);
+    if (noneG) out.push(noneG);
+    return out;
+  }
+  function addAssetForEmployee(g) {
+    resetInvForm();
+    if (g && !g.none) {
+      $('i_employee').value = g.name;
+      if (g.emp) {
+        if (str(g.emp.jobTitle)) $('i_jobTitle').value = str(g.emp.jobTitle);
+        if (str(g.emp.location)) $('i_location').value = str(g.emp.location);
+      }
+    }
+    $('invCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('i_type').focus();
+  }
+  /* جدول أصول موظف واحد جوه الصف المفتوح */
+  function buildEmpAssetsBox(g) {
+    var box = el('div', 'items-box');
+    var head = el('div', 'items-head');
+    head.appendChild(el('span', 'items-title', T('invEmpAssetsTitle') + ' (' + num(g.assets.length) + ')'));
+    box.appendChild(head);
+    if (!g.assets.length) {
+      box.appendChild(el('div', 'empty-sm', T('invEmpNone')));
+      return box;
+    }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('thType'), T('thBrand'), T('thSerial'), T('thStatus'), T('thLocation'), T('thPlace'), T('thActions')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    g.assets.forEach(function (r) {
+      var tr = document.createElement('tr');
+      var tdType = tdText(r.type, 'nowrap');
+      if (r.linked) tdType.appendChild(el('span', 'tag demo-tag', T('invLinkedTag')));
+      tr.appendChild(tdType);
+      tr.appendChild(tdText(r.brand));
+      tr.appendChild(tdText(r.serial, 'nowrap', true));
+      tr.appendChild(statusTd(r.status));
+      tr.appendChild(tdText(r.location, 'nowrap'));
+      tr.appendChild(tdText(r.locationDetail, 'nowrap'));
+      var tdAct = document.createElement('td');
+      var acts = el('div', 'row-actions');
+      var bDet = el('button', 'btn sm', T('actDetails'));
+      bDet.type = 'button';
+      bDet.addEventListener('click', function (ev) { ev.stopPropagation(); openInvDetails(r.id); });
+      var bEdit = el('button', 'btn sm', T('actEdit'));
+      bEdit.type = 'button';
+      bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); editInv(r.id); });
+      if (r.linkedParentId) {
+        var lp = invParentOf(r);
+        if (lp) bEdit.title = T('invLinkedEditNote', { p: invParentLabel(lp) });
+      }
+      var bDel = el('button', 'btn sm danger', T('actDelete'));
+      bDel.type = 'button';
+      bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteInv(r.id); });
+      acts.appendChild(bDet);
+      acts.appendChild(bEdit);
+      acts.appendChild(bDel);
+      tdAct.appendChild(acts);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    box.appendChild(wrap);
+    return box;
+  }
+  function renderInvByEmployee(list, host) {
+    var groups = invEmpGroups(list);
+    var filled = groups.filter(function (g) { return g.assets.length > 0; });
+    var empty = groups.filter(function (g) { return g.assets.length === 0 && !g.none; });
+    if (!groups.length) {
+      host.appendChild(el('div', 'empty', inventory.length ? T('invEmptyFiltered') : T('invEmptyNone')));
+      return;
+    }
+    if (filled.length) {
+      var wrap = el('div', 'table-wrap');
+      var table = el('table', 'emp-table');
+      var thead = document.createElement('thead');
+      var hr = document.createElement('tr');
+      [T('thName'), T('thJobTitle'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
+        hr.appendChild(el('th', null, h));
+      });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      filled.forEach(function (g) {
+        var isOpen = !!invExpanded[g.key];
+        var tr = el('tr', 'emp-row' + (isOpen ? ' open' : ''));
+        var tdName = document.createElement('td');
+        var nameWrap = el('div', 'emp-name-wrap');
+        var caret = el('span', 'caret', '▸');
+        caret.setAttribute('aria-hidden', 'true');
+        nameWrap.appendChild(caret);
+        nameWrap.appendChild(el('span', 'emp-name', g.name));
+        tdName.appendChild(nameWrap);
+        tr.appendChild(tdName);
+        tr.appendChild(tdText(g.emp ? str(g.emp.jobTitle) : ''));
+        tr.appendChild(tdText(g.emp ? str(g.emp.location) : ''));
+        var tdCount = document.createElement('td');
+        tdCount.appendChild(el('span', 'count-pill', num(g.assets.length)));
+        tr.appendChild(tdCount);
+        var tdAct = el('td', 'act-cell');
+        var acts = el('div', 'row-actions');
+        var bAdd = el('button', 'btn sm', T('invAddAssetShort'));
+        bAdd.type = 'button';
+        bAdd.addEventListener('click', function (ev) { ev.stopPropagation(); addAssetForEmployee(g); });
+        acts.appendChild(bAdd);
+        tdAct.appendChild(acts);
+        tr.appendChild(tdAct);
+        tr.addEventListener('click', function (ev) {
+          if (ev.target.closest('button')) return;
+          invExpanded[g.key] = !isOpen;
+          renderInventory();
+        });
+        tbody.appendChild(tr);
+        var trItems = el('tr', 'items-row');
+        if (!isOpen) trItems.hidden = true;
+        var tdItems = document.createElement('td');
+        tdItems.colSpan = 5;
+        tdItems.appendChild(buildEmpAssetsBox(g));
+        trItems.appendChild(tdItems);
+        tbody.appendChild(trItems);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      host.appendChild(wrap);
+    } else {
+      host.appendChild(el('div', 'empty', inventory.length ? T('invEmptyFiltered') : T('invEmptyNone')));
+    }
+    if (empty.length) {
+      var box = el('div', 'items-box');
+      var head = el('div', 'items-head');
+      var title = (invFilterActive() ? T('invEmpNoneFilteredTitle') : T('invEmpNoneTitle')) + ' (' + num(empty.length) + ')';
+      head.appendChild(el('span', 'items-title', title));
+      box.appendChild(head);
+      var names = el('div', 'emp-empty-list');
+      empty.forEach(function (g) { names.appendChild(el('span', 'tag', g.name)); });
+      box.appendChild(names);
+      host.appendChild(box);
+    }
   }
 
   function renderInventory() {
@@ -3981,6 +4210,8 @@
     var host = $('invListHost');
     host.textContent = '';
     syncInvDemo();
+    syncInvViewButtons();
+    if (invView === 'employee') { renderInvByEmployee(list, host); return; }
     if (!list.length) {
       host.appendChild(el('div', 'empty', inventory.length ? T('invEmptyFiltered') : T('invEmptyNone')));
       return;
@@ -5453,8 +5684,12 @@
       $('iqLocation').value = 'all';
       $('iqType').value = 'all';
       $('iqStatus').value = 'all';
+      if ($('iqEmployee')) $('iqEmployee').value = 'all';
       renderInventory();
     });
+    $('iqEmployee').addEventListener('change', renderInventory);
+    $('invViewEmp').addEventListener('click', function () { setInvView('employee'); });
+    $('invViewAll').addEventListener('click', function () { setInvView('all'); });
     $('invImport').addEventListener('click', function () { openImp('inventory', this); });
     $('invExport').addEventListener('click', exportInventory);
     $('invDemoBtn').addEventListener('click', removeDemoInv);
