@@ -326,9 +326,13 @@
   .stock-stats .plain-val { font-size: 11.5px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .stock-stats .plain-row.zero .plain-val { color: var(--muted); font-weight: 600; }
   .stock-stats .stock-sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin-bottom: 4px; }
+  .stock-stats .stock-sec-grid.stock-sec-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stock-stats .stock-sec { border: 1px solid var(--border); border-radius: 9px; padding: 5px 9px 6px; }
   .stock-stats .stock-sec .dash-sub { margin: 0 0 3px; }
   .stock-stats .stock-sec .plain-rows { grid-template-columns: 1fr; gap: 0; }
+  .stock-stats .sec-num { font-weight: 700; }
+  .stock-stats .sec-num-green { color: var(--green); }
+  .stock-stats .sec-num-red { color: var(--red); }
   @media (max-width: 980px) { .stock-stats .stock-sec-grid { grid-template-columns: 1fr; } }
   .stock-stats .bar-row { grid-template-columns: minmax(70px, 110px) 22px 1fr; gap: 6px; padding: 1px 0; }
   .stock-stats .bar-label, .stock-stats .bar-val { font-size: 11px; }
@@ -1061,7 +1065,7 @@
             <div id="stockStatLoc"></div>
           </div>
         </div>
-        <div class="stock-sec-grid">
+        <div class="stock-sec-grid stock-sec-grid-2">
           <div class="stock-sec">
             <div class="dash-sub" id="stockSecInactiveHead"></div>
             <div id="stockStatInactive"></div>
@@ -1069,10 +1073,6 @@
           <div class="stock-sec">
             <div class="dash-sub" id="stockSecDamagedHead"></div>
             <div id="stockStatDamaged"></div>
-          </div>
-          <div class="stock-sec">
-            <div class="dash-sub" id="stockSecBothHead"></div>
-            <div id="stockStatBoth"></div>
           </div>
         </div>
       </div>
@@ -1931,8 +1931,6 @@
     stockByLoc: ['الاستوك حسب الموقع', 'Stock by location'],
     stockSecInactive: ['غير نشط في stock ({n})', 'Inactive in stock ({n})'],
     stockSecDamaged: ['تالف في stock ({n})', 'Damaged in stock ({n})'],
-    stockSecBoth: ['تالف وغير نشط مع بعض ({n})', 'Damaged and inactive together ({n})'],
-    stockSecBothNote: ['غير نشط: {i} — تالف: {d}', 'Inactive: {i} — Damaged: {d}'],
     invFormCloseTitle: ['إغلاق الفورم', 'Close the form'],
     fileStock: ['stock', 'stock'],
     sheetStock: ['stock', 'stock'],
@@ -4769,7 +4767,7 @@
       locHost.textContent = '';
       locHost.appendChild(plainList(sorted(locCount)));
     }
-    /* تقسيم الاستوك بالحالة: غير نشط / تالف / الاتنين مع بعض */
+    /* تقسيم الاستوك بالحالة: غير نشط / تالف */
     function byType(items) {
       var m = {};
       items.forEach(function (r) {
@@ -4782,20 +4780,31 @@
     }
     var inactiveItems = list.filter(function (r) { return statusKey(r.status) === 'inactive'; });
     var damagedItems = list.filter(function (r) { return statusKey(r.status) === 'damaged'; });
-    var bothItems = inactiveItems.concat(damagedItems);
-    function section(headId, hostId, items, titleKey, extraNote) {
+    function section(headId, hostId, items, titleKey, extraNote, numClass) {
       var head = $(headId);
-      if (head) head.textContent = T(titleKey, { n: num(items.length) });
+      if (head) {
+        head.textContent = '';
+        var parts = T(titleKey, { n: '@@N@@' }).split('@@N@@');
+        var before = parts[0] || '';
+        var after = parts[1] || '';
+        var open = '', close = '';
+        /* الرقم والأقواس الحواليه بنفس اللون */
+        if (/[(\u0028]$/.test(before) && /^[)\u0029]/.test(after)) {
+          open = before.slice(-1); close = after.charAt(0);
+          before = before.slice(0, -1); after = after.slice(1);
+        }
+        head.appendChild(document.createTextNode(before));
+        head.appendChild(el('span', 'sec-num ' + (numClass || ''), open + num(items.length) + close));
+        if (after) head.appendChild(document.createTextNode(after));
+      }
       var host = $(hostId);
       if (!host) return;
       host.textContent = '';
       if (extraNote) host.appendChild(el('div', 'dash-note', extraNote));
       host.appendChild(plainList(byType(items)));
     }
-    section('stockSecInactiveHead', 'stockStatInactive', inactiveItems, 'stockSecInactive');
-    section('stockSecDamagedHead', 'stockStatDamaged', damagedItems, 'stockSecDamaged');
-    section('stockSecBothHead', 'stockStatBoth', bothItems, 'stockSecBoth',
-      T('stockSecBothNote', { i: num(inactiveItems.length), d: num(damagedItems.length) }));
+    section('stockSecInactiveHead', 'stockStatInactive', inactiveItems, 'stockSecInactive', null, 'sec-num-green');
+    section('stockSecDamagedHead', 'stockStatDamaged', damagedItems, 'stockSecDamaged', null, 'sec-num-red');
   }
   function renderStockPanel() {
     var list = stock || [];
