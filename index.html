@@ -1049,6 +1049,28 @@
   </div>
 </div>
 
+<!-- ============ مودال النقل ============ -->
+<div class="modal-backdrop" id="trBackdrop" hidden>
+  <div class="modal" id="trModal" role="dialog" aria-modal="true" aria-labelledby="trTitle">
+    <div class="modal-head">
+      <h2 id="trTitle" data-i18n="trTitle">نقل بند</h2>
+      <div class="modal-sub" data-i18n="trSub">انقل البند لموظف تاني. الحالة والتواريخ بتفضل زي ما هي.</div>
+    </div>
+    <div class="modal-body">
+      <dl class="details" id="trInfo"></dl>
+      <div class="field">
+        <label for="trTo" data-i18n="trToEmp">الموظف الجديد</label>
+        <select id="trTo"></select>
+      </div>
+      <div class="error-msg" id="trError" role="alert"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn primary" id="trGo" data-i18n="trGo">نقل</button>
+      <button type="button" class="btn" id="trCancel" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ مودال العهدة ============ -->
 <div class="modal-backdrop" id="itemBackdrop" hidden>
   <div class="modal" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemTitle">
@@ -1119,6 +1141,7 @@
           </div>
         </div>
         <div class="error-msg" id="itemError" role="alert"></div>
+        <div class="notice" id="itemTransferInfo" hidden></div>
       </form>
     </div>
     <div class="modal-foot">
@@ -1958,6 +1981,21 @@
     invAddAssetShort: ['+ أصل', '+ Asset'],
     actEditEmp: ['تعديل الموظف', 'Edit employee'],
     invThCount: ['الأصول', 'Assets'],
+    actTransfer: ['نقل', 'Transfer'],
+    trTitle: ['نقل بند', 'Transfer'],
+    trSub: ['انقل البند لموظف تاني. الحالة والتواريخ بتفضل زي ما هي.', 'Move this item to another employee. Status and dates stay as they are.'],
+    trItem: ['البند', 'Item'],
+    trFrom: ['من', 'From'],
+    trToEmp: ['الموظف الجديد', 'New employee'],
+    trGo: ['نقل', 'Transfer'],
+    trNoEmp: ['اختار الموظف اللي هيستلم البند.', 'Choose the employee who will receive it.'],
+    trSame: ['البند بالفعل مع الموظف ده.', 'This item is already with that employee.'],
+    trDone: ['تم نقل البند إلى {name}.', 'Moved to {name}.'],
+    trNoEmployees: ['مفيش موظف تاني في القايمة. أضف موظف من تبويب العهد الأول.', 'No other employees yet. Add an employee in the custody tab first.'],
+    trLinkedBlocked: ['الأصل ده مرتبط بـ {p}، وبيتنقل معاه. انقل {p} نفسه.', 'This asset is linked to {p} and moves with it. Transfer {p} instead.'],
+    trLast: ['من {from} إلى {to} — {date}', '{from} to {to} on {date}'],
+    trNone: ['مفيش نقل قبل كده.', 'No transfers yet.'],
+    invLastTransfer: ['آخر نقل', 'Last transfer'],
     invEditEmpHint: ['تعديل بيانات الموظف: الاسم، الكود، المسمى الوظيفي، القسم، الموقع', 'Edit the employee record: name, code, job title, department, location'],
     thPlace: ['المكان', 'Place'],
     thTag: ['الرقم التعريفي', 'Asset tag'],
@@ -2851,10 +2889,22 @@
     }
   ];
 
+  function sanitizeTransfers(v) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    v.forEach(function (t) {
+      if (!t || typeof t !== 'object') return;
+      var to = str(t.to).trim();
+      if (!to) return;
+      out.push({ from: str(t.from).trim(), to: to, at: str(t.at).trim() });
+    });
+    return out.slice(-30);
+  }
   function sanitizeItem(r) {
     if (!r || typeof r !== 'object') return null;
     var out = { id: str(r.id) || genId(), createdAt: typeof r.createdAt === 'number' ? r.createdAt : Date.now() };
     ITEM_FIELDS.forEach(function (k) { out[k] = str(r[k]); });
+    out.transfers = sanitizeTransfers(r.transfers);
     var any = false;
     ITEM_FIELDS.forEach(function (k) { if (str(out[k]).trim()) any = true; });
     if (!any) return null;
@@ -3131,10 +3181,14 @@
       var bEdit = el('button', 'btn sm', T('actEdit'));
       bEdit.type = 'button';
       bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); openItemModal(e.id, it.id); });
+      var bTr = el('button', 'btn sm', '⇄ ' + T('actTransfer'));
+      bTr.type = 'button';
+      bTr.addEventListener('click', function (ev) { ev.stopPropagation(); openTransferModal('item', { empId: e.id, itemId: it.id }, bTr); });
       var bDel = el('button', 'btn sm danger', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteItem(e.id, it.id); });
       acts.appendChild(bEdit);
+      acts.appendChild(bTr);
       acts.appendChild(bDel);
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
@@ -3487,6 +3541,12 @@
     if ($('t_colour_sel')) $('t_colour_sel').hidden = true;
     if ($('t_colour')) $('t_colour').hidden = false;
     $('itemError').textContent = '';
+    var trInfo = $('itemTransferInfo');
+    if (trInfo) {
+      var hasTr = !!(it && it.transfers && it.transfers.length);
+      trInfo.textContent = hasTr ? (T('invLastTransfer') + ': ' + trLastText(it)) : '';
+      trInfo.hidden = !hasTr;
+    }
     syncItemFields();
     syncFormLabels();
     openModal('itemBackdrop', opener || document.activeElement);
@@ -3975,6 +4035,7 @@
     if (r.linked) out.linked = true;
     if (r.linkedParentId) out.linkedParentId = str(r.linkedParentId);
     if (r.linkedField) out.linkedField = str(r.linkedField);
+    out.transfers = sanitizeTransfers(r.transfers);
     var any = false;
     INV_FIELDS.forEach(function (k) { if (str(out[k]).trim()) any = true; });
     if (!any) return null;
@@ -4093,6 +4154,99 @@
     if (jtKeys.length === 1) $('e_jobTitle').value = jtKeys[0];
     if (locKeys.length === 1) $('e_location').value = locKeys[0];
   }
+  /* ---------- نقل بند بين الموظفين ---------- */
+  var trTarget = null;
+  function trItemLabel(rec) {
+    var t = str(rec.type) || T('iType');
+    var id = str(rec.serial).trim() || str(rec.model).trim() || str(rec.brand).trim();
+    return id ? (t + ' — ' + id) : t;
+  }
+  function trLastText(rec) {
+    var list = (rec && rec.transfers) ? rec.transfers : [];
+    if (!list.length) return T('trNone');
+    var last = list[list.length - 1];
+    return T('trLast', { from: last.from || T('invEmpNoEmp'), to: last.to, date: fmtDate(last.at) });
+  }
+  function openTransferModal(kind, ids, opener) {
+    var rec = null, fromName = '', fromId = '';
+    if (kind === 'asset') {
+      for (var i = 0; i < inventory.length; i++) if (inventory[i].id === ids.assetId) { rec = inventory[i]; break; }
+      if (!rec) return;
+      if (rec.linkedParentId) {
+        var lp = invParentOf(rec);
+        flashNotice('invCount', T('trLinkedBlocked', { p: lp ? invParentLabel(lp) : T('invLinkedMissing') }));
+        return;
+      }
+      fromName = str(invEmployeeOf(rec)).trim();
+    } else {
+      var emp = findEmployee(ids.empId);
+      if (!emp) return;
+      (emp.items || []).forEach(function (x) { if (x.id === ids.itemId) rec = x; });
+      if (!rec) return;
+      fromName = str(emp.name);
+      fromId = emp.id;
+    }
+    trTarget = { kind: kind, assetId: ids.assetId || null, empId: ids.empId || null, itemId: ids.itemId || null };
+    var opts = employees.filter(function (e) { return !fromId || e.id !== fromId; });
+    var sel = $('trTo');
+    sel.textContent = '';
+    opts.forEach(function (e) {
+      var o = document.createElement('option');
+      o.value = e.id;
+      o.textContent = str(e.name) + (str(e.empId).trim() ? ' — ' + str(e.empId).trim() : '');
+      sel.appendChild(o);
+    });
+    var info = $('trInfo');
+    info.textContent = '';
+    addDetailRow(info, T('trItem'), trItemLabel(rec), false);
+    addDetailRow(info, T('trFrom'), fromName || T('invEmpNoEmp'), !fromName);
+    addDetailRow(info, T('invLastTransfer'), trLastText(rec), !(rec.transfers || []).length);
+    $('trError').textContent = opts.length ? '' : T('trNoEmployees');
+    $('trGo').disabled = !opts.length;
+    openModal('trBackdrop', opener || document.activeElement);
+  }
+  function doTransfer() {
+    if (!trTarget) return;
+    var target = findEmployee($('trTo').value);
+    if (!target) { $('trError').textContent = T('trNoEmp'); return; }
+    var at = todayStr();
+    if (trTarget.kind === 'asset') {
+      var rec = null;
+      for (var i = 0; i < inventory.length; i++) if (inventory[i].id === trTarget.assetId) { rec = inventory[i]; break; }
+      if (!rec) { closeModal('trBackdrop'); return; }
+      var fromName = str(rec.employee).trim();
+      if (norm(fromName) === norm(target.name)) { $('trError').textContent = T('trSame'); return; }
+      rec.transfers = (rec.transfers || []).concat([{ from: fromName, to: str(target.name), at: at }]);
+      rec.employee = str(target.name);
+      rec.jobTitle = str(target.jobTitle);
+      /* الأصول المرتبطة بتتحرك مع الجهاز الأصلي، والحالة متتغيرش */
+      applyLinkedChildren(rec);
+      writeKey(KEY_I, inventory);
+      closeModal('trBackdrop');
+      refreshInvFilters();
+      renderInventory();
+      renderInvDashboard();
+      flashNotice('invCount', T('trDone', { name: str(target.name) }));
+      return;
+    }
+    var fromEmp = findEmployee(trTarget.empId);
+    if (!fromEmp) { closeModal('trBackdrop'); return; }
+    var idx = -1;
+    (fromEmp.items || []).forEach(function (x, i) { if (x.id === trTarget.itemId) idx = i; });
+    if (idx < 0) { closeModal('trBackdrop'); return; }
+    if (norm(fromEmp.name) === norm(target.name)) { $('trError').textContent = T('trSame'); return; }
+    var item = fromEmp.items[idx];
+    item.transfers = (item.transfers || []).concat([{ from: str(fromEmp.name), to: str(target.name), at: at }]);
+    fromEmp.items.splice(idx, 1);
+    if (!Array.isArray(target.items)) target.items = [];
+    target.items.push(item);
+    expanded[target.id] = true;
+    writeKey(KEY_E, employees);
+    closeModal('trBackdrop');
+    afterEqChange();
+    flashNotice('eqCount', T('trDone', { name: str(target.name) }));
+  }
+
   function addAssetForEmployee(g) {
     resetInvForm();
     if (g && !g.none) {
@@ -4147,11 +4301,15 @@
         var lp = invParentOf(r);
         if (lp) bEdit.title = T('invLinkedEditNote', { p: invParentLabel(lp) });
       }
+      var bTr = el('button', 'btn sm', '⇄ ' + T('actTransfer'));
+      bTr.type = 'button';
+      bTr.addEventListener('click', function (ev) { ev.stopPropagation(); openTransferModal('asset', { assetId: r.id }, bTr); });
       var bDel = el('button', 'btn sm danger', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteInv(r.id); });
       acts.appendChild(bDet);
       acts.appendChild(bEdit);
+      acts.appendChild(bTr);
       acts.appendChild(bDel);
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
@@ -4309,11 +4467,15 @@
         var lp = invParentOf(r);
         if (lp) bEdit.title = T('invLinkedEditNote', { p: invParentLabel(lp) });
       }
+      var bTr = el('button', 'btn sm', '⇄ ' + T('actTransfer'));
+      bTr.type = 'button';
+      bTr.addEventListener('click', function () { openTransferModal('asset', { assetId: r.id }, bTr); });
       var bDel = el('button', 'btn sm danger', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function () { deleteInv(r.id); });
       acts.appendChild(bDet);
       acts.appendChild(bEdit);
+      acts.appendChild(bTr);
       acts.appendChild(bDel);
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
@@ -4570,6 +4732,7 @@
       var parLabel = par ? invParentLabel(par) : T('invLinkedMissing');
       addDetailRow(dl, T('invLinkedTo'), parLabel, false);
     }
+    addDetailRow(dl, T('invLastTransfer'), trLastText(rec), !(rec.transfers || []).length);
     openRec(T('invDetailsSub'), str(rec.model) || str(rec.type) || T('iType'), dl, null);
   }
 
@@ -5721,6 +5884,11 @@
     $('empForm').addEventListener('submit', function (e) { e.preventDefault(); saveEmployee(); });
     $('empSave').addEventListener('click', saveEmployee);
     $('empCancel').addEventListener('click', function () { closeModal('empBackdrop'); });
+    $('trGo').addEventListener('click', doTransfer);
+    $('trCancel').addEventListener('click', function () { closeModal('trBackdrop'); });
+    $('trBackdrop').addEventListener('mousedown', function (e) {
+      if (e.target === $('trBackdrop')) closeModal('trBackdrop');
+    });
     $('empBackdrop').addEventListener('mousedown', function (e) {
       if (e.target === $('empBackdrop')) closeModal('empBackdrop');
     });
@@ -5827,17 +5995,20 @@
       var openRecM = !$('recBackdrop').hidden;
       var openEmp = !$('empBackdrop').hidden;
       var openItem = !$('itemBackdrop').hidden;
-      if (!openImp && !openRecM && !openEmp && !openItem) return;
+      var openTr = !$('trBackdrop').hidden;
+      if (!openImp && !openRecM && !openEmp && !openItem && !openTr) return;
       if (e.key === 'Escape' || e.key === 'Esc') {
         if (activeCombo && activeCombo.open) return;
         e.preventDefault();
-        if (openItem) closeModal('itemBackdrop');
+        if (openTr) closeModal('trBackdrop');
+        else if (openItem) closeModal('itemBackdrop');
         else if (openEmp) closeModal('empBackdrop');
         else if (openImp) closeModal('impBackdrop');
         else closeRec();
         return;
       }
-      if (openItem) trapFocusIn($('itemModal'), e);
+      if (openTr) trapFocusIn($('trModal'), e);
+      else if (openItem) trapFocusIn($('itemModal'), e);
       else if (openEmp) trapFocusIn($('empModal'), e);
       else if (openImp) trapFocusIn($('impModal'), e);
       else trapFocusIn($('recModal'), e);
