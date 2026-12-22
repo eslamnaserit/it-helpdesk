@@ -3553,14 +3553,24 @@
     for (var j = 0; j < order.length; j++) if (map[order[j]]) grid.appendChild(map[order[j]]);
     for (var key in map) if (order.indexOf(key) < 0) grid.appendChild(map[key]);
   }
+  var STOCK_HIDDEN_FIELDS = ['monitor', 'monitorSerial', 'keyboard', 'mouse'];
+  function applyStockTypeRule() {
+    if (invFormTarget !== 'stock') return;
+    if (typeKey($('i_type').value) !== 'computer') return;
+    STOCK_HIDDEN_FIELDS.forEach(function (f) {
+      var n = document.querySelector('#invForm [data-f="' + f + '"]');
+      if (n) n.hidden = true;
+    });
+  }
   function syncInvFields() {
     orderInvFields();
     syncSerialLabel();
     applyFieldVisibility('invForm', visibleFieldsOf('inventory', $('i_type').value));
-    /* تبويب stock: مفيش موظف */
+    /* تبويب stock: مفيش موظف، والكمبيوتر من غير شاشة وكيبورد وماوس */
     if (invFormTarget === 'stock') {
       var ef = document.querySelector('#invForm [data-f="employee"]');
       if (ef) ef.hidden = true;
+      applyStockTypeRule();
     }
   }
 
@@ -4672,6 +4682,9 @@
       return;
     }
     /* قطع الاستوك مش على عهدة حد، ومفيش أصول مرتبطة بتتعمل منها */
+    if (typeKey(data.type) === 'computer') {
+      STOCK_HIDDEN_FIELDS.forEach(function (k) { data[k] = ''; });
+    }
     data.employee = '';
     data.jobTitle = '';
     data.linked = false;
