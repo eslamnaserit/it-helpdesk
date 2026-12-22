@@ -85,6 +85,9 @@
   .view-toggle { display: inline-flex; gap: 6px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
   .view-toggle .btn { border-radius: 999px; }
   .emp-empty-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 2px 6px; }
+  .eq-empty-toggle { cursor: pointer; background: #1b2016; }
+  .eq-empty-toggle .emp-name { font-weight: 700; color: var(--muted); }
+  .emp-row.just-added { box-shadow: inset 0 0 0 1px var(--accent); }
   .emp-empty-list .tag { font-size: 13px; padding: 4px 10px; }
 
   .warn {
@@ -1304,6 +1307,8 @@
   var employees = [];
   var customLists = {};
   var expanded = {};            /* employee id -> true */
+  var eqShowEmpty = false;      /* إظهار الموظفين اللي معاهمش عهد */
+  var eqFocusEmpId = null;      /* موظف جديد نوديه له بعد الرسم */
   var editingTicketId = null;
   var editingSolId = null;
   var editingInvId = null;
@@ -1980,6 +1985,7 @@
     allEmployees: ['كل الموظفين', 'All employees'],
     invAddAssetShort: ['+ أصل', '+ Asset'],
     actEditEmp: ['تعديل الموظف', 'Edit employee'],
+    eqNoItemsLine: ['موظفين بدون عهد ({n})', 'Employees with no custody items ({n})'],
     invThCount: ['الأصول', 'Assets'],
     actTransfer: ['نقل', 'Transfer'],
     trTitle: ['نقل بند', 'Transfer'],
@@ -3061,66 +3067,92 @@
     table.appendChild(thead);
 
     var tbody = document.createElement('tbody');
-    rows.forEach(function (row) {
-      var e = row.emp;
-      var isOpen = row.forceOpen || !!expanded[e.id];
-      var tr = el('tr', 'emp-row' + (isOpen ? ' open' : ''));
-      tr.setAttribute('data-id', e.id);
-
-      var tdName = document.createElement('td');
-      var nameWrap = el('div', 'emp-name-wrap');
-      var caret = el('span', 'caret', '▸');
-      caret.setAttribute('aria-hidden', 'true');
-      nameWrap.appendChild(caret);
-      nameWrap.appendChild(el('span', 'emp-name', e.name));
-      if (e.demo) nameWrap.appendChild(el('span', 'tag demo-tag', T('demoBadge')));
-      tdName.appendChild(nameWrap);
-      tr.appendChild(tdName);
-
-      tr.appendChild(tdText(e.company));
-      tr.appendChild(tdText(e.empId, 'nowrap', true));
-      tr.appendChild(tdText(e.department));
-      tr.appendChild(tdText(e.jobTitle));
-      tr.appendChild(tdText(e.location));
-
-      var tdCount = document.createElement('td');
-      var total = (e.items || []).length;
-      var pill = el('span', 'count-pill' + (total ? '' : ' zero'), num(total));
-      if (total === 0) pill.textContent = '0';
-      tdCount.appendChild(pill);
-      tr.appendChild(tdCount);
-
-      var tdAct = el('td', 'act-cell');
-      var acts = el('div', 'row-actions');
-      var bEdit = el('button', 'btn sm', T('actEdit'));
-      bEdit.type = 'button';
-      bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); openEmpModal(e.id); });
-      var bDel = el('button', 'btn sm danger', T('actDelete'));
-      bDel.type = 'button';
-      bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteEmployee(e.id); });
-      acts.appendChild(bEdit);
-      acts.appendChild(bDel);
-      tdAct.appendChild(acts);
-      tr.appendChild(tdAct);
-
-      tr.addEventListener('click', function (ev) {
-        if (ev.target.closest('button')) return;
-        expanded[e.id] = !isOpen;
+    var filled = rows.filter(function (r) { return r.items.length > 0; });
+    var empty = rows.filter(function (r) { return r.items.length === 0; });
+    filled.forEach(function (row) { buildEmpRowEl(row, tbody); });
+    if (empty.length && eqFilter().type === 'all') {
+      var trToggle = el('tr', 'emp-row eq-empty-toggle');
+      var tdT = document.createElement('td');
+      tdT.colSpan = 8;
+      var tg = el('div', 'emp-name-wrap');
+      tg.appendChild(el('span', 'caret', eqShowEmpty ? '▾' : '▸'));
+      tg.appendChild(el('span', 'emp-name', T('eqNoItemsLine', { n: num(empty.length) })));
+      tdT.appendChild(tg);
+      trToggle.appendChild(tdT);
+      trToggle.addEventListener('click', function () {
+        eqShowEmpty = !eqShowEmpty;
         renderEmployees();
       });
-      tbody.appendChild(tr);
-
-      var trItems = el('tr', 'items-row');
-      if (!isOpen) trItems.hidden = true;
-      var tdItems = document.createElement('td');
-      tdItems.colSpan = 7;
-      tdItems.appendChild(buildItemsBox(e, row.items));
-      trItems.appendChild(tdItems);
-      tbody.appendChild(trItems);
-    });
+      tbody.appendChild(trToggle);
+      if (eqShowEmpty) empty.forEach(function (row) { buildEmpRowEl(row, tbody); });
+    }
     table.appendChild(tbody);
     wrap.appendChild(table);
     host.appendChild(wrap);
+    if (eqFocusEmpId) {
+      var target = host.querySelector('tr.emp-row[data-id="' + eqFocusEmpId + '"]');
+      if (target) { try { target.scrollIntoView({ block: 'center' }); } catch (err) { /* ignore */ } }
+      eqFocusEmpId = null;
+    }
+  }
+
+  function buildEmpRowEl(row, tbody) {
+    var e = row.emp;
+    var isOpen = row.forceOpen || !!expanded[e.id];
+    var tr = el('tr', 'emp-row' + (isOpen ? ' open' : ''));
+    tr.setAttribute('data-id', e.id);
+    if (eqFocusEmpId === e.id) tr.classList.add('just-added');
+
+    var tdName = document.createElement('td');
+    var nameWrap = el('div', 'emp-name-wrap');
+    var caret = el('span', 'caret', '▸');
+    caret.setAttribute('aria-hidden', 'true');
+    nameWrap.appendChild(caret);
+    nameWrap.appendChild(el('span', 'emp-name', e.name));
+    if (e.demo) nameWrap.appendChild(el('span', 'tag demo-tag', T('demoBadge')));
+    tdName.appendChild(nameWrap);
+    tr.appendChild(tdName);
+
+    tr.appendChild(tdText(e.company));
+    tr.appendChild(tdText(e.empId, 'nowrap', true));
+    tr.appendChild(tdText(e.department));
+    tr.appendChild(tdText(e.jobTitle));
+    tr.appendChild(tdText(e.location));
+
+    var tdCount = document.createElement('td');
+    var total = (e.items || []).length;
+    var pill = el('span', 'count-pill' + (total ? '' : ' zero'), num(total));
+    if (total === 0) pill.textContent = '0';
+    tdCount.appendChild(pill);
+    tr.appendChild(tdCount);
+
+    var tdAct = el('td', 'act-cell');
+    var acts = el('div', 'row-actions');
+    var bEdit = el('button', 'btn sm', T('actEdit'));
+    bEdit.type = 'button';
+    bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); openEmpModal(e.id); });
+    var bDel = el('button', 'btn sm danger', T('actDelete'));
+    bDel.type = 'button';
+    bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteEmployee(e.id); });
+    acts.appendChild(bEdit);
+    acts.appendChild(bDel);
+    tdAct.appendChild(acts);
+    tr.appendChild(tdAct);
+
+    tr.addEventListener('click', function (ev) {
+      if (ev.target.closest('button')) return;
+      expanded[e.id] = !isOpen;
+      renderEmployees();
+    });
+    tbody.appendChild(tr);
+
+    var trItems = el('tr', 'items-row');
+    if (!isOpen) trItems.hidden = true;
+    var tdItems = document.createElement('td');
+    tdItems.colSpan = 7;
+    tdItems.appendChild(buildItemsBox(e, row.items));
+    trItems.appendChild(tdItems);
+    tbody.appendChild(trItems);
   }
 
   function buildItemsBox(e, items) {
@@ -3272,6 +3304,8 @@
       };
       employees.push(rec);
       expanded[rec.id] = true;
+      eqShowEmpty = true;
+      eqFocusEmpId = rec.id;
     }
     /* الاسم هو المفتاح اللي الحصر بيربط بيه الأصول بالموظف: لو اتغيّر نحدّث الأصول */
     if (editingEmpId && oldName && norm(oldName) !== norm(data.name)) {
