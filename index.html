@@ -4174,7 +4174,7 @@
       var table = el('table', 'emp-table');
       var thead = document.createElement('thead');
       var hr = document.createElement('tr');
-      [T('thName'), T('thEmpId'), T('thJobTitle'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
+      [T('thName'), T('thEmpId'), T('thCompany'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
         hr.appendChild(el('th', null, h));
       });
       thead.appendChild(hr);
@@ -4192,7 +4192,7 @@
         tdName.appendChild(nameWrap);
         tr.appendChild(tdName);
         tr.appendChild(tdText(g.emp ? str(g.emp.empId) : '', 'nowrap', true));
-        tr.appendChild(tdText(g.emp ? str(g.emp.jobTitle) : ''));
+        tr.appendChild(tdText(g.emp ? str(g.emp.company) : ''));
         tr.appendChild(tdText(g.emp ? str(g.emp.location) : ''));
         var tdCount = document.createElement('td');
         tdCount.appendChild(el('span', 'count-pill', num(g.assets.length)));
