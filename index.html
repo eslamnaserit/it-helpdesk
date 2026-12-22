@@ -584,8 +584,13 @@
   <!-- ============ الحصر ============ -->
   <section class="tab-panel" id="panelInventory" role="tabpanel" hidden>
     <div class="warn" id="invDemoWarn" hidden data-i18n="demoWarnInv"></div>
-    <div class="card" id="invCard">
-      <h2 id="invFormTitle" data-i18n="invFormAdd">إضافة أصل جديد</h2>
+    <div class="card" id="invCard" hidden>
+      <div class="card-head">
+        <h2 id="invFormTitle" data-i18n="invFormAdd">إضافة أصل جديد</h2>
+        <div class="toolbar">
+          <button type="button" class="btn sm" id="invFormClose" data-i18n-title="invFormCloseTitle" title="إغلاق الفورم">✕</button>
+        </div>
+      </div>
       <div class="notice" id="invNotice" hidden></div>
       <form id="invForm" novalidate autocomplete="off">
         <div class="grid">
@@ -687,6 +692,7 @@
             <button type="button" class="btn sm primary" id="invViewEmp" data-i18n="invViewByEmployee">بالموظف</button>
             <button type="button" class="btn sm" id="invViewAll" data-i18n="invViewAll">كل الأصول</button>
           </div>
+          <button type="button" class="btn primary" id="invAddOpen" data-i18n="invAddOpen">+ إضافة أصل جديد</button>
           <button type="button" class="btn" id="invImport" data-i18n="importBtn">استيراد CSV / TSV</button>
           <button type="button" class="btn gold" id="invExport" data-i18n="btnExportXlsx">تصدير Excel</button>
           <button type="button" class="btn danger" id="invDemoBtn" hidden></button>
@@ -726,6 +732,7 @@
       <div class="card-head">
         <h2>stock</h2>
         <div class="toolbar">
+          <button type="button" class="btn primary" id="stockAddOpen" data-i18n="invAddOpen">+ إضافة أصل جديد</button>
           <button type="button" class="btn gold" id="stockExport" data-i18n="btnExportXlsx">تصدير Excel</button>
         </div>
       </div>
@@ -1839,6 +1846,8 @@
     stockEmpty: ['مفيش حاجات في الاستوك لحد الآن. أضف من الفورم فوق.', 'No stock items yet. Add one with the form above.'],
     stockSavedNotice: ['تم حفظ القطعة في الاستوك.', 'Saved to stock.'],
     stockDetailsSub: ['تفاصيل قطعة في الاستوك', 'Stock item details'],
+    invAddOpen: ['+ إضافة أصل جديد', '+ New asset'],
+    invFormCloseTitle: ['إغلاق الفورم', 'Close the form'],
     fileStock: ['stock', 'stock'],
     sheetStock: ['stock', 'stock'],
     invDashTotalSub: ['أصل مسجل في الحصر', 'assets recorded in inventory'],
@@ -4343,6 +4352,7 @@
   }
 
   function addAssetForEmployee(g) {
+    setInvFormOpen(true);
     resetInvForm();
     if (g && !g.none) {
       $('i_employee').value = g.name;
@@ -4646,6 +4656,7 @@
   function startEditStock(id) {
     var rec = stockRec(id);
     if (!rec) return;
+    setInvFormOpen(true);
     resetInvForm();
     editingStockId = id;
     setInvForm(rec);
@@ -4719,6 +4730,10 @@
     }
     refreshComboLists();
     renderStockPanel();
+    if (isNew) {
+      setInvFormOpen(false);
+      flashNotice('stockCount', T('stockSavedNotice'));
+    }
   }
 
   function syncInvDemo() {
@@ -4745,6 +4760,7 @@
   }
 
   function startEditInv(id) {
+    setInvFormOpen(true);
     var rec = null;
     for (var i = 0; i < inventory.length; i++) if (inventory[i].id === id) { rec = inventory[i]; break; }
     if (!rec) return;
@@ -4955,6 +4971,10 @@
     refreshInvFilters();
     refreshComboLists();
     renderInventory();
+    if (isNew) {
+      setInvFormOpen(false);
+      flashNotice('invCount', T('invSavedNotice'));
+    }
   }
 
   function deleteInv(id) {
@@ -5964,6 +5984,22 @@
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard'
   };
 
+  /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
+  function setInvFormOpen(open) {
+    var card = $('invCard');
+    if (!card) return;
+    card.hidden = !open;
+    ['invAddOpen', 'stockAddOpen'].forEach(function (id) {
+      var b = $(id);
+      if (b) b.hidden = !!open;
+    });
+    if (open) {
+      syncInvFields();
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* ignore */ }
+      if ($('i_type')) { try { $('i_type').focus(); } catch (e2) { /* ignore */ } }
+    }
+  }
+
   /* فورم إضافة القطعة بيتنقل بين تبويب الحصر وتبويب stock */
   var invFormTarget = 'inventory';
   function syncInvCardPlacement() {
@@ -6229,7 +6265,7 @@
       if (invFormTarget === 'stock') saveStock(e);
       else saveInv(e);
     });
-    $('invCancel').addEventListener('click', resetInvForm);
+    $('invCancel').addEventListener('click', function () { resetInvForm(); setInvFormOpen(false); });
     $('i_type').addEventListener('change', syncInvFields);
     $('i_type').addEventListener('input', syncInvFields);
     if ($('i_company')) {
@@ -6260,6 +6296,9 @@
     $('invViewAll').addEventListener('click', function () { setInvView('all'); });
     $('invImport').addEventListener('click', function () { openImp('inventory', this); });
     $('invExport').addEventListener('click', exportInventory);
+    if ($('invAddOpen')) $('invAddOpen').addEventListener('click', function () { setInvFormOpen(true); });
+    if ($('stockAddOpen')) $('stockAddOpen').addEventListener('click', function () { setInvFormOpen(true); });
+    if ($('invFormClose')) $('invFormClose').addEventListener('click', function () { resetInvForm(); setInvFormOpen(false); });
     $('stockExport').addEventListener('click', exportStock);
     $('invDemoBtn').addEventListener('click', removeDemoInv);
 
