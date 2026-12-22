@@ -3523,10 +3523,30 @@
     for (var j = 0; j < order.length; j++) if (map[order[j]]) grid.appendChild(map[order[j]]);
     for (var key in map) if (order.indexOf(key) < 0) grid.appendChild(map[key]);
   }
+  /* موظف اسمه stock + النوع كمبيوتر: مخزن من غير شاشة وكيبورد وماوس */
+  var INV_STOCK_HIDDEN = ['monitor', 'monitorSerial', 'keyboard', 'mouse'];
+  function isStockComputer(empName, typeName) {
+    var e = str(empName).trim().toLowerCase();
+    return e === 'stock' && typeKey(typeName) === 'computer';
+  }
+  function stockRuleActive() {
+    return isStockComputer($('i_employee') ? $('i_employee').value : '', $('i_type') ? $('i_type').value : '');
+  }
+  function applyStockRule() {
+    if (!stockRuleActive()) {
+      applyFieldVisibility('invForm', visibleFieldsOf('inventory', $('i_type').value));
+      return;
+    }
+    INV_STOCK_HIDDEN.forEach(function (f) {
+      var n = document.querySelector('#invForm [data-f="' + f + '"]');
+      if (n) n.hidden = true;
+    });
+  }
   function syncInvFields() {
     orderInvFields();
     syncSerialLabel();
     applyFieldVisibility('invForm', visibleFieldsOf('inventory', $('i_type').value));
+    applyStockRule();
   }
 
   /* الحقول المخفية لنوع معين بتتحفظ زي ما هي (مش بتتمسح) */
@@ -4723,6 +4743,10 @@
     if (!any) {
       $('invError').textContent = T('errInvEmpty');
       return;
+    }
+    /* ستوك + كمبيوتر: مفيش شاشة/كيبورد/ماوس، ومفيش أصول مرتبطة بتتعمل */
+    if (isStockComputer(data.employee, data.type)) {
+      INV_STOCK_HIDDEN.forEach(function (k) { data[k] = ''; });
     }
     /* المسمى الوظيفي مش في النموذج: بييجي من سجل الموظف */
     var empForJob = invEmpByName(data.employee);
@@ -6022,6 +6046,8 @@
     if ($('i_employee')) {
       $('i_employee').addEventListener('input', fillInvCompanyFromEmployee);
       $('i_employee').addEventListener('change', fillInvCompanyFromEmployee);
+      $('i_employee').addEventListener('input', applyStockRule);
+      $('i_employee').addEventListener('change', applyStockRule);
     }
     $('iqSearch').addEventListener('input', renderInventory);
     $('iqLocation').addEventListener('change', renderInventory);
