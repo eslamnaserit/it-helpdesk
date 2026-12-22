@@ -1015,7 +1015,19 @@
       <div class="card span-all">
         <h2>stock</h2>
         <div class="dash-sub" id="invDashStockSub"></div>
-        <div id="invDashStockList"></div>
+        <div class="kpis" style="margin-bottom:10px">
+          <div class="kpi">
+            <div class="label" data-i18n="stockTotalLabel">إجمالي قطع الاستوك</div>
+            <div class="value" id="stockTotal">0</div>
+            <div class="sub" data-i18n="stockTotalSub">قطعة مسجلة في stock</div>
+          </div>
+        </div>
+        <div class="dash-sub" data-i18n="stockByType">الاستوك حسب النوع</div>
+        <div id="stockStatType"></div>
+        <div class="dash-sub" data-i18n="stockByStatus">الاستوك حسب الحالة</div>
+        <div id="stockStatStatus"></div>
+        <div class="dash-sub" data-i18n="stockByLoc">الاستوك حسب الموقع</div>
+        <div id="stockStatLoc"></div>
       </div>
       <div class="card span-all">
         <h2 data-i18n="invDashByType">الأصول حسب النوع</h2>
@@ -1847,6 +1859,11 @@
     stockSavedNotice: ['تم حفظ القطعة في الاستوك.', 'Saved to stock.'],
     stockDetailsSub: ['تفاصيل قطعة في الاستوك', 'Stock item details'],
     invAddOpen: ['+ إضافة أصل جديد', '+ New asset'],
+    stockTotalLabel: ['إجمالي قطع الاستوك', 'Stock items'],
+    stockTotalSub: ['قطعة مسجلة في stock', 'items recorded in stock'],
+    stockByType: ['الاستوك حسب النوع', 'Stock by type'],
+    stockByStatus: ['الاستوك حسب الحالة', 'Stock by status'],
+    stockByLoc: ['الاستوك حسب الموقع', 'Stock by location'],
     invFormCloseTitle: ['إغلاق الفورم', 'Close the form'],
     fileStock: ['stock', 'stock'],
     sheetStock: ['stock', 'stock'],
@@ -4637,10 +4654,74 @@
     wrap.appendChild(table);
     host.appendChild(wrap);
   }
+  function renderStockStats(list) {
+    var total = $('stockTotal');
+    if (total) total.textContent = num(list.length);
+    var sub = $('invDashStockSub');
+    if (sub) sub.textContent = T('stockSub', { n: num(list.length) });
+    var typeCount = {}, stCount = {}, locCount = {};
+    list.forEach(function (r) {
+      var t = str(r.type).trim() || T('dashUnset');
+      var kt = norm(t);
+      if (!typeCount[kt]) typeCount[kt] = { label: t, value: 0 };
+      typeCount[kt].value++;
+      var sv = str(r.status).trim() || T('dashUnset');
+      var ks = norm(sv);
+      if (!stCount[ks]) stCount[ks] = { label: sv, value: 0 };
+      stCount[ks].value++;
+      var lv = str(r.location).trim() || T('dashUnset');
+      var kl = norm(lv);
+      if (!locCount[kl]) locCount[kl] = { label: lv, value: 0 };
+      locCount[kl].value++;
+    });
+    function sorted(obj) {
+      return Object.keys(obj).map(function (k) { return obj[k]; }).sort(function (a, b) { return b.value - a.value; });
+    }
+    var typeHost = $('stockStatType');
+    if (typeHost) {
+      typeHost.textContent = '';
+      var typeRows = sorted(typeCount);
+      var cols = el('div', 'bar-cols');
+      var half = Math.ceil(typeRows.length / 2);
+      cols.appendChild(barList(typeRows.slice(0, half)));
+      cols.appendChild(barList(typeRows.slice(half)));
+      typeHost.appendChild(cols);
+    }
+    var stHost = $('stockStatStatus');
+    if (stHost) {
+      stHost.textContent = '';
+      var grid = el('div', 'status-cards');
+      INV_STATUS_BASE.forEach(function (sv) {
+        var c = stCount[norm(sv)];
+        var key = statusKey(sv);
+        var card = el('div', 'status-card ' + (key ? STATUS_META[key].card : 's-plain'));
+        var left = el('div');
+        left.appendChild(statusNode(sv));
+        card.appendChild(left);
+        card.appendChild(el('span', 'num', num(c ? c.value : 0)));
+        grid.appendChild(card);
+      });
+      Object.keys(stCount).forEach(function (k) {
+        if (hasValue(INV_STATUS_BASE, stCount[k].label)) return;
+        var card2 = el('div', 'status-card s-plain');
+        var l2 = el('div');
+        l2.appendChild(el('span', 'status-plain', stCount[k].label));
+        card2.appendChild(l2);
+        card2.appendChild(el('span', 'num', num(stCount[k].value)));
+        grid.appendChild(card2);
+      });
+      stHost.appendChild(grid);
+    }
+    var locHost = $('stockStatLoc');
+    if (locHost) {
+      locHost.textContent = '';
+      locHost.appendChild(barList(sorted(locCount)));
+    }
+  }
   function renderStockPanel() {
     var list = stock || [];
     renderStockInto($('stockListHost'), $('stockCount'), list);
-    renderStockInto($('invDashStockList'), $('invDashStockSub'), list);
+    renderStockStats(list);
   }
   function openStockDetails(id) {
     var rec = stockRec(id);
