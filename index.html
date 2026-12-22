@@ -312,6 +312,21 @@
   .status-card.s-damaged { border-color: var(--red-line); background: var(--red-bg); }
   .status-card.s-plain { background: var(--card-2); }
   .dash-sub { color: var(--muted); font-size: 13px; margin: -8px 0 12px; }
+  /* كارت stock في لوحة الحصر: جداول أصغر وأضيق */
+  .stock-stats h2 { margin-bottom: 2px; }
+  .stock-stats .kpis { gap: 8px; margin-bottom: 6px; }
+  .stock-stats .kpi { padding: 6px 10px; }
+  .stock-stats .kpi .label, .stock-stats .kpi .sub { font-size: 11px; }
+  .stock-stats .kpi .value { font-size: 20px; line-height: 1.15; }
+  .stock-stats .dash-sub { font-size: 11px; margin: 4px 0 3px; }
+  .stock-stats .bar-cols { gap: 0 16px; }
+  .stock-stats .bar-row { grid-template-columns: minmax(70px, 110px) 22px 1fr; gap: 6px; padding: 1px 0; }
+  .stock-stats .bar-label, .stock-stats .bar-val { font-size: 11px; }
+  .stock-stats .bar-track { height: 5px; }
+  .stock-stats .status-cards { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stock-stats .status-card { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+  .stock-stats .status-card .num { font-size: 14px; }
+  .stock-stats .dash-note { font-size: 10.5px; margin: 0 0 3px; }
   .dash-note { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
 
   /* ---------- مودال ---------- */
@@ -1012,7 +1027,7 @@
       </div>
     </div>
     <div class="dash-grid">
-      <div class="card span-all">
+      <div class="card span-all stock-stats">
         <h2>stock</h2>
         <div class="dash-sub" id="invDashStockSub"></div>
         <div class="kpis" style="margin-bottom:10px">
