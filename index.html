@@ -4654,7 +4654,8 @@
     }
     startEditInv(id);
   }
-  /* تصحيح مرة واحدة عند التحميل: أصل مرتبط اتسجل بـ Inactive قبل القاعدة الجديدة */
+  /* تصحيح مرة واحدة عند التحميل: أصل مرتبط اتسجل بـ Inactive قبل القاعدة الجديدة،
+     وأصل مرتبط من غير شركة خد شركة الأصل الأصلي */
   function reconcileLinkedChildren() {
     var changed = false, byId = {};
     inventory.forEach(function (r) { if (r && r.id) byId[r.id] = r; });
@@ -4664,6 +4665,12 @@
       if (!p) return;
       if (norm(str(r.status)) === norm('Inactive') && norm(str(p.status)) === norm('Inactive')) {
         r.status = INV_STATUS_BASE[0];
+        changed = true;
+      }
+      /* الشركة بتاعة الأصل المرتبط بتتظبط مرة واحدة من الأصل الأصلي */
+      var pc = str(p.company).trim();
+      if (pc && str(r.company).trim() !== pc) {
+        r.company = pc;
         changed = true;
       }
     });
@@ -4700,6 +4707,7 @@
       /* الأصل المرتبط بياخد الموظف والمسمى الوظيفي من الجهاز اللي مرتبط بيه */
       child.employee = str(rec.employee);
       child.jobTitle = str(rec.jobTitle);
+      child.company = str(rec.company);
     });
   }
   function saveInv(e) {
