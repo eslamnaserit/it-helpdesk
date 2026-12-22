@@ -88,6 +88,7 @@
   .eq-empty-toggle { cursor: pointer; background: #1b2016; }
   .eq-empty-toggle .emp-name { font-weight: 700; color: var(--muted); }
   .emp-row.just-added { box-shadow: inset 0 0 0 1px var(--accent); }
+  .field-err { color: var(--amber); font-size: 12px; margin-top: 4px; }
   .emp-empty-list .tag { font-size: 13px; padding: 4px 10px; }
 
   .warn {
@@ -654,6 +655,11 @@
           <div class="field" data-f="employee">
             <label for="i_employee" data-i18n="iEmployee">الموظف</label>
             <input type="text" id="i_employee" data-combo="iemployee" autocomplete="off">
+          </div>
+          <div class="field" data-f="company">
+            <label for="i_company"><span data-i18n="thCompany">الشركة</span> <span class="req">*</span></label>
+            <input type="text" id="i_company" data-combo="icompany" autocomplete="off">
+            <div class="field-err" id="i_companyErr" role="alert" hidden></div>
           </div>
           <div class="field" data-f="jobTitle">
             <label for="i_jobTitle" data-i18n="iJobTitle">المسمى الوظيفي</label>
@@ -1264,7 +1270,7 @@
   var CUSTODY_SPEC_ALL = ['brand', 'model', 'serial', 'colour', 'cpu', 'ram', 'storage', 'simNumber'];
   var INV_SPEC_ALL = ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour'];
   var CUSTODY_ALWAYS = ['type', 'deliveryDate', 'status', 'notes'];
-  var INV_ALWAYS = ['type', 'status', 'notes', 'location', 'locationDetail', 'employee', 'jobTitle'];
+  var INV_ALWAYS = ['type', 'status', 'notes', 'location', 'locationDetail', 'employee', 'company', 'jobTitle'];
 
   function typeKey(v) { return norm(v).replace(/[\s\-_]+/g, ''); }
   /* حقول النوع: لو النوع مش في القائمة نعرض كل حقول المجموعة (نوع مخصص) */
@@ -1987,6 +1993,8 @@
     invAddAssetShort: ['+ أصل', '+ Asset'],
     actEditEmp: ['تعديل الموظف', 'Edit employee'],
     eqNoItemsLine: ['موظفين بدون عهد ({n})', 'Employees with no custody items ({n})'],
+    errInvCompany: ['الشركة مطلوبة: اكتب الشركة قبل الحفظ.', 'Company is required: enter it before saving.'],
+    impDoneInvSkip: ['تم استيراد {n} أصل. اتخطى {s} صف من غير شركة (مفيش موظف مطابق ياخد منه الشركة).', 'Imported {n} assets. Skipped {s} rows with no company (no matching employee to take it from).'],
     invThCount: ['الأصول', 'Assets'],
     actTransfer: ['نقل', 'Transfer'],
     trTitle: ['نقل بند', 'Transfer'],
@@ -3500,7 +3508,7 @@
       if (likeComputer && ['monitor', 'monitorSerial', 'keyboard', 'mouse'].indexOf(f) >= 0) continue;
       mid.push(f);
     }
-    return head.concat(mid, ['status', 'location', 'locationDetail', 'employee', 'jobTitle', 'notes']);
+    return head.concat(mid, ['status', 'location', 'locationDetail', 'employee', 'company', 'jobTitle', 'notes']);
   }
   function orderInvFields() {
     var form = $('invForm');
@@ -4043,7 +4051,7 @@
   /* ============================================================
      الحصر (حصر الأصول)
      ============================================================ */
-  var INV_FIELDS = ['status', 'location', 'locationDetail', 'type', 'brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour', 'monitor', 'monitorSerial', 'mouse', 'keyboard', 'employee', 'jobTitle', 'tag', 'notes'];
+  var INV_FIELDS = ['status', 'location', 'locationDetail', 'type', 'brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour', 'monitor', 'monitorSerial', 'mouse', 'keyboard', 'employee', 'company', 'jobTitle', 'tag', 'notes'];
   /* عرض الحصر: بالموظف (الافتراضي) أو كل الأصول */
   var KEY_INVVIEW = 'it_helpdesk_inv_view';
   var invView = 'employee';
@@ -4053,8 +4061,8 @@
     if (invViewSaved === 'all' || invViewSaved === 'employee') invView = invViewSaved;
   } catch (e) { /* ignore */ }
   var INV_COL_LABEL = { cpu: 'thCpu', ram: 'thRam', storage: 'thStorage', gpu: 'thGpu', inches: 'thInches', ports: 'thPorts' };
-  var INV_LABEL = { notes: 'iNotes', status: 'iStatus', location: 'iLocation', locationDetail: 'iLocationDetail', type: 'iType', brand: 'iBrand', model: 'iModel', serial: 'iSerial', cpu: 'iCpu', ram: 'iRam', storage: 'iStorage', gpu: 'iGpu', inches: 'iInches', ports: 'iPorts', colour: 'iColour', monitor: 'iMonitor', monitorSerial: 'iMonitorSerial', mouse: 'iMouse', keyboard: 'iKeyboard', employee: 'iEmployee', jobTitle: 'iJobTitle', tag: 'iTag' };
-  var INV_INPUT = { notes: 'i_notes', status: 'i_status', location: 'i_location', locationDetail: 'i_locationDetail', type: 'i_type', brand: 'i_brand', model: 'i_model', serial: 'i_serial', cpu: 'i_cpu', ram: 'i_ram', storage: 'i_storage', gpu: 'i_gpu', inches: 'i_inches', ports: 'i_ports', colour: 'i_colour', monitor: 'i_monitor', mouse: 'i_mouse', keyboard: 'i_keyboard', monitorSerial: 'i_monitorSerial', employee: 'i_employee', jobTitle: 'i_jobTitle', tag: 'i_tag' };
+  var INV_LABEL = { notes: 'iNotes', status: 'iStatus', location: 'iLocation', locationDetail: 'iLocationDetail', type: 'iType', brand: 'iBrand', model: 'iModel', serial: 'iSerial', cpu: 'iCpu', ram: 'iRam', storage: 'iStorage', gpu: 'iGpu', inches: 'iInches', ports: 'iPorts', colour: 'iColour', monitor: 'iMonitor', monitorSerial: 'iMonitorSerial', mouse: 'iMouse', keyboard: 'iKeyboard', employee: 'iEmployee', company: 'thCompany', jobTitle: 'iJobTitle', tag: 'iTag' };
+  var INV_INPUT = { notes: 'i_notes', status: 'i_status', location: 'i_location', locationDetail: 'i_locationDetail', type: 'i_type', brand: 'i_brand', model: 'i_model', serial: 'i_serial', cpu: 'i_cpu', ram: 'i_ram', storage: 'i_storage', gpu: 'i_gpu', inches: 'i_inches', ports: 'i_ports', colour: 'i_colour', monitor: 'i_monitor', mouse: 'i_mouse', keyboard: 'i_keyboard', monitorSerial: 'i_monitorSerial', employee: 'i_employee', company: 'i_company', jobTitle: 'i_jobTitle', tag: 'i_tag' };
 
   var SEED_INVENTORY = [
     { id: 'inv-demo-1', createdAt: 11, demo: true, status: 'Active', location: 'موقع تجريبي', locationDetail: 'غرفة السيرفر', type: 'Computer', brand: 'ماركة تجريبية', model: 'MODEL-X', serial: 'SN-DEMO-1001', cpu: 'معالج تجريبي', ram: '16 GB', storage: '256 GB', gpu: '', monitor: '24 بوصة', mouse: '', keyboard: '', employee: 'موظف تجريبي ١', jobTitle: 'فني دعم', tag: 'TAG-DEMO-001' },
@@ -4079,6 +4087,7 @@
   }
 
   function setInvForm(rec) {
+    invCompanyTouched = false;
     INV_FIELDS.forEach(function (k) {
       var node = $(INV_INPUT[k]);
       if (node) node.value = rec ? str(rec[k]) : '';
@@ -4253,6 +4262,10 @@
       var fromName = str(rec.employee).trim();
       if (norm(fromName) === norm(target.name)) { $('trError').textContent = T('trSame'); return; }
       rec.transfers = (rec.transfers || []).concat([{ from: fromName, to: str(target.name), at: at }]);
+      var oldEmpRec = invEmpByName(fromName);
+      var oldCompany = oldEmpRec ? str(oldEmpRec.company).trim() : '';
+      var curCompany = str(rec.company).trim();
+      if (!curCompany || (oldCompany && norm(curCompany) === norm(oldCompany))) rec.company = str(target.company);
       rec.employee = str(target.name);
       rec.jobTitle = str(target.jobTitle);
       /* الأصول المرتبطة بتتحرك مع الجهاز الأصلي، والحالة متتغيرش */
@@ -4290,6 +4303,7 @@
       if (g.emp) {
         if (str(g.emp.jobTitle)) $('i_jobTitle').value = str(g.emp.jobTitle);
         if (str(g.emp.location)) $('i_location').value = str(g.emp.location);
+        if (str(g.emp.company)) $('i_company').value = str(g.emp.company);
       }
     }
     $('invCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4464,7 +4478,7 @@
     });
     var heads = [T('thStatus'), T('thLocation'), T('thPlace'), T('thType'), T('thBrand'), T('thSerial')]
       .concat(colDefs.map(function (k) { return T(INV_COL_LABEL[k]); }))
-      .concat([T('thEmployee'), T('thTag'), T('thActions')]);
+      .concat([T('thEmployee'), T('thCompany'), T('thTag'), T('thActions')]);
     heads.forEach(function (h) { hr.appendChild(el('th', null, h)); });
     thead.appendChild(hr);
     table.appendChild(thead);
@@ -4489,6 +4503,7 @@
         tr.appendChild(tdText(r[k], ltr ? 'nowrap' : '', ltr));
       });
       tr.appendChild(tdText(invEmployeeOf(r)));
+      tr.appendChild(tdText(r.company));
       tr.appendChild(tdText(r.tag, 'nowrap', true));
 
       var tdAct = document.createElement('td');
@@ -4532,6 +4547,7 @@
 
   function resetInvForm() {
     editingInvId = null;
+    if ($('i_companyErr')) $('i_companyErr').hidden = true;
     $('invForm').reset();
     setInvForm(null);
     $('i_status').value = INV_STATUS_BASE[0];
@@ -4585,6 +4601,22 @@
   }
   /* القيمة اللي بتتعرض وبتتصدّر للخلية */
   function invCell(r, k) { return k === 'employee' ? invEmployeeOf(r) : str(r[k]); }
+  /* الشركة في الأصل: بتتمل من سجل الموظف، وأي قيمة يكتبها المستخدم بتغلب */
+  var invCompanyTouched = false;
+  function invEmpByName(name) {
+    var n = norm(str(name)).trim();
+    if (!n) return null;
+    for (var i = 0; i < employees.length; i++) if (norm(str(employees[i].name)) === n) return employees[i];
+    return null;
+  }
+  function fillInvCompanyFromEmployee() {
+    var node = $('i_company');
+    if (!node || invCompanyTouched) return;
+    var emp = invEmpByName($('i_employee').value);
+    if (!emp) return;
+    var c = str(emp.company).trim();
+    if (c) node.value = c;
+  }
   /* سجل الموظف المطابق لاسم الموظف المتسجل على الأصل (الاسم هو المفتاح المشترك بين العهد والحصر) */
   function invEmpRecord(r) {
     var name = str(invEmployeeOf(r)).trim();
@@ -4681,6 +4713,16 @@
     INV_FIELDS.forEach(function (k) { if (data[k]) any = true; });
     if (!any) {
       $('invError').textContent = T('errInvEmpty');
+      return;
+    }
+    /* الشركة مطلوبة للأصل الجديد بس: تعديل أصل قديم من غير شركة لازم يتحفظ عادي */
+    if (!editingInvId && !str(data.company).trim()) {
+      if ($('i_companyErr')) {
+        $('i_companyErr').textContent = T('errInvCompany');
+        $('i_companyErr').hidden = false;
+      }
+      $('invError').textContent = '';
+      if ($('i_company')) $('i_company').focus();
       return;
     }
     commitAllCombos();
@@ -5298,7 +5340,7 @@
     status: 'iStatus', location: 'iLocation', locationDetail: 'iLocationDetail', type: 'iType',
     brand: 'iBrand', model: 'iModel', serial: 'iSerial', cpu: 'iCpu', ram: 'iRam', storage: 'iStorage',
     gpu: 'iGpu', inches: 'iInches', ports: 'iPorts', colour: 'iColour', monitor: 'iMonitor', monitorSerial: 'iMonitorSerial', mouse: 'iMouse',
-    keyboard: 'iKeyboard', employee: 'iEmployee', jobTitle: 'iJobTitle', tag: 'iTag', notes: 'iNotes'
+    keyboard: 'iKeyboard', employee: 'iEmployee', company: 'thCompany', jobTitle: 'iJobTitle', tag: 'iTag', notes: 'iNotes'
   };
 
   var EQ_ALIASES = {
@@ -5330,7 +5372,8 @@
     location: ['location', 'site', 'branch', 'الموقع', 'الفرع'],
     locationDetail: ['locationdetail', 'sublocation', 'room', 'place', 'detail', 'المكانالتفصيلي', 'المكان', 'الغرفة', 'التفصيل'],
     type: ['type', 'assettype', 'itemtype', 'devicetype', 'النوع', 'نوعالاصل', 'نوعالجهاز'],
-    brand: ['brand', 'vendor', 'manufacturer', 'الماركة', 'الشركة'],
+    brand: ['brand', 'vendor', 'manufacturer', 'الماركة'],
+    company: ['company', 'organisation', 'organization', 'org', 'entity', 'الشركة', 'الشركه', 'المؤسسة', 'الجهة', 'الجهه'],
     model: ['model', 'الموديل', 'الطراز'],
     serial: ['serialnumber', 'serial', 'serialno', 'sn', 'servicetag', 'الرقمالتسلسلي', 'السيريال'],
     cpu: ['cpu', 'processor', 'المعالج', 'البروسيسور'],
@@ -5634,10 +5677,16 @@
       if (!window.confirm(T('impConfirmReplace', { n: num(inventory.length) }))) return;
       inventory = [];
     }
-    var added = 0;
+    var added = 0, skippedNoCompany = 0;
     recs.forEach(function (r) {
       var rec = { id: genId(), createdAt: Date.now() };
       INV_FIELDS.forEach(function (k) { rec[k] = str(r[k]).trim(); });
+      /* صف من غير شركة: بنجيبها من سجل الموظف، ولو مفيش بنتخطاه */
+      if (!rec.company) {
+        var empRec = invEmpByName(rec.employee);
+        if (empRec && str(empRec.company).trim()) rec.company = str(empRec.company).trim();
+      }
+      if (!rec.company) { skippedNoCompany++; return; }
       inventory.push(rec);
       added++;
     });
@@ -5646,7 +5695,9 @@
     refreshInvFilters();
     refreshComboLists();
     renderInventory();
-    flashNotice('invCount', T('impDoneInv', { n: num(added) }));
+    flashNotice('invCount', skippedNoCompany
+      ? T('impDoneInvSkip', { n: num(added), s: num(skippedNoCompany) })
+      : T('impDoneInv', { n: num(added) }));
   }
 
   /* ============================================================
@@ -5946,6 +5997,17 @@
     $('invCancel').addEventListener('click', resetInvForm);
     $('i_type').addEventListener('change', syncInvFields);
     $('i_type').addEventListener('input', syncInvFields);
+    if ($('i_company')) {
+      $('i_company').addEventListener('input', function () {
+        invCompanyTouched = true;
+        if ($('i_companyErr')) $('i_companyErr').hidden = true;
+      });
+      $('i_company').addEventListener('change', function () { invCompanyTouched = true; });
+    }
+    if ($('i_employee')) {
+      $('i_employee').addEventListener('input', fillInvCompanyFromEmployee);
+      $('i_employee').addEventListener('change', fillInvCompanyFromEmployee);
+    }
     $('iqSearch').addEventListener('input', renderInventory);
     $('iqLocation').addEventListener('change', renderInventory);
     $('iqType').addEventListener('change', renderInventory);
