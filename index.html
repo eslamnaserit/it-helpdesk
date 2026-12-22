@@ -1956,6 +1956,8 @@
     invEmpNoneFilteredTitle: ['موظفين بدون أصول مطابقة', 'Employees with no matching assets'],
     allEmployees: ['كل الموظفين', 'All employees'],
     invAddAssetShort: ['+ أصل', '+ Asset'],
+    actEditEmp: ['تعديل الموظف', 'Edit employee'],
+    invEditEmpHint: ['تعديل بيانات الموظف: الاسم، الكود، المسمى الوظيفي، القسم، الموقع', 'Edit the employee record: name, code, job title, department, location'],
     thPlace: ['المكان', 'Place'],
     thTag: ['الرقم التعريفي', 'Asset tag'],
     invDetailsSub: ['تفاصيل الأصل', 'Asset details'],
@@ -3185,6 +3187,11 @@
       return;
     }
     commitAllCombos();
+    var oldName = '';
+    if (editingEmpId) {
+      var eOld = findEmployee(editingEmpId);
+      if (eOld) oldName = str(eOld.name);
+    }
     var data = {
       name: name,
       empId: empId,
@@ -3210,6 +3217,14 @@
       };
       employees.push(rec);
       expanded[rec.id] = true;
+    }
+    /* الاسم هو المفتاح اللي الحصر بيربط بيه الأصول بالموظف: لو اتغيّر نحدّث الأصول */
+    if (editingEmpId && oldName && norm(oldName) !== norm(data.name)) {
+      var renamed = false;
+      inventory.forEach(function (r) {
+        if (norm(str(r.employee)) === norm(oldName)) { r.employee = data.name; renamed = true; }
+      });
+      if (renamed) writeKey(KEY_I, inventory);
     }
     writeKey(KEY_E, employees);
     sortEmployees();
@@ -3529,8 +3544,10 @@
   function afterEqChange() {
     refreshEqFilters();
     refreshComboLists();
+    refreshInvFilters();
     renderEmployees();
     renderDashboard();
+    try { renderInventory(); } catch (e) { /* ignore */ }
   }
 
   /* ---------- تصدير العهد ---------- */
@@ -4003,7 +4020,7 @@
       if (fs !== 'all' && str(r.status) !== fs) return false;
       if (fe !== 'all' && norm(invEmployeeOf(r)) !== norm(fe)) return false;
       if (!ws.length) return true;
-      var hay = norm(INV_FIELDS.map(function (k) { return invCell(r, k); }).join(' '));
+      var hay = norm(INV_FIELDS.map(function (k) { return invCell(r, k); }).join(' ')) + ' ' + norm(invEmpCodeOf(r));
       return allWordsIn(hay, ws);
     });
   }
@@ -4058,6 +4075,22 @@
     var out = roster.concat(extras);
     if (noneG) out.push(noneG);
     return out;
+  }
+  /* تعديل بيانات الموظف من الحصر: نفس سجل الموظف بتاع العهد، ولو الاسم مش متسجل بنعمل سجل جديد بيه */
+  function openInvEmpEditor(g, opener) {
+    if (!g || g.none) return;
+    if (g.emp) { openEmpModal(g.emp.id, opener); return; }
+    openEmpModal(null, opener);
+    $('e_name').value = g.name;
+    var jts = {}, locs = {};
+    g.assets.forEach(function (r) {
+      var a = str(r.jobTitle).trim(), b = str(r.location).trim();
+      if (a) jts[a] = 1;
+      if (b) locs[b] = 1;
+    });
+    var jtKeys = Object.keys(jts), locKeys = Object.keys(locs);
+    if (jtKeys.length === 1) $('e_jobTitle').value = jtKeys[0];
+    if (locKeys.length === 1) $('e_location').value = locKeys[0];
   }
   function addAssetForEmployee(g) {
     resetInvForm();
@@ -4141,7 +4174,7 @@
       var table = el('table', 'emp-table');
       var thead = document.createElement('thead');
       var hr = document.createElement('tr');
-      [T('thName'), T('thJobTitle'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
+      [T('thName'), T('thEmpId'), T('thJobTitle'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
         hr.appendChild(el('th', null, h));
       });
       thead.appendChild(hr);
@@ -4158,6 +4191,7 @@
         nameWrap.appendChild(el('span', 'emp-name', g.name));
         tdName.appendChild(nameWrap);
         tr.appendChild(tdName);
+        tr.appendChild(tdText(g.emp ? str(g.emp.empId) : '', 'nowrap', true));
         tr.appendChild(tdText(g.emp ? str(g.emp.jobTitle) : ''));
         tr.appendChild(tdText(g.emp ? str(g.emp.location) : ''));
         var tdCount = document.createElement('td');
@@ -4168,6 +4202,13 @@
         var bAdd = el('button', 'btn sm', T('invAddAssetShort'));
         bAdd.type = 'button';
         bAdd.addEventListener('click', function (ev) { ev.stopPropagation(); addAssetForEmployee(g); });
+        if (!g.none) {
+          var bEmp = el('button', 'btn sm', T('actEditEmp'));
+          bEmp.type = 'button';
+          bEmp.title = T('invEditEmpHint');
+          bEmp.addEventListener('click', function (ev) { ev.stopPropagation(); openInvEmpEditor(g, bEmp); });
+          acts.appendChild(bEmp);
+        }
         acts.appendChild(bAdd);
         tdAct.appendChild(acts);
         tr.appendChild(tdAct);
@@ -4180,7 +4221,7 @@
         var trItems = el('tr', 'items-row');
         if (!isOpen) trItems.hidden = true;
         var tdItems = document.createElement('td');
-        tdItems.colSpan = 5;
+        tdItems.colSpan = 6;
         tdItems.appendChild(buildEmpAssetsBox(g));
         trItems.appendChild(tdItems);
         tbody.appendChild(trItems);
@@ -4344,6 +4385,20 @@
   }
   /* القيمة اللي بتتعرض وبتتصدّر للخلية */
   function invCell(r, k) { return k === 'employee' ? invEmployeeOf(r) : str(r[k]); }
+  /* سجل الموظف المطابق لاسم الموظف المتسجل على الأصل (الاسم هو المفتاح المشترك بين العهد والحصر) */
+  function invEmpRecord(r) {
+    var name = str(invEmployeeOf(r)).trim();
+    if (!name) return null;
+    var k = norm(name);
+    for (var i = 0; i < employees.length; i++) {
+      if (norm(str(employees[i].name)) === k) return employees[i];
+    }
+    return null;
+  }
+  function invEmpCodeOf(r) {
+    var e = invEmpRecord(r);
+    return e ? str(e.empId) : '';
+  }
   /* وصف الجهاز الأصلي: النوع — السيريال (أو الموديل أو الماركة) */
   function invParentLabel(p) {
     if (!p) return '';
@@ -4521,9 +4576,19 @@
     var list = getFilteredInventory();
     /* الرقم التعريفي اتشال من النموذج والتصدير، لكن قيمته القديمة بتفضل في البيانات */
     var cols = INV_FIELDS.filter(function (k) { return k !== 'tag'; });
-    var headers = cols.map(function (k) { return T(INV_LABEL[k]); });
+    var headers = [];
+    cols.forEach(function (k) {
+      headers.push(T(INV_LABEL[k]));
+      /* كود الموظف جنب اسم الموظف في التصدير */
+      if (k === 'employee') headers.push(T('thEmpId'));
+    });
     var rows = list.map(function (r) {
-      return cols.map(function (k) { return invCell(r, k); });
+      var out = [];
+      cols.forEach(function (k) {
+        out.push(invCell(r, k));
+        if (k === 'employee') out.push(invEmpCodeOf(r));
+      });
+      return out;
     });
     exportXlsx('fileInventory', 'sheetInventory', headers, rows);
   }
