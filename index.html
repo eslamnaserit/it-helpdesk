@@ -1026,6 +1026,12 @@
         <div id="stockStatType"></div>
         <div class="dash-sub" data-i18n="stockByStatus">الاستوك حسب الحالة</div>
         <div id="stockStatStatus"></div>
+        <div class="dash-sub" id="stockSecInactiveHead"></div>
+        <div id="stockStatInactive"></div>
+        <div class="dash-sub" id="stockSecDamagedHead"></div>
+        <div id="stockStatDamaged"></div>
+        <div class="dash-sub" id="stockSecBothHead"></div>
+        <div id="stockStatBoth"></div>
         <div class="dash-sub" data-i18n="stockByLoc">الاستوك حسب الموقع</div>
         <div id="stockStatLoc"></div>
       </div>
@@ -1864,6 +1870,10 @@
     stockByType: ['الاستوك حسب النوع', 'Stock by type'],
     stockByStatus: ['الاستوك حسب الحالة', 'Stock by status'],
     stockByLoc: ['الاستوك حسب الموقع', 'Stock by location'],
+    stockSecInactive: ['غير نشط في stock ({n})', 'Inactive in stock ({n})'],
+    stockSecDamaged: ['تالف في stock ({n})', 'Damaged in stock ({n})'],
+    stockSecBoth: ['تالف وغير نشط مع بعض ({n})', 'Damaged and inactive together ({n})'],
+    stockSecBothNote: ['غير نشط: {i} — تالف: {d}', 'Inactive: {i} — Damaged: {d}'],
     invFormCloseTitle: ['إغلاق الفورم', 'Close the form'],
     fileStock: ['stock', 'stock'],
     sheetStock: ['stock', 'stock'],
@@ -4717,6 +4727,33 @@
       locHost.textContent = '';
       locHost.appendChild(barList(sorted(locCount)));
     }
+    /* تقسيم الاستوك بالحالة: غير نشط / تالف / الاتنين مع بعض */
+    function byType(items) {
+      var m = {};
+      items.forEach(function (r) {
+        var t = str(r.type).trim() || T('dashUnset');
+        var k = norm(t);
+        if (!m[k]) m[k] = { label: t, value: 0 };
+        m[k].value++;
+      });
+      return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.value - a.value; });
+    }
+    var inactiveItems = list.filter(function (r) { return statusKey(r.status) === 'inactive'; });
+    var damagedItems = list.filter(function (r) { return statusKey(r.status) === 'damaged'; });
+    var bothItems = inactiveItems.concat(damagedItems);
+    function section(headId, hostId, items, titleKey, extraNote) {
+      var head = $(headId);
+      if (head) head.textContent = T(titleKey, { n: num(items.length) });
+      var host = $(hostId);
+      if (!host) return;
+      host.textContent = '';
+      if (extraNote) host.appendChild(el('div', 'dash-note', extraNote));
+      host.appendChild(barList(byType(items)));
+    }
+    section('stockSecInactiveHead', 'stockStatInactive', inactiveItems, 'stockSecInactive');
+    section('stockSecDamagedHead', 'stockStatDamaged', damagedItems, 'stockSecDamaged');
+    section('stockSecBothHead', 'stockStatBoth', bothItems, 'stockSecBoth',
+      T('stockSecBothNote', { i: num(inactiveItems.length), d: num(damagedItems.length) }));
   }
   function renderStockPanel() {
     var list = stock || [];
