@@ -494,6 +494,18 @@
   body.demo-mode #impCommit, body.demo-mode #impPick,
   body.demo-mode .row-actions, body.demo-mode .card-actions { display: none !important; }
   body.demo-mode #eqDemoWarn, body.demo-mode #invDemoWarn { display: none !important; }
+  /* وضع المشاهدة (viewer): كل حاجة تعدّل مخفية خالص */
+  body.viewer-mode #eqAddEmp, body.viewer-mode #eqImport, body.viewer-mode #eqDemoBtn,
+  body.viewer-mode #invAddOpen, body.viewer-mode #invImport, body.viewer-mode #invCard, body.viewer-mode #invDemoBtn,
+  body.viewer-mode #stockAddOpen,
+  body.viewer-mode #ticketCard, body.viewer-mode #solCard,
+  body.viewer-mode #frFile, body.viewer-mode #frLocal, body.viewer-mode #frFresh,
+  body.viewer-mode #btnImport, body.viewer-mode #btnLocalImport,
+  body.viewer-mode #empSave, body.viewer-mode #itemSave,
+  body.viewer-mode #impCommit, body.viewer-mode #impPick,
+  body.viewer-mode .mut { display: none !important; }
+  .viewer-badge { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber);
+    border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -551,6 +563,7 @@
       <button type="button" class="btn" id="btnExport" data-i18n="btnExport" hidden>تصدير نسخة احتياطية</button>
       <button type="button" class="btn" id="btnImport" data-i18n="btnImport" hidden>استيراد نسخة احتياطية</button>
       <span class="who-chip" id="whoAmI" dir="ltr"></span>
+      <span class="viewer-badge" id="viewerBadge" hidden data-i18n="viewerBadge">عرض فقط</span>
       <span class="sync-state" id="syncState" hidden></span>
       <button type="button" class="btn" id="btnLocalImport" data-i18n="btnLocalImport" hidden>استيراد بيانات الجهاز</button>
       <button type="button" class="btn" id="signOutBtn" data-i18n="signOut">تسجيل الخروج</button>
@@ -1440,6 +1453,9 @@
   /* وضع العرض التجريبي: حساب منفصل تماماً، والكتابة مقفولة هنا كمان غير RLS */
   var DEMO_MODE = false;
   function setDemoMode(v) { DEMO_MODE = !!v; }
+  /* وضع المشاهدة: حساب بيقرا بس (مفيش كتابة ولا تعديل) */
+  var VIEWER_MODE = false;
+  function readOnly() { return DEMO_MODE || VIEWER_MODE; }
   function demoBlockedNotice() { try { flashNotice('demoBar', T('demoBlocked')); } catch (e) { /* ignore */ } }
 
   function nowIso() { return new Date().toISOString(); }
@@ -1457,12 +1473,12 @@
   }
   /* كل إضافة/تعديل/حذف بتمر من هنا: تتحدّث في الذاكرة وتتكتب في السحابة */
   function writeKey(key, val) {
-    if (DEMO_MODE) { demoBlockedNotice(); return; }
+    if (readOnly()) { demoBlockedNotice(); return; }
     cloudCache[key] = val;
     queueWrite(key, val);
   }
   function queueWrite(key, val) {
-    if (DEMO_MODE) return;
+    if (readOnly()) return;
     if (!sb || !sbUser) return;
     setSyncState('saving');
     writeChain = writeChain.then(function () {
@@ -1550,7 +1566,7 @@
   }
   /* كتابة دفعة كاملة (أول مرة / استيراد) */
   function writeMany(pairs) {
-    if (DEMO_MODE) { demoBlockedNotice(); return Promise.resolve(false); }
+    if (readOnly()) { demoBlockedNotice(); return Promise.resolve(false); }
     var rows = pairs.map(function (p) {
       return { user_id: sbUser.id, key: p[0], value: p[1], updated_at: nowIso() };
     });
@@ -1860,6 +1876,7 @@
     appSubtitle: ['تذاكر الدعم الفني، مكتبة الحلول، عهد الموظفين، وحصر الأصول', 'Support tickets, solution library, employee equipment and asset inventory'],
     /* ---------- السحابة وتسجيل الدخول ---------- */
     signOut: ['تسجيل الخروج', 'Sign out'],
+    viewerBadge: ['عرض فقط', 'View only'],
     signOutConfirm: ['تسجيل الخروج؟ البيانات محفوظة في السحابة وهتلاقيها لما تدخل تاني.', 'Sign out? Your data stays in the cloud and comes back when you sign in again.'],
     loadingData: ['جارٍ تحميل البيانات من السحابة…', 'Loading your data from the cloud…'],
     loadFailTitle: ['مش قادر أوصل للبيانات', 'Could not reach your data'],
@@ -3260,10 +3277,10 @@
 
     var tdAct = el('td', 'act-cell');
     var acts = el('div', 'row-actions');
-    var bEdit = el('button', 'btn sm', T('actEdit'));
+    var bEdit = el('button', 'btn sm mut', T('actEdit'));
     bEdit.type = 'button';
     bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); openEmpModal(e.id); });
-    var bDel = el('button', 'btn sm danger', T('actDelete'));
+    var bDel = el('button', 'btn sm danger mut', T('actDelete'));
     bDel.type = 'button';
     bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteEmployee(e.id); });
     acts.appendChild(bEdit);
@@ -3291,7 +3308,7 @@
     var box = el('div', 'items-box');
     var head = el('div', 'items-head');
     head.appendChild(el('span', 'items-title', T('itemsTitle')));
-    var addBtn = el('button', 'btn sm primary', '+ ' + T('actAddItem'));
+    var addBtn = el('button', 'btn sm primary mut', '+ ' + T('actAddItem'));
     addBtn.type = 'button';
     addBtn.addEventListener('click', function (ev) { ev.stopPropagation(); openItemModal(e.id, null); });
     head.appendChild(addBtn);
@@ -3342,13 +3359,13 @@
 
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
-      var bEdit = el('button', 'btn sm', T('actEdit'));
+      var bEdit = el('button', 'btn sm mut', T('actEdit'));
       bEdit.type = 'button';
       bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); openItemModal(e.id, it.id); });
-      var bTr = el('button', 'btn sm', '⇄ ' + T('actTransfer'));
+      var bTr = el('button', 'btn sm mut', '⇄ ' + T('actTransfer'));
       bTr.type = 'button';
       bTr.addEventListener('click', function (ev) { ev.stopPropagation(); openTransferModal('item', { empId: e.id, itemId: it.id }, bTr); });
-      var bDel = el('button', 'btn sm danger', T('actDelete'));
+      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteItem(e.id, it.id); });
       acts.appendChild(bEdit);
@@ -4484,17 +4501,17 @@
       var bDet = el('button', 'btn sm', T('actDetails'));
       bDet.type = 'button';
       bDet.addEventListener('click', function (ev) { ev.stopPropagation(); openInvDetails(r.id); });
-      var bEdit = el('button', 'btn sm', T('actEdit'));
+      var bEdit = el('button', 'btn sm mut', T('actEdit'));
       bEdit.type = 'button';
       bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); editInv(r.id); });
       if (r.linkedParentId) {
         var lp = invParentOf(r);
         if (lp) bEdit.title = T('invLinkedEditNote', { p: invParentLabel(lp) });
       }
-      var bTr = el('button', 'btn sm', '⇄ ' + T('actTransfer'));
+      var bTr = el('button', 'btn sm mut', '⇄ ' + T('actTransfer'));
       bTr.type = 'button';
       bTr.addEventListener('click', function (ev) { ev.stopPropagation(); openTransferModal('asset', { assetId: r.id }, bTr); });
-      var bDel = el('button', 'btn sm danger', T('actDelete'));
+      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteInv(r.id); });
       acts.appendChild(bDet);
@@ -4548,11 +4565,11 @@
         tr.appendChild(tdCount);
         var tdAct = el('td', 'act-cell');
         var acts = el('div', 'row-actions');
-        var bAdd = el('button', 'btn sm', T('invAddAssetShort'));
+        var bAdd = el('button', 'btn sm mut', T('invAddAssetShort'));
         bAdd.type = 'button';
         bAdd.addEventListener('click', function (ev) { ev.stopPropagation(); addAssetForEmployee(g); });
         if (!g.none) {
-          var bEmp = el('button', 'btn sm', T('actEditEmp'));
+          var bEmp = el('button', 'btn sm mut', T('actEditEmp'));
           bEmp.type = 'button';
           bEmp.title = T('invEditEmpHint');
           bEmp.addEventListener('click', function (ev) { ev.stopPropagation(); openInvEmpEditor(g, bEmp); });
@@ -4669,7 +4686,7 @@
       var bDet = el('button', 'btn sm', T('actDetails'));
       bDet.type = 'button';
       bDet.addEventListener('click', function () { stockMode ? openStockDetails(r.id) : openInvDetails(r.id); });
-      var bEdit = el('button', 'btn sm', T('actEdit'));
+      var bEdit = el('button', 'btn sm mut', T('actEdit'));
       bEdit.type = 'button';
       bEdit.addEventListener('click', function () { stockMode ? startEditStock(r.id) : editInv(r.id); });
       if (!stockMode && r.linkedParentId) {
@@ -4679,12 +4696,12 @@
       acts.appendChild(bDet);
       acts.appendChild(bEdit);
       if (!stockMode) {
-        var bTr = el('button', 'btn sm', '⇄ ' + T('actTransfer'));
+        var bTr = el('button', 'btn sm mut', '⇄ ' + T('actTransfer'));
         bTr.type = 'button';
         bTr.addEventListener('click', function () { openTransferModal('asset', { assetId: r.id }, bTr); });
         acts.appendChild(bTr);
       }
-      var bDel = el('button', 'btn sm danger', T('actDelete'));
+      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function () { stockMode ? deleteStock(r.id) : deleteInv(r.id); });
       acts.appendChild(bDel);
@@ -5365,10 +5382,10 @@
       var bDet = el('button', 'btn sm', T('actDetails'));
       bDet.type = 'button';
       bDet.addEventListener('click', function () { openTicketDetails(t.id); });
-      var bEdit = el('button', 'btn sm', T('actEdit'));
+      var bEdit = el('button', 'btn sm mut', T('actEdit'));
       bEdit.type = 'button';
       bEdit.addEventListener('click', function () { startEditTicket(t.id); });
-      var bDel = el('button', 'btn sm danger', T('actDelete'));
+      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function () { deleteTicket(t.id); });
       acts.appendChild(bDet);
@@ -5611,10 +5628,10 @@
         card.appendChild(ol);
       }
       var acts = el('div', 'card-actions');
-      var bEdit = el('button', 'btn sm', T('actEdit'));
+      var bEdit = el('button', 'btn sm mut', T('actEdit'));
       bEdit.type = 'button';
       bEdit.addEventListener('click', function () { startEditSol(s.id); });
-      var bDel = el('button', 'btn sm danger', T('actDelete'));
+      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function () { deleteSol(s.id); });
       acts.appendChild(bEdit);
@@ -6363,6 +6380,8 @@
     showScreen('app');
     var chip = $('whoAmI');
     if (chip) chip.textContent = (sbUser && sbUser.email) ? sbUser.email : '';
+    var vb = $('viewerBadge');
+    if (vb) vb.hidden = !VIEWER_MODE;
     bindSignOut();
     /* أزرار النسخ الاحتياطي بتظهر للحساب الأساسي بس (مش في النسخة التجريبية ولا لأي حساب تاني) */
     var adminTools = !!(!DEMO_MODE && sbUser && SB_CONFIG && SB_CONFIG.adminUserId && sbUser.id === SB_CONFIG.adminUserId);
@@ -6619,6 +6638,10 @@
   }
   function doSignIn() {
     var email = str($('loginEmail').value).trim();
+    /* اليوزرنيم من غير @ يتحوّل لإيميل الحساب الكامل */
+    if (email && email.indexOf('@') < 0) {
+      email = email + '@' + ((SB_CONFIG && SB_CONFIG.loginDomain) ? SB_CONFIG.loginDomain : 'eslam-it.invalid');
+    }
     var pass = $('loginPass').value;
     var err = $('loginError');
     var ok = $('loginInfo');
@@ -6786,7 +6809,7 @@
   }
 
   function afterSignIn() {
-    if (cloudHasData()) { startApp(); return; }
+    if (VIEWER_MODE || cloudHasData()) { startApp(); return; }
     $('frLocal').hidden = !localDataAvailable();
     showScreen('firstrun');
   }
@@ -6796,6 +6819,8 @@
     starting = true;
     sbUser = user;
     setDemoMode(!!(SB_CONFIG && SB_CONFIG.demoUserId && user.id === SB_CONFIG.demoUserId));
+    VIEWER_MODE = !!(!DEMO_MODE && SB_CONFIG && SB_CONFIG.viewerUserIds && SB_CONFIG.viewerUserIds.indexOf(user.id) >= 0);
+    if (VIEWER_MODE) document.body.classList.add('viewer-mode');
     if (DEMO_MODE) applyDemoMode();
     showScreen('boot');
     setBootText(T('loadingData'));
