@@ -5,5 +5,7 @@ window.SUPABASE_CONFIG = {
   /* حساب العرض التجريبي: حساب منفصل تماماً، بياناته وهمية، وممنوع عليه الكتابة من قاعدة البيانات نفسها */
   demoEmail: "eslamit.demo@gmail.com",
   demoPass: "DemoView2026!",
-  demoUserId: "5def2561-c28c-4f24-b201-e29ff27df3ef"
+  demoUserId: "5def2561-c28c-4f24-b201-e29ff27df3ef",
+  /* الحساب الأساسي (صاحب التطبيق): أزرار النسخ الاحتياطي بتظهر له هو بس */
+  adminUserId: "9a00e038-b976-4ba9-834a-1bf6e4bf716a"
 };

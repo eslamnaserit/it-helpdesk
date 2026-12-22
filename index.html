@@ -468,7 +468,7 @@
   .sync-state.err { color: var(--red); }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20261221"></script>
+<script src="supabase-config.js?v=20261222"></script>
 <style>
   .date-seg { display: flex; align-items: center; gap: 4px; direction: ltr; justify-content: flex-start; }
   html[dir="rtl"] .date-seg { justify-content: flex-end; }
@@ -548,8 +548,8 @@
     </div>
     <div class="toolbar">
       <button type="button" class="btn" id="langBtn" data-i18n-title="langSwitchTitle">English</button>
-      <button type="button" class="btn" id="btnExport" data-i18n="btnExport">تصدير نسخة احتياطية</button>
-      <button type="button" class="btn" id="btnImport" data-i18n="btnImport">استيراد نسخة احتياطية</button>
+      <button type="button" class="btn" id="btnExport" data-i18n="btnExport" hidden>تصدير نسخة احتياطية</button>
+      <button type="button" class="btn" id="btnImport" data-i18n="btnImport" hidden>استيراد نسخة احتياطية</button>
       <span class="who-chip" id="whoAmI" dir="ltr"></span>
       <span class="sync-state" id="syncState" hidden></span>
       <button type="button" class="btn" id="btnLocalImport" data-i18n="btnLocalImport" hidden>استيراد بيانات الجهاز</button>
@@ -6364,8 +6364,14 @@
     var chip = $('whoAmI');
     if (chip) chip.textContent = (sbUser && sbUser.email) ? sbUser.email : '';
     bindSignOut();
+    /* أزرار النسخ الاحتياطي بتظهر للحساب الأساسي بس (مش في النسخة التجريبية ولا لأي حساب تاني) */
+    var adminTools = !!(!DEMO_MODE && sbUser && SB_CONFIG && SB_CONFIG.adminUserId && sbUser.id === SB_CONFIG.adminUserId);
+    ['btnExport', 'btnImport'].forEach(function (id) {
+      var b = $(id);
+      if (b) b.hidden = !adminTools;
+    });
     var lib = $('btnLocalImport');
-    if (lib) lib.hidden = !localKeysPresent().length;
+    if (lib) lib.hidden = !adminTools || !localKeysPresent().length;
     applyStaticLang();
     loadCustomLists();
     ensureData();
