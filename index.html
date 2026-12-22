@@ -320,6 +320,16 @@
   .stock-stats .kpi .value { font-size: 20px; line-height: 1.15; }
   .stock-stats .dash-sub { font-size: 11px; margin: 4px 0 3px; }
   .stock-stats .bar-cols { gap: 0 16px; }
+  .stock-stats .plain-rows { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .stock-stats .plain-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 1px 0; }
+  .stock-stats .plain-label { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stock-stats .plain-val { font-size: 11.5px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stock-stats .plain-row.zero .plain-val { color: var(--muted); font-weight: 600; }
+  .stock-stats .stock-sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin-bottom: 4px; }
+  .stock-stats .stock-sec { border: 1px solid var(--border); border-radius: 9px; padding: 5px 9px 6px; }
+  .stock-stats .stock-sec .dash-sub { margin: 0 0 3px; }
+  .stock-stats .stock-sec .plain-rows { grid-template-columns: 1fr; gap: 0; }
+  @media (max-width: 980px) { .stock-stats .stock-sec-grid { grid-template-columns: 1fr; } }
   .stock-stats .bar-row { grid-template-columns: minmax(70px, 110px) 22px 1fr; gap: 6px; padding: 1px 0; }
   .stock-stats .bar-label, .stock-stats .bar-val { font-size: 11px; }
   .stock-stats .bar-track { height: 5px; }
@@ -1037,18 +1047,34 @@
             <div class="sub" data-i18n="stockTotalSub">قطعة مسجلة في stock</div>
           </div>
         </div>
-        <div class="dash-sub" data-i18n="stockByType">الاستوك حسب النوع</div>
-        <div id="stockStatType"></div>
-        <div class="dash-sub" data-i18n="stockByStatus">الاستوك حسب الحالة</div>
-        <div id="stockStatStatus"></div>
-        <div class="dash-sub" id="stockSecInactiveHead"></div>
-        <div id="stockStatInactive"></div>
-        <div class="dash-sub" id="stockSecDamagedHead"></div>
-        <div id="stockStatDamaged"></div>
-        <div class="dash-sub" id="stockSecBothHead"></div>
-        <div id="stockStatBoth"></div>
-        <div class="dash-sub" data-i18n="stockByLoc">الاستوك حسب الموقع</div>
-        <div id="stockStatLoc"></div>
+        <div class="stock-sec-grid">
+          <div class="stock-sec">
+            <div class="dash-sub" data-i18n="stockByType">الاستوك حسب النوع</div>
+            <div id="stockStatType"></div>
+          </div>
+          <div class="stock-sec">
+            <div class="dash-sub" data-i18n="stockByStatus">الاستوك حسب الحالة</div>
+            <div id="stockStatStatus"></div>
+          </div>
+          <div class="stock-sec">
+            <div class="dash-sub" data-i18n="stockByLoc">الاستوك حسب الموقع</div>
+            <div id="stockStatLoc"></div>
+          </div>
+        </div>
+        <div class="stock-sec-grid">
+          <div class="stock-sec">
+            <div class="dash-sub" id="stockSecInactiveHead"></div>
+            <div id="stockStatInactive"></div>
+          </div>
+          <div class="stock-sec">
+            <div class="dash-sub" id="stockSecDamagedHead"></div>
+            <div id="stockStatDamaged"></div>
+          </div>
+          <div class="stock-sec">
+            <div class="dash-sub" id="stockSecBothHead"></div>
+            <div id="stockStatBoth"></div>
+          </div>
+        </div>
       </div>
       <div class="card span-all">
         <h2 data-i18n="invDashByType">الأصول حسب النوع</h2>
@@ -1776,6 +1802,24 @@
   }
 
   /* ---------- حالات العهد والألوان ---------- */
+  /* صفوف أرقام بسيطة من غير شرايط: اسم على جنب ورقم على الجنب التاني */
+  function plainList(items) {
+    var box = el('div', 'plain-rows');
+    if (!items.length) {
+      box.appendChild(el('div', 'empty-sm', T('dashNone')));
+      return box;
+    }
+    items.forEach(function (it) {
+      var row = el('div', 'plain-row' + (it.value ? '' : ' zero'));
+      var lbl = el('span', 'plain-label', it.label);
+      lbl.title = it.label;
+      row.appendChild(lbl);
+      row.appendChild(el('span', 'plain-val', num(it.value)));
+      box.appendChild(row);
+    });
+    return box;
+  }
+
   function statusKey(v) {
     var n = norm(v).replace(/\s+/g, '');
     if (!n) return '';
@@ -4705,42 +4749,25 @@
     var typeHost = $('stockStatType');
     if (typeHost) {
       typeHost.textContent = '';
-      var typeRows = sorted(typeCount);
-      var cols = el('div', 'bar-cols');
-      var half = Math.ceil(typeRows.length / 2);
-      cols.appendChild(barList(typeRows.slice(0, half)));
-      cols.appendChild(barList(typeRows.slice(half)));
-      typeHost.appendChild(cols);
+      typeHost.appendChild(plainList(sorted(typeCount)));
     }
     var stHost = $('stockStatStatus');
     if (stHost) {
       stHost.textContent = '';
-      var grid = el('div', 'status-cards');
-      INV_STATUS_BASE.forEach(function (sv) {
+      var stRows = INV_STATUS_BASE.map(function (sv) {
         var c = stCount[norm(sv)];
-        var key = statusKey(sv);
-        var card = el('div', 'status-card ' + (key ? STATUS_META[key].card : 's-plain'));
-        var left = el('div');
-        left.appendChild(statusNode(sv));
-        card.appendChild(left);
-        card.appendChild(el('span', 'num', num(c ? c.value : 0)));
-        grid.appendChild(card);
+        return { label: sv, value: c ? c.value : 0 };
       });
       Object.keys(stCount).forEach(function (k) {
         if (hasValue(INV_STATUS_BASE, stCount[k].label)) return;
-        var card2 = el('div', 'status-card s-plain');
-        var l2 = el('div');
-        l2.appendChild(el('span', 'status-plain', stCount[k].label));
-        card2.appendChild(l2);
-        card2.appendChild(el('span', 'num', num(stCount[k].value)));
-        grid.appendChild(card2);
+        stRows.push(stCount[k]);
       });
-      stHost.appendChild(grid);
+      stHost.appendChild(plainList(stRows));
     }
     var locHost = $('stockStatLoc');
     if (locHost) {
       locHost.textContent = '';
-      locHost.appendChild(barList(sorted(locCount)));
+      locHost.appendChild(plainList(sorted(locCount)));
     }
     /* تقسيم الاستوك بالحالة: غير نشط / تالف / الاتنين مع بعض */
     function byType(items) {
@@ -4763,7 +4790,7 @@
       if (!host) return;
       host.textContent = '';
       if (extraNote) host.appendChild(el('div', 'dash-note', extraNote));
-      host.appendChild(barList(byType(items)));
+      host.appendChild(plainList(byType(items)));
     }
     section('stockSecInactiveHead', 'stockStatInactive', inactiveItems, 'stockSecInactive');
     section('stockSecDamagedHead', 'stockStatDamaged', damagedItems, 'stockSecDamaged');
