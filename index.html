@@ -1412,6 +1412,16 @@
   var STATUS_BASE = ['Active', 'Inactive', 'Under Maintenance', 'Damaged', 'Assigned to Employee'];
   var INV_STATUS_BASE = ['Active', 'Inactive', 'Under Maintenance', 'Damaged'];
 
+  /* الشركات: قايمة ثابتة في كل مكان فيه شركة، وأي قيمة موجودة في البيانات بتتضاف بعدها */
+  var COMPANY_BASE = ['TAG_EGY', 'TAG_KSA', 'Eco-life'];
+  function companyList(vals) {
+    var out = COMPANY_BASE.slice();
+    uniqSorted(vals || []).forEach(function (v) {
+      if (!hasValue(out, v)) out.push(v);
+    });
+    return out;
+  }
+
   var CATEGORIES = ['شبكة', 'طابعة', 'بريد إلكتروني', 'جهاز كمبيوتر', 'برامج', 'حساب مستخدم', 'أخرى'];
   var CATEGORY_KEYS = {
     'شبكة': 'catNetwork', 'طابعة': 'catPrinter', 'بريد إلكتروني': 'catEmail',
@@ -2503,6 +2513,7 @@
     if (key === 'itype') return INVENTORY_TYPES;
     if (key === 'cstatus') return STATUS_BASE;
     if (key === 'istatus') return INV_STATUS_BASE;
+    if (key === 'ccompany' || key === 'icompany' || key === 'tcompany') return COMPANY_BASE;
     return [];
   }
   function typeGroupOf(key) {
@@ -3186,7 +3197,7 @@
       depts.push(e.department);
       (e.items || []).forEach(function (it) { types.push(it.type); });
     });
-    fillKeep($('eqCompany'), uniqSorted(companies), T('allCompanies'));
+    fillKeep($('eqCompany'), companyList(companies), T('allCompanies'));
     fillKeep($('eqDept'), uniqSorted(depts), T('allDepts'));
     fillKeep($('eqType'), uniqSorted(types), T('allTypes'));
   }
@@ -4037,7 +4048,7 @@
   function refreshDashFilters() {
     var comp = [], dept = [];
     employees.forEach(function (e) { comp.push(e.company); dept.push(e.department); });
-    var cs = uniqSorted(comp), ds = uniqSorted(dept);
+    var cs = companyList(comp), ds = uniqSorted(dept);
     fillKeep($('dashCompany'), cs, T('allCompanies'));
     fillKeep($('dashDept'), ds, T('allDepts'));
     if (dashFilter.company !== 'all' && cs.indexOf(dashFilter.company) < 0) dashFilter.company = 'all';
@@ -4072,7 +4083,7 @@
       var d = empDeptOfName(invEmployeeOf(r));
       if (d) dept.push(d);
     });
-    var cs = uniqSorted(comp), ds = uniqSorted(dept);
+    var cs = companyList(comp), ds = uniqSorted(dept);
     fillKeep($('invDashCompany'), cs, T('allCompanies'));
     fillKeep($('invDashDept'), ds, T('allDepts'));
     if (invDashFilter.company !== 'all' && cs.indexOf(invDashFilter.company) < 0) invDashFilter.company = 'all';
