@@ -1414,6 +1414,17 @@
 
   /* الشركات: قايمة ثابتة في كل مكان فيه شركة، وأي قيمة موجودة في البيانات بتتضاف بعدها */
   var COMPANY_BASE = ['TAG_EGY', 'TAG_KSA', 'Eco-life'];
+  /* الموقع الافتراضي لكل شركة: بيتحط لما تختار الشركة وخانة الموقع فاضية */
+  var DEFAULT_LOCATION_BY_COMPANY = { 'Eco-life': 'October' };
+  function applyCompanyLocation(companyId, locId) {
+    var c = $(companyId), l = $(locId);
+    if (!c || !l) return;
+    var want = DEFAULT_LOCATION_BY_COMPANY[str(c.value).trim()];
+    if (want && !str(l.value).trim()) {
+      l.value = want;
+      try { l.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { /* ignore */ }
+    }
+  }
   function companyList(vals) {
     var out = COMPANY_BASE.slice();
     uniqSorted(vals || []).forEach(function (v) {
@@ -6634,6 +6645,13 @@
     $('invCancel').addEventListener('click', function () { resetInvForm(); setInvFormOpen(false); });
     $('i_type').addEventListener('change', syncInvFields);
     $('i_type').addEventListener('input', syncInvFields);
+    ['e_company', 'i_company', 'fCompany'].forEach(function (cid) {
+      var c = $(cid);
+      if (!c) return;
+      var loc = { e_company: 'e_location', i_company: 'i_location', fCompany: 'fLocation' }[cid];
+      c.addEventListener('change', function () { applyCompanyLocation(cid, loc); });
+      c.addEventListener('input', function () { applyCompanyLocation(cid, loc); });
+    });
     if ($('i_company')) {
       $('i_company').addEventListener('input', function () {
         invCompanyTouched = true;
