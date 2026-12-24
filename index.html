@@ -4051,9 +4051,16 @@
     for (var i = 0; i < employees.length; i++) if (norm(employees[i].name) === n) return str(employees[i].department);
     return '';
   }
+  /* شركة الأصل: القيمة المتسجلة، ولو فاضية بناخدها من سجل الموظف المطابق (زي ما الجدول بيعرض) */
+  function invCompanyOf(r) {
+    var c = str(r.company).trim();
+    if (c) return c;
+    var e = invEmpRecord(r);
+    return e ? str(e.company).trim() : '';
+  }
   function invDashList() {
     return (inventory || []).filter(function (r) {
-      if (invDashFilter.company !== 'all' && str(r.company) !== invDashFilter.company) return false;
+      if (invDashFilter.company !== 'all' && invCompanyOf(r) !== invDashFilter.company) return false;
       if (invDashFilter.dept !== 'all' && empDeptOfName(invEmployeeOf(r)) !== invDashFilter.dept) return false;
       return true;
     });
@@ -4061,7 +4068,7 @@
   function refreshInvDashFilters() {
     var comp = [], dept = [];
     (inventory || []).forEach(function (r) {
-      comp.push(r.company);
+      comp.push(invCompanyOf(r));
       var d = empDeptOfName(invEmployeeOf(r));
       if (d) dept.push(d);
     });
