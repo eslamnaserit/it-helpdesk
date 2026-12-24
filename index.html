@@ -973,6 +973,18 @@
 
   <!-- ============ لوحة المعلومات ============ -->
   <section class="tab-panel" id="panelDashboard" role="tabpanel" hidden>
+    <div class="toolbar" style="margin-bottom:12px">
+      <div class="field" style="max-width:220px;margin:0">
+        <label for="dashCompany" data-i18n="cCompany">الشركة</label>
+        <select id="dashCompany"></select>
+      </div>
+      <div class="field" style="max-width:220px;margin:0">
+        <label for="dashDept" data-i18n="cDepartment">القسم</label>
+        <select id="dashDept"></select>
+      </div>
+      <button type="button" class="btn" id="dashExportAll" data-i18n="expAll">تصدير الكل</button>
+      <button type="button" class="btn" id="dashExportFiltered" data-i18n="expFiltered">تصدير المفلتر</button>
+    </div>
     <div class="kpis">
       <div class="kpi">
         <div class="label" data-i18n="dashEmployees">عدد الموظفين</div>
@@ -1031,6 +1043,18 @@
 
   <!-- ============ لوحة الحصر ============ -->
   <section class="tab-panel" id="panelInvDash" role="tabpanel" hidden>
+    <div class="toolbar" style="margin-bottom:12px">
+      <div class="field" style="max-width:220px;margin:0">
+        <label for="invDashCompany" data-i18n="cCompany">الشركة</label>
+        <select id="invDashCompany"></select>
+      </div>
+      <div class="field" style="max-width:220px;margin:0">
+        <label for="invDashDept" data-i18n="cDepartment">القسم</label>
+        <select id="invDashDept"></select>
+      </div>
+      <button type="button" class="btn" id="invDashExportAll" data-i18n="expAll">تصدير الكل</button>
+      <button type="button" class="btn" id="invDashExportFiltered" data-i18n="expFiltered">تصدير المفلتر</button>
+    </div>
     <div class="kpis">
       <div class="kpi">
         <div class="label" data-i18n="invDashTotal">إجمالي الأصول</div>
@@ -2295,6 +2319,12 @@
     sheetSolutions: ['الحلول', 'Solutions'],
     fileEquipment: ['assigned-equipment', 'assigned-equipment'],
     fileInventory: ['inventory', 'inventory'],
+    fileEquipmentFiltered: ['assigned-equipment-filtered', 'assigned-equipment-filtered'],
+    sheetEquipmentFiltered: ['العهد (مفلتر)', 'Assigned Equipment (filtered)'],
+    fileInventoryFiltered: ['inventory-filtered', 'inventory-filtered'],
+    sheetInventoryFiltered: ['الحصر (مفلتر)', 'Inventory (filtered)'],
+    expAll: ['تصدير الكل', 'Export all'],
+    expFiltered: ['تصدير المفلتر', 'Export filtered'],
     fileTickets: ['tickets', 'tickets'],
     fileSolutions: ['solutions', 'solutions']
   };
@@ -3832,8 +3862,8 @@
   }
 
   /* ---------- تصدير العهد ---------- */
-  function exportEquipment() {
-    var rows = computeEqRows();
+  function exportEquipment(rowsIn, nameKey, sheetKey) {
+    var rows = Array.isArray(rowsIn) ? rowsIn : computeEqRows();
     var headers = [T('thName'), T('thEmpId'), T('thCompany'), T('thJobTitle'), T('thDept'), T('thLocation')]
       .concat(ITEM_FIELDS.map(function (k) { return T(ITEM_LABEL[k]); }));
     var out = [];
@@ -3848,7 +3878,7 @@
         out.push(base.concat(ITEM_FIELDS.map(function (k) { return k === 'deliveryDate' ? fmtDate(it[k]) : str(it[k]); })));
       });
     });
-    exportXlsx('fileEquipment', 'sheetEquipment', headers, out);
+    exportXlsx(nameKey || 'fileEquipment', sheetKey || 'sheetEquipment', headers, out);
   }
 
   /* ============================================================
@@ -3993,25 +4023,84 @@
     return box;
   }
 
+  /* فلاتر لوحة العهد ولوحة الحصر (شركة + قسم) */
+  var dashFilter = { company: 'all', dept: 'all' };
+  var invDashFilter = { company: 'all', dept: 'all' };
+
+  function dashEmpList() {
+    return employees.filter(function (e) {
+      if (dashFilter.company !== 'all' && str(e.company) !== dashFilter.company) return false;
+      if (dashFilter.dept !== 'all' && str(e.department) !== dashFilter.dept) return false;
+      return true;
+    });
+  }
+  function refreshDashFilters() {
+    var comp = [], dept = [];
+    employees.forEach(function (e) { comp.push(e.company); dept.push(e.department); });
+    var cs = uniqSorted(comp), ds = uniqSorted(dept);
+    fillKeep($('dashCompany'), cs, T('allCompanies'));
+    fillKeep($('dashDept'), ds, T('allDepts'));
+    if (dashFilter.company !== 'all' && cs.indexOf(dashFilter.company) < 0) dashFilter.company = 'all';
+    if (dashFilter.dept !== 'all' && ds.indexOf(dashFilter.dept) < 0) dashFilter.dept = 'all';
+    $('dashCompany').value = dashFilter.company;
+    $('dashDept').value = dashFilter.dept;
+  }
+  function empDeptOfName(name) {
+    var n = norm(name);
+    if (!n) return '';
+    for (var i = 0; i < employees.length; i++) if (norm(employees[i].name) === n) return str(employees[i].department);
+    return '';
+  }
+  function invDashList() {
+    return (inventory || []).filter(function (r) {
+      if (invDashFilter.company !== 'all' && str(r.company) !== invDashFilter.company) return false;
+      if (invDashFilter.dept !== 'all' && empDeptOfName(invEmployeeOf(r)) !== invDashFilter.dept) return false;
+      return true;
+    });
+  }
+  function refreshInvDashFilters() {
+    var comp = [], dept = [];
+    (inventory || []).forEach(function (r) {
+      comp.push(r.company);
+      var d = empDeptOfName(invEmployeeOf(r));
+      if (d) dept.push(d);
+    });
+    var cs = uniqSorted(comp), ds = uniqSorted(dept);
+    fillKeep($('invDashCompany'), cs, T('allCompanies'));
+    fillKeep($('invDashDept'), ds, T('allDepts'));
+    if (invDashFilter.company !== 'all' && cs.indexOf(invDashFilter.company) < 0) invDashFilter.company = 'all';
+    if (invDashFilter.dept !== 'all' && ds.indexOf(invDashFilter.dept) < 0) invDashFilter.dept = 'all';
+    $('invDashCompany').value = invDashFilter.company;
+    $('invDashDept').value = invDashFilter.dept;
+  }
+  function dashEqRows() {
+    return dashEmpList().map(function (e) { return { emp: e, items: (e.items || []).slice() }; });
+  }
+  function allEqRows() {
+    return employees.map(function (e) { return { emp: e, items: (e.items || []).slice() }; });
+  }
+
   function renderDashboard() {
+    refreshDashFilters();
+    var empList = dashEmpList();
     var items = [];
-    employees.forEach(function (e) { items = items.concat(e.items || []); });
+    empList.forEach(function (e) { items = items.concat(e.items || []); });
 
     var withItems = 0;
-    employees.forEach(function (e) { if ((e.items || []).length) withItems++; });
-    $('dashEmp').textContent = num(employees.length);
+    empList.forEach(function (e) { if ((e.items || []).length) withItems++; });
+    $('dashEmp').textContent = num(empList.length);
     $('dashEmpSub').textContent = T('dashEmpSubFmt', { n: num(withItems) });
     $('dashItems').textContent = num(items.length);
 
     var deptSet = {}, locSet = {};
-    employees.forEach(function (e) {
+    empList.forEach(function (e) {
       if (e.department) deptSet[norm(e.department)] = e.department;
       if (e.location) locSet[norm(e.location)] = e.location;
     });
     $('dashDepts').textContent = num(Object.keys(deptSet).length);
-    $('dashDeptsSub').textContent = T('dashEmpCountFmt', { n: num(employees.length) });
+    $('dashDeptsSub').textContent = T('dashEmpCountFmt', { n: num(empList.length) });
     $('dashLocs').textContent = num(Object.keys(locSet).length);
-    $('dashLocsSub').textContent = T('dashEmpCountFmt', { n: num(employees.length) });
+    $('dashLocsSub').textContent = T('dashEmpCountFmt', { n: num(empList.length) });
 
     /* الأنواع: الـ21 بالقائمة، ثم أي قيم تانية موجودة في البيانات */
     var typeCount = {};
@@ -4083,7 +4172,7 @@
 
     /* حسب القسم */
     var byDept = {};
-    employees.forEach(function (e) {
+    empList.forEach(function (e) {
       var key = e.department ? norm(e.department) : '__none';
       var label = e.department || T('dashUnset');
       if (!byDept[key]) byDept[key] = { label: label, value: 0 };
@@ -4098,7 +4187,7 @@
 
     /* حسب الموقع */
     var byLoc = {};
-    employees.forEach(function (e) {
+    empList.forEach(function (e) {
       var key = e.location ? norm(e.location) : '__none';
       var label = e.location || T('dashUnset');
       if (!byLoc[key]) byLoc[key] = { label: label, value: 0 };
@@ -4126,7 +4215,8 @@
      لوحة الحصر: أرقام الحصر بس (مش العهد)
      ============================================================ */
   function renderInvDashboard() {
-    var list = inventory || [];
+    refreshInvDashFilters();
+    var list = invDashList();
     var typeCount = {}, locCount = {}, empCount = {}, statusCount = {};
     list.forEach(function (r) {
       var t = str(r.type).trim();
@@ -5242,8 +5332,8 @@
     openRec(T('invDetailsSub'), str(rec.model) || str(rec.type) || T('iType'), dl, null);
   }
 
-  function exportInventory() {
-    var list = getFilteredInventory();
+  function exportInventory(listIn, nameKey, sheetKey) {
+    var list = Array.isArray(listIn) ? listIn : getFilteredInventory();
     /* الرقم التعريفي اتشال من النموذج والتصدير، لكن قيمته القديمة بتفضل في البيانات */
     var cols = INV_FIELDS.filter(function (k) { return k !== 'tag'; });
     var headers = [];
@@ -5260,7 +5350,7 @@
       });
       return out;
     });
-    exportXlsx('fileInventory', 'sheetInventory', headers, rows);
+    exportXlsx(nameKey || 'fileInventory', sheetKey || 'sheetInventory', headers, rows);
   }
 
   /* ============================================================
@@ -6451,7 +6541,39 @@
     /* العهد */
     $('eqAddEmp').addEventListener('click', function () { openEmpModal(null, this); });
     $('eqImport').addEventListener('click', function () { openImp('equipment', this); });
-    $('eqExport').addEventListener('click', exportEquipment);
+    $('eqExport').addEventListener('click', function () { exportEquipment(); });
+    /* لوحة العهد: فلاتر + تصدير الكل / المفلتر */
+    ['dashCompany', 'dashDept'].forEach(function (id) {
+      var n = $(id);
+      if (!n) return;
+      n.addEventListener('change', function () {
+        dashFilter.company = $('dashCompany').value;
+        dashFilter.dept = $('dashDept').value;
+        renderDashboard();
+      });
+    });
+    if ($('dashExportAll')) $('dashExportAll').addEventListener('click', function () {
+      exportEquipment(allEqRows(), 'fileEquipment', 'sheetEquipment');
+    });
+    if ($('dashExportFiltered')) $('dashExportFiltered').addEventListener('click', function () {
+      exportEquipment(dashEqRows(), 'fileEquipmentFiltered', 'sheetEquipmentFiltered');
+    });
+    /* لوحة الحصر: فلاتر + تصدير الكل / المفلتر */
+    ['invDashCompany', 'invDashDept'].forEach(function (id) {
+      var n = $(id);
+      if (!n) return;
+      n.addEventListener('change', function () {
+        invDashFilter.company = $('invDashCompany').value;
+        invDashFilter.dept = $('invDashDept').value;
+        renderInvDashboard();
+      });
+    });
+    if ($('invDashExportAll')) $('invDashExportAll').addEventListener('click', function () {
+      exportInventory(inventory.slice(), 'fileInventory', 'sheetInventory');
+    });
+    if ($('invDashExportFiltered')) $('invDashExportFiltered').addEventListener('click', function () {
+      exportInventory(invDashList(), 'fileInventoryFiltered', 'sheetInventoryFiltered');
+    });
     $('eqDemoBtn').addEventListener('click', removeDemoEq);
     $('eqSearch').addEventListener('input', renderEmployees);
     ['eqCompany', 'eqDept', 'eqType'].forEach(function (id) {
