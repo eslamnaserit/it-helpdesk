@@ -172,6 +172,7 @@
   .filters { display: grid; gap: 12px; align-items: end; }
   .filters.f5 { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
   .filters.f6 { grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; }
+  .filters.f7 { grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr auto; }
   .filters.f4 { grid-template-columns: 2fr 1fr 1fr auto; }
   .count-line { color: var(--muted); font-size: 14px; margin: 4px 0 10px; }
 
@@ -401,7 +402,7 @@
   @media (max-width: 1100px) {
     .grid { grid-template-columns: repeat(2, 1fr); }
     .field.span3 { grid-column: 1 / -1; }
-    .filters.f6, .filters.f5, .filters.f4 { grid-template-columns: 1fr 1fr; }
+    .filters.f7, .filters.f6, .filters.f5, .filters.f4 { grid-template-columns: 1fr 1fr; }
     .kpis { grid-template-columns: repeat(2, 1fr); }
     .dash-grid { grid-template-columns: 1fr; }
     .sol-grid { grid-template-columns: 1fr; }
@@ -409,7 +410,7 @@
   }
   @media (max-width: 640px) {
     .page { padding: 14px 12px 34px; }
-    .grid, .filters.f6, .filters.f5, .filters.f4, .kpis { grid-template-columns: 1fr; }
+    .grid, .filters.f7, .filters.f6, .filters.f5, .filters.f4, .kpis { grid-template-columns: 1fr; }
     .field.span2 { grid-column: auto; }
     dl.details { grid-template-columns: 1fr; }
     dl.details dt { border-bottom: none; padding-bottom: 0; }
@@ -744,10 +745,14 @@
           <button type="button" class="btn danger" id="invDemoBtn" hidden></button>
         </div>
       </div>
-      <div class="filters f6">
+      <div class="filters f7">
         <div class="field">
           <label for="iqSearch" data-i18n="search">بحث</label>
           <input type="search" id="iqSearch" data-i18n-ph="iSearchPh">
+        </div>
+        <div class="field">
+          <label for="iqCompany" data-i18n="cCompany">الشركة</label>
+          <select id="iqCompany"></select>
         </div>
         <div class="field">
           <label for="iqLocation" data-i18n="iLocation">الموقع</label>
@@ -1051,6 +1056,14 @@
       <div class="field" style="max-width:220px;margin:0">
         <label for="invDashCompany" data-i18n="cCompany">الشركة</label>
         <select id="invDashCompany"></select>
+      </div>
+      <div class="field" style="max-width:220px;margin:0">
+        <label for="invDashLocation" data-i18n="iLocation">الموقع</label>
+        <select id="invDashLocation"></select>
+      </div>
+      <div class="field" style="max-width:220px;margin:0">
+        <label for="invDashType" data-i18n="iType">النوع</label>
+        <select id="invDashType"></select>
       </div>
       <div class="field" style="max-width:220px;margin:0">
         <label for="invDashDept" data-i18n="cDepartment">القسم</label>
@@ -4051,7 +4064,7 @@
 
   /* فلاتر لوحة العهد ولوحة الحصر (شركة + قسم) */
   var dashFilter = { company: 'all', dept: 'all' };
-  var invDashFilter = { company: 'all', dept: 'all' };
+  var invDashFilter = { company: 'all', location: 'all', type: 'all', dept: 'all' };
 
   function dashEmpList() {
     return employees.filter(function (e) {
@@ -4087,7 +4100,17 @@
   function invDashList() {
     return (inventory || []).filter(function (r) {
       if (invDashFilter.company !== 'all' && invCompanyOf(r) !== invDashFilter.company) return false;
+      if (invDashFilter.location !== 'all' && str(r.location) !== invDashFilter.location) return false;
+      if (invDashFilter.type !== 'all' && str(r.type) !== invDashFilter.type) return false;
       if (invDashFilter.dept !== 'all' && empDeptOfName(invEmployeeOf(r)) !== invDashFilter.dept) return false;
+      return true;
+    });
+  }
+  /* فلاتر متسلسلة: الشركة ← الموقع ← النوع */
+  function invRowsForCascade(company, location) {
+    return (inventory || []).filter(function (r) {
+      if (company !== 'all' && invCompanyOf(r) !== company) return false;
+      if (location !== 'all' && str(r.location) !== location) return false;
       return true;
     });
   }
@@ -4099,12 +4122,23 @@
       if (d) dept.push(d);
     });
     var cs = companyList(comp), ds = uniqSorted(dept);
-    fillKeep($('invDashCompany'), cs, T('allCompanies'));
-    fillKeep($('invDashDept'), ds, T('allDepts'));
+    var cSel = $('invDashCompany'), lSel = $('invDashLocation'), tSel = $('invDashType'), dSel = $('invDashDept');
+    if (cSel) fillKeep(cSel, cs, T('allCompanies'));
     if (invDashFilter.company !== 'all' && cs.indexOf(invDashFilter.company) < 0) invDashFilter.company = 'all';
-    if (invDashFilter.dept !== 'all' && ds.indexOf(invDashFilter.dept) < 0) invDashFilter.dept = 'all';
-    $('invDashCompany').value = invDashFilter.company;
-    $('invDashDept').value = invDashFilter.dept;
+    if (cSel) cSel.value = invDashFilter.company;
+    if (lSel) {
+      fillKeep(lSel, uniqSorted(invRowsForCascade(invDashFilter.company, 'all').map(function (r) { return str(r.location); })), T('allLocations'));
+      invDashFilter.location = lSel.value;
+    }
+    if (tSel) {
+      fillKeep(tSel, uniqSorted(invRowsForCascade(invDashFilter.company, invDashFilter.location).map(function (r) { return str(r.type); })), T('allTypes'));
+      invDashFilter.type = tSel.value;
+    }
+    if (dSel) {
+      fillKeep(dSel, ds, T('allDepts'));
+      if (invDashFilter.dept !== 'all' && ds.indexOf(invDashFilter.dept) < 0) invDashFilter.dept = 'all';
+      dSel.value = invDashFilter.dept;
+    }
   }
   function dashEqRows() {
     return dashEmpList().map(function (e) { return { emp: e, items: (e.items || []).slice() }; });
@@ -4408,8 +4442,12 @@
   }
 
   function refreshInvFilters() {
-    fillKeep($('iqLocation'), uniqSorted(inventory.map(function (r) { return str(r.location); })), T('allLocations'));
-    fillKeep($('iqType'), uniqSorted(inventory.map(function (r) { return str(r.type); })), T('allTypes'));
+    var cSel = $('iqCompany');
+    if (cSel) fillKeep(cSel, companyList(inventory.map(function (r) { return invCompanyOf(r); })), T('allCompanies'));
+    var fc = cSel ? cSel.value : 'all';
+    fillKeep($('iqLocation'), uniqSorted(invRowsForCascade(fc, 'all').map(function (r) { return str(r.location); })), T('allLocations'));
+    var fl = $('iqLocation').value;
+    fillKeep($('iqType'), uniqSorted(invRowsForCascade(fc, fl).map(function (r) { return str(r.type); })), T('allTypes'));
     fillKeep($('iqStatus'), uniqSorted(inventory.map(function (r) { return str(r.status); })), T('allStatuses'));
     var empNames = employees.map(function (e) { return str(e.name); }).concat(inventory.map(function (r) { return invEmployeeOf(r); }));
     fillKeep($('iqEmployee'), uniqSorted(empNames), T('allEmployees'));
@@ -4420,7 +4458,9 @@
     var ws = words(q);
     var fl = $('iqLocation').value, ft = $('iqType').value, fs = $('iqStatus').value;
     var fe = $('iqEmployee') ? $('iqEmployee').value : 'all';
+    var fc = $('iqCompany') ? $('iqCompany').value : 'all';
     return inventory.filter(function (r) {
+      if (fc !== 'all' && invCompanyOf(r) !== fc) return false;
       if (fl !== 'all' && str(r.location) !== fl) return false;
       if (ft !== 'all' && str(r.type) !== ft) return false;
       if (fs !== 'all' && str(r.status) !== fs) return false;
@@ -4446,6 +4486,7 @@
   }
   function invFilterActive() {
     if ($('iqSearch') && norm($('iqSearch').value).trim()) return true;
+    if ($('iqCompany') && $('iqCompany').value !== 'all') return true;
     if ($('iqLocation') && $('iqLocation').value !== 'all') return true;
     if ($('iqType') && $('iqType').value !== 'all') return true;
     if ($('iqStatus') && $('iqStatus').value !== 'all') return true;
@@ -6592,12 +6633,14 @@
       exportEquipment(dashEqRows(), 'fileEquipmentFiltered', 'sheetEquipmentFiltered');
     });
     /* لوحة الحصر: فلاتر + تصدير الكل / المفلتر */
-    ['invDashCompany', 'invDashDept'].forEach(function (id) {
+    ['invDashCompany', 'invDashLocation', 'invDashType', 'invDashDept'].forEach(function (id) {
       var n = $(id);
       if (!n) return;
       n.addEventListener('change', function () {
-        invDashFilter.company = $('invDashCompany').value;
-        invDashFilter.dept = $('invDashDept').value;
+        invDashFilter.company = $('invDashCompany') ? $('invDashCompany').value : 'all';
+        invDashFilter.location = $('invDashLocation') ? $('invDashLocation').value : 'all';
+        invDashFilter.type = $('invDashType') ? $('invDashType').value : 'all';
+        invDashFilter.dept = $('invDashDept') ? $('invDashDept').value : 'all';
         renderInvDashboard();
       });
     });
@@ -6668,11 +6711,16 @@
       $('i_employee').addEventListener('change', fillInvCompanyFromEmployee);
     }
     $('iqSearch').addEventListener('input', renderInventory);
-    $('iqLocation').addEventListener('change', renderInventory);
-    $('iqType').addEventListener('change', renderInventory);
+    ['iqCompany', 'iqLocation', 'iqType'].forEach(function (id) {
+      var n = $(id);
+      if (!n) return;
+      n.addEventListener('change', function () { refreshInvFilters(); renderInventory(); });
+    });
     $('iqStatus').addEventListener('change', renderInventory);
     $('iqClear').addEventListener('click', function () {
       $('iqSearch').value = '';
+      if ($('iqCompany')) $('iqCompany').value = 'all';
+      refreshInvFilters();
       $('iqLocation').value = 'all';
       $('iqType').value = 'all';
       $('iqStatus').value = 'all';
