@@ -3187,10 +3187,12 @@
     var itemFilter = (f.type !== 'all');
     var rows = [];
     employees.forEach(function (e) {
-      var empHit = (f.company === 'all' || e.company === f.company) &&
-                   (f.dept === 'all' || e.department === f.dept) &&
-                   (!ws.length || allWordsIn(empHay(e), ws));
+      /* نطاق الفلتر: الشركة والقسم بيحكموا الأول، والبحث بضيّق جوه النطاق ده بس */
+      var empScope = (f.company === 'all' || e.company === f.company) &&
+                     (f.dept === 'all' || e.department === f.dept);
+      var empHit = empScope && (!ws.length || allWordsIn(empHay(e), ws));
       var items = (e.items || []).filter(function (it) {
+        if (!empScope) return false;
         if (f.type !== 'all' && norm(it.type) !== norm(f.type)) return false;
         if (ws.length && !empHit && !allWordsIn(itemHay(it), ws)) return false;
         return true;
