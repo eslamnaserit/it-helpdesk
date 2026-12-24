@@ -656,6 +656,10 @@
             <label for="i_brand" data-i18n="iBrand">الماركة</label>
             <input type="text" id="i_brand" data-combo="ibrand" autocomplete="off">
           </div>
+          <div class="field" data-f="model">
+            <label for="i_model" data-i18n="iModel">الموديل</label>
+            <input type="text" id="i_model" data-combo="imodel" autocomplete="off">
+          </div>
           <div class="field" data-f="serial">
             <label for="i_serial" data-i18n="iSerial">الرقم التسلسلي</label>
             <input type="text" id="i_serial" dir="ltr">
@@ -1376,8 +1380,8 @@
     sim: ['brand', 'serial', 'simNumber']
   };
   var INV_TYPE_FIELDS = {
-    computer: ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'monitor', 'monitorSerial', 'keyboard', 'mouse'],
-    server: ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'monitor', 'monitorSerial', 'keyboard', 'mouse'],
+    computer: ['brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'monitor', 'monitorSerial', 'keyboard', 'mouse'],
+    server: ['brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'monitor', 'monitorSerial', 'keyboard', 'mouse'],
     monitor: ['brand', 'serial', 'inches'],
     keyboard: ['brand', 'serial'],
     mouse: ['brand', 'serial'],
@@ -1393,7 +1397,7 @@
     switchpoe: ['brand', 'serial', 'ports']
   };
   var CUSTODY_SPEC_ALL = ['brand', 'model', 'serial', 'colour', 'cpu', 'ram', 'storage', 'simNumber'];
-  var INV_SPEC_ALL = ['brand', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour'];
+  var INV_SPEC_ALL = ['brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour'];
   var CUSTODY_ALWAYS = ['type', 'deliveryDate', 'status', 'notes'];
   var INV_ALWAYS = ['type', 'status', 'notes', 'location', 'locationDetail', 'employee', 'company'];
 
@@ -2561,7 +2565,7 @@
       return out;
     }
     var inf = {
-      itype: 'type', ibrand: 'brand', ilocation: 'location', ilocationDetail: 'locationDetail',
+      itype: 'type', ibrand: 'brand', imodel: 'model', ilocation: 'location', ilocationDetail: 'locationDetail',
       istatus: 'status', iemployee: 'employee', ijobTitle: 'jobTitle'
     }[key];
     if (inf) inventory.forEach(function (r) { out.push(r[inf]); });
