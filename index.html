@@ -1807,8 +1807,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.18';
-  var BUILD_AT = '2026-12-27 15:08';
+  var BUILD = '2026-12-27.19';
+  var BUILD_AT = '2026-12-27 15:09';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7390,7 +7390,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('thCompany'), T('cDepartment'), T('mtDevice'), T('mtProblem'), T('mtSolution'), T('mtCost'), T('thActions')].forEach(function (h) {
+    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('thCompany'), T('mtDevice'), T('mtProblem'), T('mtSolution'), T('mtCost'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -7405,7 +7405,6 @@
       if (r.empId) tdE.appendChild(el('div', 'sub-line', r.empId));
       tr.appendChild(tdE);
       tr.appendChild(tdText(r.company, 'nowrap'));
-      tr.appendChild(tdText(r.department, 'nowrap'));
       tr.appendChild(tdClip(r.device));
       tr.appendChild(tdClip(r.problem || r.work));
       tr.appendChild(tdClip(r.solution));
