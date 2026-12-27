@@ -5736,7 +5736,8 @@
     if (oRaw && !openedT) { $('ticketError').textContent = T('errTime'); $('fOpenedTime').focus(); return; }
     if (rRaw && !resolvedT) { $('ticketError').textContent = T('errTime'); $('fResolvedTime').focus(); return; }
     var opened = oSt.iso || todayStr();
-    if (!openedT) openedT = nowTimeStr();
+    /* الوقت الافتراضي دلوقتي للتذاكر الجديدة بس، عشان التذاكر القديمة ميتكتبلهاش وقت غلط */
+    if (!openedT && !editingTicketId) openedT = nowTimeStr();
     var resolved = status === 'resolved' ? (rSt.iso || opened) : '';
     if (status === 'resolved' && !resolvedT) resolvedT = openedT;
     var data = {
