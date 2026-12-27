@@ -136,6 +136,7 @@
   .prof-photo-row { display: flex; align-items: center; gap: 14px; }
   .prof-photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: var(--accent-soft); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 30px; font-weight: 700; overflow: hidden; }
   .prof-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .who-chip.prof-email { display: block; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text-strong); font-size: 14px; }
   .set-wrap { display: flex; flex-direction: column; gap: 10px; }
   .set-wrap .btn { width: 100%; justify-content: flex-start; }
   .set-note { color: var(--muted); font-size: 13px; }
@@ -1935,8 +1936,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.44';
-  var BUILD_AT = '2026-12-27 21:10';
+  var BUILD = '2026-12-27.45';
+  var BUILD_AT = '2026-12-27 21:25';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2560,6 +2561,7 @@
     profileTitle: ['حسابي', 'My account'],
     profileSub: ['بياناتك الشخصية', 'Your profile'],
     profileName: ['الاسم', 'Name'],
+    profileEmail: ['البريد الإلكتروني', 'Email'],
     profileJob: ['الوظيفة / البوزيشن', 'Position'],
     profileBirth: ['تاريخ الميلاد', 'Birth date'],
     profileBirthHint: ['اكتب التاريخ بالشكل يوم/شهر/سنة — مثال 24/10/1997.', 'Type the date as DD/MM/YYYY - e.g. 24/10/1997.'],
@@ -5032,9 +5034,9 @@
   function renderProfileChip() {
     var chip = $('whoAmI');
     if (!chip) return;
-    var nm = profileDisplayName();
-    chip.textContent = nm;
-    chip.setAttribute('title', (sbUser && sbUser.email) ? sbUser.email : nm);
+    var em = (sbUser && sbUser.email) ? sbUser.email : '';
+    chip.textContent = em;
+    chip.setAttribute('title', em);
   }
   function openProfile() {
     loadProfile();
@@ -5074,6 +5076,18 @@
     });
     photoRow.appendChild(photoBtn);
     wrap.appendChild(photoRow);
+
+    var mailField = el('div', 'field');
+    var mailLab = document.createElement('label');
+    mailLab.textContent = T('profileEmail');
+    mailField.appendChild(mailLab);
+    var chip = $('whoAmI');
+    if (chip) {
+      chip.hidden = false;
+      chip.classList.add('prof-email');
+      mailField.appendChild(chip);
+    }
+    wrap.appendChild(mailField);
 
     function fieldRow(labelKey, id, value, placeholder, dir) {
       var f = el('div', 'field');
@@ -9606,7 +9620,7 @@
       toolHold.hidden = true;
       document.body.appendChild(toolHold);
     }
-    ['btnExport', 'btnImport', 'btnLocalImport', 'signOutBtn'].forEach(function (id) {
+    ['btnExport', 'btnImport', 'btnLocalImport', 'signOutBtn', 'whoAmI'].forEach(function (id) {
       var b = $(id);
       if (b) toolHold.appendChild(b);
     });
