@@ -592,6 +592,7 @@
   .date-seg input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
   .date-seg .dsep { color: var(--muted); }
   .date-seg.invalid input { border-color: var(--red-line); background: var(--red-bg); }
+  .date-seg input:disabled { opacity: .45; cursor: not-allowed; }
   .demo-btn { border: 1px dashed var(--accent); background: transparent; color: var(--accent); }
   .demo-btn:hover { background: var(--accent-soft); }
   .demo-bar { position: sticky; top: 0; z-index: 60; background: var(--accent-soft); color: var(--text-strong);
@@ -1815,8 +1816,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.21';
-  var BUILD_AT = '2026-12-27 15:18';
+  var BUILD = '2026-12-27.22';
+  var BUILD_AT = '2026-12-27 15:23';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7121,7 +7122,7 @@
       type: tv,
       status: MT_STATUS_META[str(r.status).trim()] ? str(r.status).trim() : '',
       requestDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.requestDate)) ? str(r.requestDate) : '',
-      date: /^\d{4}-\d{2}-\d{2}$/.test(str(r.date)) ? str(r.date) : todayStr(),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(str(r.date)) ? str(r.date) : '',
       nextDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.nextDate)) ? str(r.nextDate) : '',
       problem: str(r.problem).trim() || str(r.work).trim(),
       solution: str(r.solution).trim(),
@@ -7141,6 +7142,25 @@
     var m = MT_STATUS_META[str(v).trim()];
     return m ? T(m.tk) : '';
   }
+  /* «تاريخ الاستلام» بيتقفل ويتفضى طول ما الحالة «مازال في الصيانة» */
+  function mtSyncDateByStatus() {
+    var st = $('mtStatus') ? $('mtStatus').value : '';
+    var g = document.querySelector('.date-seg[data-for="mtDate"]');
+    var inp = $('mtDate');
+    var locked = (st === 'inprogress');
+    if (g) {
+      [].forEach.call(g.querySelectorAll('input'), function (n) {
+        n.disabled = locked;
+        n.readOnly = locked;
+        if (locked) n.value = '';
+      });
+      g.classList.toggle('date-locked', locked);
+      if (locked) { if (inp) inp.value = ''; dateSegPaint(g); }
+    } else if (locked && inp) {
+      inp.value = '';
+    }
+  }
+
   function mtStatusNode(v) {
     var m = MT_STATUS_META[str(v).trim()];
     if (!m) return el('span', 'muted-cell', '—');
@@ -7482,6 +7502,7 @@
     $('mtDate').value = todayStr();
     dateSegSet('mtRequestDate', $('mtRequestDate').value);
     dateSegSet('mtDate', $('mtDate').value);
+    mtSyncDateByStatus();
     if ($('mtProblem')) $('mtProblem').value = '';
     if ($('mtSolution')) $('mtSolution').value = '';
     $('mtCost').value = '';
@@ -7517,6 +7538,7 @@
     $('mtDate').value = r.date || todayStr();
     dateSegSet('mtRequestDate', $('mtRequestDate').value);
     dateSegSet('mtDate', $('mtDate').value);
+    mtSyncDateByStatus();
     if ($('mtProblem')) $('mtProblem').value = r.problem || r.work || '';
     if ($('mtSolution')) $('mtSolution').value = r.solution || '';
     $('mtCost').value = r.cost || '';
@@ -7551,6 +7573,7 @@
       return;
     }
     $('mtError').textContent = '';
+    var mtSt = ($('mtStatus') && MT_STATUS_META[$('mtStatus').value]) ? $('mtStatus').value : 'inprogress';
     var data = {
       employee: emp,
       empId: str($('mtEmpId').value).trim(),
@@ -7561,7 +7584,7 @@
       type: $('mtType').value,
       status: ($('mtStatus') && MT_STATUS_META[$('mtStatus').value]) ? $('mtStatus').value : 'inprogress',
       requestDate: /^\d{4}-\d{2}-\d{2}$/.test($('mtRequestDate').value) ? $('mtRequestDate').value : '',
-      date: /^\d{4}-\d{2}-\d{2}$/.test($('mtDate').value) ? $('mtDate').value : todayStr(),
+      date: mtSt === 'inprogress' ? '' : (/^\d{4}-\d{2}-\d{2}$/.test($('mtDate').value) ? $('mtDate').value : todayStr()),
       nextDate: '',
       problem: str($('mtProblem').value).trim(),
       solution: str($('mtSolution').value).trim(),
@@ -8683,6 +8706,7 @@
     /* كتابة اسم جهاز معروف بتحدد النوع لوحده لو النوع فاضي */
     $('mtDevice').addEventListener('input', mtGuessDeviceType);
     $('mtDevice').addEventListener('change', mtGuessDeviceType);
+    $('mtStatus').addEventListener('change', mtSyncDateByStatus);
     $('mtSearch').addEventListener('input', renderMaintenance);
     $('mdMonthSel').addEventListener('change', function () { mdSetMonth(this.value); });
     $('mdMonthPrev').addEventListener('click', function () { mdSetMonth(shiftMonthKey(mtDashMonth, -1)); });
