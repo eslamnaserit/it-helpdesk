@@ -1670,10 +1670,11 @@
     return out;
   }
 
-  var CATEGORIES = ['شبكة', 'طابعة', 'بريد إلكتروني', 'جهاز كمبيوتر', 'برامج', 'حساب مستخدم', 'أخرى'];
+  var CATEGORIES = ['شبكة', 'طابعة', 'بريد إلكتروني', 'جهاز كمبيوتر', 'برامج', 'حساب مستخدم', 'صيانة', 'أخرى'];
   var CATEGORY_KEYS = {
     'شبكة': 'catNetwork', 'طابعة': 'catPrinter', 'بريد إلكتروني': 'catEmail',
-    'جهاز كمبيوتر': 'catComputer', 'برامج': 'catSoftware', 'حساب مستخدم': 'catAccount', 'أخرى': 'catOther'
+    'جهاز كمبيوتر': 'catComputer', 'برامج': 'catSoftware', 'حساب مستخدم': 'catAccount',
+    'صيانة': 'catMaintenance', 'أخرى': 'catOther'
   };
   var PRIORITIES = [
     { v: 'low', tk: 'prioLow', cls: 'b-low', rank: 1 },
@@ -2607,6 +2608,7 @@
     catComputer: ['جهاز كمبيوتر', 'Computer'],
     catSoftware: ['برامج', 'Software'],
     catAccount: ['حساب مستخدم', 'User account'],
+    catMaintenance: ['صيانة', 'Maintenance'],
     catOther: ['أخرى', 'Other'],
     prioLow: ['منخفضة', 'Low'],
     prioMedium: ['متوسطة', 'Medium'],
