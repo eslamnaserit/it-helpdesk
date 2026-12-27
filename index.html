@@ -563,6 +563,7 @@
   body.viewer-mode #eqAddEmp, body.viewer-mode #eqImport, body.viewer-mode #eqDemoBtn,
   body.viewer-mode #invAddOpen, body.viewer-mode #invImport, body.viewer-mode #invCard, body.viewer-mode #invDemoBtn,
   body.viewer-mode #stockAddOpen, body.viewer-mode #supCard, body.viewer-mode #supAddOpen,
+  body.viewer-mode #mtCard, body.viewer-mode #mtAddOpen,
   body.viewer-mode #ticketCard, body.viewer-mode #solCard, body.viewer-mode #ticketAddOpen,
   body.viewer-mode #frFile, body.viewer-mode #frLocal, body.viewer-mode #frFresh,
   body.viewer-mode #btnImport, body.viewer-mode #btnLocalImport,
@@ -661,10 +662,12 @@
       <button type="button" class="tab-btn" role="tab" data-tab="equipment" id="tabBtnEquipment" data-i18n="tabEquipment">العهد</button>
       <button type="button" class="tab-btn" role="tab" data-tab="stock" id="tabBtnStock">stock</button>
       <button type="button" class="tab-btn" role="tab" data-tab="suppliers" id="tabBtnSuppliers" data-i18n="tabSuppliers">الموردين</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="maintenance" id="tabBtnMaintenance" data-i18n="tabMaintenance">الصيانة</button>
       <div class="nav-sep" aria-hidden="true"></div>
       <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
       <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="tickdash" id="tabBtnTicketDashboard" data-i18n="tabTicketDash">لوحة التذاكر</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="mtdash" id="tabBtnMtDash" data-i18n="tabMtDash">لوحة الصيانات</button>
     </nav>
   </aside>
 
@@ -933,6 +936,80 @@
       </div>
       <div class="count-line" id="supCount"></div>
       <div id="supListHost"></div>
+    </div>
+  </section>
+
+  <!-- ============ الصيانة ============ -->
+  <section class="tab-panel" id="panelMaintenance" role="tabpanel" hidden>
+    <div class="card" id="mtCard" hidden>
+      <h2 id="mtFormTitle" data-i18n="mtFormAdd">تسجيل صيانة جديدة</h2>
+      <form id="mtForm" novalidate autocomplete="off">
+        <div class="grid">
+          <div class="field">
+            <label for="mtEmployee"><span data-i18n="cEmployee">اسم الموظف</span> <span class="req">*</span></label>
+            <input type="text" id="mtEmployee" data-combo="tuser" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="mtEmpId" data-i18n="cEmpId">كود الموظف (Emp ID)</label>
+            <input type="text" id="mtEmpId" dir="ltr">
+          </div>
+          <div class="field">
+            <label for="mtDevice" data-i18n="mtDevice">الجهاز</label>
+            <select id="mtDevice"></select>
+          </div>
+          <div class="field">
+            <label for="mtType" data-i18n="mtType">نوع الصيانة</label>
+            <select id="mtType">
+              <option value="periodic" data-i18n="mtTypePeriodic">دورية</option>
+              <option value="repair" data-i18n="mtTypeRepair">إصلاح</option>
+              <option value="part" data-i18n="mtTypePart">استبدال قطعة</option>
+              <option value="check" data-i18n="mtTypeCheck">فحص</option>
+              <option value="other" data-i18n="mtTypeOther">أخرى</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mtDate" data-i18n="mtDate">تاريخ الصيانة</label>
+            <input type="date" id="mtDate">
+          </div>
+          <div class="field">
+            <label for="mtNext" data-i18n="mtNext">الصيانة الجاية</label>
+            <input type="date" id="mtNext">
+          </div>
+          <div class="field span3">
+            <label for="mtWork" data-i18n="mtWork">اللي اتعمل</label>
+            <textarea id="mtWork" style="min-height:80px"></textarea>
+          </div>
+          <div class="field">
+            <label for="mtCost" data-i18n="mtCost">التكلفة</label>
+            <input type="text" id="mtCost" dir="auto">
+          </div>
+          <div class="field span2">
+            <label for="mtNotes" data-i18n="supNotes">ملاحظات</label>
+            <input type="text" id="mtNotes">
+          </div>
+        </div>
+        <div class="error-msg" id="mtError" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="mtSubmit" data-i18n="mtSubmitAdd">تسجيل الصيانة</button>
+          <button type="button" class="btn" id="mtCancel" hidden data-i18n="cancel">إلغاء</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="mtListTitle">سجل الصيانة</h2>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="mtAddOpen" data-i18n="mtAddOpen">+ تسجيل صيانة</button>
+        </div>
+      </div>
+      <div class="hint" data-i18n="mtHint">اختار الموظف الأول، هتظهرلك أجهزته من العهد والحصر، وتسجل عليها الصيانة.</div>
+      <div class="field" style="max-width:520px">
+        <label for="mtSearch" data-i18n="mtSearch">بحث في سجل الصيانة</label>
+        <input type="search" id="mtSearch" data-i18n-ph="mtSearchPh" placeholder="ابحث بالموظف أو الجهاز أو اللي اتعمل...">
+      </div>
+      <div class="count-line" id="mtCount"></div>
+      <div id="mtListHost"></div>
     </div>
   </section>
 
@@ -1371,6 +1448,62 @@
       </div>
     </div>
   </section>
+
+  <!-- ============ لوحة الصيانات ============ -->
+  <section class="tab-panel" id="panelMtDash" role="tabpanel" hidden>
+    <div class="toolbar" style="margin-bottom:14px">
+      <div class="field" style="max-width:240px;margin:0">
+        <label for="mdMonthSel" data-i18n="monthPick">الشهر</label>
+        <select id="mdMonthSel"></select>
+      </div>
+      <button type="button" class="btn" id="mdMonthPrev" data-i18n="tdPrevShort">السابق</button>
+      <button type="button" class="btn" id="mdMonthNext" data-i18n="tdNextShort">التالي</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label" data-i18n="mdKpiMonth">صيانات الشهر</div>
+        <div class="value" id="mdKpiMonth">0</div>
+        <div class="sub" data-i18n="mdKpiMonthSub">مسجلة في الشهر المختار</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="mdKpiDevices">أجهزة اتصانت عليها</div>
+        <div class="value" id="mdKpiDevices">0</div>
+        <div class="sub" data-i18n="mdKpiDevicesSub">أجهزة مختلفة في الشهر</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="mdKpiEmps">موظفين</div>
+        <div class="value" id="mdKpiEmps">0</div>
+        <div class="sub" data-i18n="mdKpiEmpsSub">موظفين اتعملتلهم صيانة</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="mdKpiUpcoming">صيانات جاية</div>
+        <div class="value" id="mdKpiUpcoming">0</div>
+        <div class="sub" data-i18n="mdKpiUpcomingSub">مستحقة خلال 30 يوم</div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="card">
+        <h2 data-i18n="mdByTypeTitle">الصيانات حسب النوع</h2>
+        <div class="dash-sub" data-i18n="mdByTypeSub">عدد الصيانات لكل نوع في الشهر المختار</div>
+        <div id="mdByType"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="mdTopDevicesTitle">أكتر الأجهزة صيانة</h2>
+        <div class="dash-sub" data-i18n="mdTopDevicesSub">عدد مرات الصيانة لكل جهاز في الشهر</div>
+        <div id="mdTopDevices"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="mdByEmpTitle">الصيانة حسب الموظف</h2>
+        <div class="dash-sub" data-i18n="mdByEmpSub">عدد الصيانات وآخر صيانة لكل موظف</div>
+        <div id="mdByEmp"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="mdUpcomingTitle">الصيانات الجاية</h2>
+        <div class="dash-sub" data-i18n="mdUpcomingSub">المستحقة خلال 60 يوم</div>
+        <div id="mdUpcoming"></div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- ============ مودال الموظف ============ -->
@@ -1585,6 +1718,7 @@
   var KEY_I = 'it_helpdesk_inventory_v1';
   var KEY_ST = 'it_helpdesk_stock_v1';         /* الاستوك: مجموعة لوحدها، مش بتظهر في الحصر */
   var KEY_SUP = 'it_helpdesk_suppliers_v1';    /* الموردين */
+  var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_E = 'it_helpdesk_employees_v1';      /* جديد: الموظفون وعهدهم */
   var KEY_C_OLD = 'it_helpdesk_custody_v1';    /* الصيغة القديمة (تُقرأ للترحيل فقط) */
   var KEY_LISTS = 'it_helpdesk_lists_v1';      /* قيم مخصصة أضافها المستخدم للقوائم */
@@ -1697,6 +1831,7 @@
   var inventory = [];
   var stock = [];
   var suppliers = [];
+  var maintenance = [];
   var employees = [];
   var customLists = {};
   var expanded = {};            /* employee id -> true */
@@ -1705,6 +1840,8 @@
   var editingTicketId = null;
   var editingSolId = null;
   var editingSupId = null;
+  var editingMtId = null;
+  var mtDashMonth = '';
   var editingInvId = null;
   var editingEmpId = null;
   var itemTargetEmpId = null;   /* الموظف اللي بنضيف/نعدّل عهده */
@@ -2246,9 +2383,61 @@
     tabTickets: ['التذاكر', 'Tickets'],
     tabSolutions: ['الحلول', 'Solutions'],
     tabSuppliers: ['الموردين', 'Suppliers'],
+    tabMaintenance: ['الصيانة', 'Maintenance'],
+    tabMtDash: ['لوحة الصيانات', 'Maintenance dashboard'],
+    mdKpiMonth: ['صيانات الشهر', 'Maintenance this month'],
+    mdKpiMonthSub: ['مسجلة في الشهر المختار', 'Recorded in the selected month'],
+    mdKpiDevices: ['أجهزة اتصانت عليها', 'Devices serviced'],
+    mdKpiDevicesSub: ['أجهزة مختلفة في الشهر', 'Distinct devices this month'],
+    mdKpiEmps: ['موظفين', 'Employees'],
+    mdKpiEmpsSub: ['موظفين اتعملتلهم صيانة', 'Employees with maintenance'],
+    mdKpiUpcoming: ['صيانات جاية', 'Due soon'],
+    mdKpiUpcomingSub: ['مستحقة خلال 30 يوم', 'Due within 30 days'],
+    mdByTypeTitle: ['الصيانات حسب النوع', 'Maintenance by type'],
+    mdByTypeSub: ['عدد الصيانات لكل نوع في الشهر المختار', 'Records per type in the selected month'],
+    mdTopDevicesTitle: ['أكتر الأجهزة صيانة', 'Most serviced devices'],
+    mdTopDevicesSub: ['عدد مرات الصيانة لكل جهاز في الشهر', 'Times serviced per device this month'],
+    mdByEmpTitle: ['الصيانة حسب الموظف', 'Maintenance by employee'],
+    mdByEmpSub: ['عدد الصيانات وآخر صيانة لكل موظف', 'Records and last service per employee'],
+    mdUpcomingTitle: ['الصيانات الجاية', 'Upcoming maintenance'],
+    mdUpcomingSub: ['المستحقة خلال 60 يوم', 'Due within the next 60 days'],
+    mdThEmp: ['الموظف', 'Employee'],
+    mdThCount: ['عدد الصيانات', 'Records'],
+    mdThLast: ['آخر صيانة', 'Last service'],
+    mdThNext: ['الصيانة الجاية', 'Next service'],
+    mdThDate: ['التاريخ', 'Date'],
+    mdNoUpcoming: ['مفيش صيانات مستحقة قريب.', 'Nothing due soon.'],
+    mdNoDevice: ['بدون جهاز', 'No device'],
     tabDashboard: ['لوحة العهد', 'Custody dashboard'],
     tabInvDashboard: ['لوحة الحصر', 'Inventory dashboard'],
     tabTicketDash: ['لوحة التذاكر', 'Tickets dashboard'],
+    mtFormAdd: ['تسجيل صيانة جديدة', 'Record maintenance'],
+    mtFormEdit: ['تعديل سجل الصيانة', 'Edit maintenance record'],
+    mtSubmitAdd: ['تسجيل الصيانة', 'Save maintenance'],
+    mtSubmitSave: ['حفظ التعديل', 'Save changes'],
+    mtAddOpen: ['+ تسجيل صيانة', '+ Record maintenance'],
+    mtListTitle: ['سجل الصيانة', 'Maintenance log'],
+    mtHint: ['اختار الموظف الأول، هتظهرلك أجهزته من العهد والحصر، وتسجل عليها الصيانة.', 'Pick the employee first; his devices from custody and inventory show up so you can log maintenance on them.'],
+    mtDevice: ['الجهاز', 'Device'],
+    mtNoDevice: ['بدون جهاز (صيانة عامة)', 'No device (general)'],
+    mtType: ['نوع الصيانة', 'Maintenance type'],
+    mtTypePeriodic: ['دورية', 'Periodic'],
+    mtTypeRepair: ['إصلاح', 'Repair'],
+    mtTypePart: ['استبدال قطعة', 'Part replacement'],
+    mtTypeCheck: ['فحص', 'Inspection'],
+    mtTypeOther: ['أخرى', 'Other'],
+    mtDate: ['تاريخ الصيانة', 'Maintenance date'],
+    mtNext: ['الصيانة الجاية', 'Next maintenance'],
+    mtWork: ['اللي اتعمل', 'Work done'],
+    mtCost: ['التكلفة', 'Cost'],
+    mtSearch: ['بحث في سجل الصيانة', 'Search the maintenance log'],
+    mtSearchPh: ['ابحث بالموظف أو الجهاز أو اللي اتعمل...', 'Search by employee, device or work done...'],
+    mtCount: ['المعروض: {shown} من {total}', 'Showing {shown} of {total}'],
+    mtEmptyNone: ['مفيش صيانة مسجلة لسه. اضغط «+ تسجيل صيانة» وابدأ.', 'No maintenance recorded yet. Click "+ Record maintenance" to start.'],
+    mtEmptyFiltered: ['مفيش نتائج مطابقة للبحث.', 'No records match the search.'],
+    mtSaved: ['تم تسجيل الصيانة.', 'Maintenance saved.'],
+    errMtEmp: ['اختار الموظف الأول.', 'Pick the employee first.'],
+    confirmDelMt: ['تأكيد حذف سجل الصيانة؟', 'Delete this maintenance record?'],
     supName: ['اسم المورد', 'Supplier name'],
     supPhone: ['التليفون', 'Phone'],
     supCompany: ['الشركة / الجهة', 'Company / entity'],
@@ -6664,6 +6853,401 @@
     renderSuppliers();
   }
 
+  /* ============================================================
+     الصيانة
+     ============================================================ */
+  var MT_TYPES = [
+    { v: 'periodic', tk: 'mtTypePeriodic' },
+    { v: 'repair', tk: 'mtTypeRepair' },
+    { v: 'part', tk: 'mtTypePart' },
+    { v: 'check', tk: 'mtTypeCheck' },
+    { v: 'other', tk: 'mtTypeOther' }
+  ];
+
+  function mtTypeLabel(v) {
+    var f = findIn(MT_TYPES, v);
+    return f ? T(f.tk) : str(v);
+  }
+
+  function sanitizeMaint(r) {
+    if (!r || typeof r !== 'object') return null;
+    var emp = str(r.employee).trim();
+    if (!emp) return null;
+    var tv = str(r.type);
+    if (!findIn(MT_TYPES, tv)) tv = 'periodic';
+    return {
+      id: str(r.id) || genId(),
+      employee: emp,
+      empId: str(r.empId).trim(),
+      device: str(r.device).trim(),
+      type: tv,
+      date: /^\d{4}-\d{2}-\d{2}$/.test(str(r.date)) ? str(r.date) : todayStr(),
+      nextDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.nextDate)) ? str(r.nextDate) : '',
+      work: str(r.work).trim(),
+      cost: str(r.cost).trim(),
+      notes: str(r.notes).trim(),
+      createdAt: typeof r.createdAt === 'number' ? r.createdAt : Date.now()
+    };
+  }
+
+  function mtHay(r) {
+    return norm([r.employee, r.empId, r.device, mtTypeLabel(r.type), r.work, r.notes].join(' '));
+  }
+
+  /* أجهزة الموظف: عهده + أصول الحصر المسجلة باسمه */
+  function mtDevicesFor(name) {
+    var n = norm(name).trim();
+    var out = [];
+    if (!n) return out;
+    function add(label) {
+      var t = str(label).trim();
+      if (t && !hasValue(out, t)) out.push(t);
+    }
+    function labelOf(r) {
+      var l = [str(r.type), str(r.brand), str(r.model)].map(function (x) { return str(x).trim(); }).filter(Boolean).join(' ');
+      var sn = str(r.serial).trim();
+      if (sn) l += (l ? ' — ' : '') + sn;
+      return l;
+    }
+    employees.forEach(function (e) {
+      if (norm(e.name).trim() !== n) return;
+      (e.items || []).forEach(function (it) { add(labelOf(it)); });
+    });
+    inventory.forEach(function (r) {
+      if (norm(r.employee).trim() !== n) return;
+      add(labelOf(r));
+    });
+    return out;
+  }
+
+  function fillMtDevices(name, value) {
+    var sel = $('mtDevice');
+    if (!sel) return;
+    var cur = str(value === undefined || value === null ? sel.value : value).trim();
+    sel.textContent = '';
+    var o0 = document.createElement('option');
+    o0.value = '';
+    o0.textContent = T('mtNoDevice');
+    sel.appendChild(o0);
+    var list = mtDevicesFor(name);
+    if (cur && !hasValue(list, cur)) list.push(cur);
+    list.forEach(function (d) {
+      var o = document.createElement('option');
+      o.value = d;
+      o.textContent = d;
+      o.dir = 'auto';
+      sel.appendChild(o);
+    });
+    sel.value = cur && hasValue(list, cur) ? cur : '';
+  }
+
+  function mtSyncEmployee() {
+    var name = str($('mtEmployee').value).trim();
+    var emp = null;
+    for (var i = 0; i < employees.length; i++) {
+      if (norm(employees[i].name).trim() === norm(name).trim()) { emp = employees[i]; break; }
+    }
+    $('mtEmpId').value = emp ? str(emp.empId) : '';
+    fillMtDevices(name, '');
+  }
+
+  /* ---------- لوحة الصيانات ---------- */
+  function mdMonths() {
+    var set = {}, now = new Date();
+    for (var i = 0; i < 18; i++) set[monthKeyOf(new Date(now.getFullYear(), now.getMonth() - i, 1))] = 1;
+    maintenance.forEach(function (r) {
+      var k = str(r.date).slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(k)) set[k] = 1;
+    });
+    if (!/^\d{4}-\d{2}$/.test(str(mtDashMonth))) mtDashMonth = currentMonthKey();
+    set[mtDashMonth] = 1;
+    return Object.keys(set).sort().reverse();
+  }
+
+  function mdSetMonth(k) {
+    mtDashMonth = /^\d{4}-\d{2}$/.test(str(k)) ? str(k) : currentMonthKey();
+    renderMtDash();
+  }
+
+  function isoAddDays(n) {
+    var d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function renderMtDash() {
+    var sel = $('mdMonthSel');
+    if (!sel) return;
+    var keys = mdMonths();
+    sel.textContent = '';
+    keys.forEach(function (k) {
+      var o = document.createElement('option');
+      o.value = k;
+      o.textContent = monthLabel(k);
+      sel.appendChild(o);
+    });
+    sel.value = mtDashMonth;
+
+    var rows = maintenance.filter(function (r) { return str(r.date).slice(0, 7) === mtDashMonth; });
+
+    var devSet = {}, empSet = {}, typeCount = {}, devCount = {}, empAgg = {};
+    rows.forEach(function (r) {
+      if (r.device) devSet[norm(r.device)] = 1;
+      empSet[norm(r.employee)] = 1;
+      typeCount[r.type] = (typeCount[r.type] || 0) + 1;
+      if (r.device) devCount[r.device] = (devCount[r.device] || 0) + 1;
+      var ek = norm(r.employee);
+      if (!empAgg[ek]) empAgg[ek] = { name: r.employee, count: 0, last: '', next: '' };
+      empAgg[ek].count++;
+      if (str(r.date) > empAgg[ek].last) empAgg[ek].last = str(r.date);
+      if (str(r.nextDate) && str(r.nextDate) > empAgg[ek].next) empAgg[ek].next = str(r.nextDate);
+    });
+
+    var today = todayStr();
+    var in30 = isoAddDays(30), in60 = isoAddDays(60);
+    var upcoming = maintenance.filter(function (r) { return str(r.nextDate) && str(r.nextDate) >= today; });
+    var due30 = upcoming.filter(function (r) { return str(r.nextDate) <= in30; });
+    var due60 = upcoming.filter(function (r) { return str(r.nextDate) <= in60; });
+    due60.sort(function (a, b) { return str(a.nextDate) < str(b.nextDate) ? -1 : (str(a.nextDate) > str(b.nextDate) ? 1 : 0); });
+
+    $('mdKpiMonth').textContent = num(rows.length);
+    $('mdKpiDevices').textContent = num(Object.keys(devSet).length);
+    $('mdKpiEmps').textContent = num(Object.keys(empSet).length);
+    $('mdKpiUpcoming').textContent = num(due30.length);
+    $('mdKpiUpcoming').classList.toggle('td-red', due30.length > 0);
+
+    /* حسب النوع */
+    var typeItems = MT_TYPES.map(function (t) { return { label: T(t.tk), value: typeCount[t.v] || 0 }; })
+      .filter(function (x) { return x.value > 0; });
+    typeItems.sort(function (a, b) { return b.value - a.value; });
+    var tHost = $('mdByType');
+    tHost.textContent = '';
+    tHost.appendChild(barList(typeItems));
+
+    /* أكتر الأجهزة */
+    var devItems = Object.keys(devCount).map(function (d) { return { label: d, value: devCount[d] }; });
+    devItems.sort(function (a, b) { return b.value - a.value; });
+    devItems = devItems.slice(0, 8);
+    var dHost = $('mdTopDevices');
+    dHost.textContent = '';
+    dHost.appendChild(barList(devItems));
+
+    /* حسب الموظف */
+    var eHost = $('mdByEmp');
+    eHost.textContent = '';
+    var empRows = Object.keys(empAgg).map(function (k) { return empAgg[k]; });
+    empRows.sort(function (a, b) { return b.count - a.count || str(a.name).localeCompare(str(b.name), LANG === 'ar' ? 'ar' : 'en'); });
+    if (!empRows.length) {
+      eHost.appendChild(el('div', 'empty', T('dashNone')));
+    } else {
+      var eWrap = el('div', 'table-wrap');
+      var eTable = document.createElement('table');
+      var eHead = document.createElement('thead');
+      var eHr = document.createElement('tr');
+      [T('mdThEmp'), T('mdThCount'), T('mdThLast'), T('mdThNext')].forEach(function (h) { eHr.appendChild(el('th', null, h)); });
+      eHead.appendChild(eHr);
+      eTable.appendChild(eHead);
+      var eBody = document.createElement('tbody');
+      empRows.forEach(function (g) {
+        var tr = document.createElement('tr');
+        var tdN = document.createElement('td');
+        tdN.appendChild(el('div', 'emp-name', g.name));
+        tr.appendChild(tdN);
+        tr.appendChild(tdText(num(g.count), 'nowrap'));
+        tr.appendChild(tdText(g.last ? fmtDate(g.last) : '', 'nowrap'));
+        tr.appendChild(tdText(g.next ? fmtDate(g.next) : '', 'nowrap'));
+        eBody.appendChild(tr);
+      });
+      eTable.appendChild(eBody);
+      eWrap.appendChild(eTable);
+      eHost.appendChild(eWrap);
+    }
+
+    /* الصيانات الجاية */
+    var uHost = $('mdUpcoming');
+    uHost.textContent = '';
+    if (!due60.length) {
+      uHost.appendChild(el('div', 'empty-sm', T('mdNoUpcoming')));
+    } else {
+      var uWrap = el('div', 'table-wrap');
+      var uTable = document.createElement('table');
+      var uHead = document.createElement('thead');
+      var uHr = document.createElement('tr');
+      [T('mdThDate'), T('mdThEmp'), T('mtDevice'), T('mtType')].forEach(function (h) { uHr.appendChild(el('th', null, h)); });
+      uHead.appendChild(uHr);
+      uTable.appendChild(uHead);
+      var uBody = document.createElement('tbody');
+      due60.slice(0, 20).forEach(function (r) {
+        var tr = document.createElement('tr');
+        tr.appendChild(tdText(fmtDate(r.nextDate), 'nowrap'));
+        tr.appendChild(tdText(r.employee));
+        tr.appendChild(tdClip(r.device || T('mdNoDevice')));
+        tr.appendChild(tdText(mtTypeLabel(r.type), 'nowrap'));
+        uBody.appendChild(tr);
+      });
+      uTable.appendChild(uBody);
+      uWrap.appendChild(uTable);
+      uHost.appendChild(uWrap);
+    }
+  }
+
+  function renderMaintenance() {
+    var box = $('mtSearch');
+    if (!box) return;
+    var ws = words(norm(box.value).trim());
+    var list = maintenance.filter(function (r) { return !ws.length || allWordsIn(mtHay(r), ws); });
+    list.sort(function (a, b) {
+      var ka = str(a.date), kb = str(b.date);
+      if (ka !== kb) return ka < kb ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    $('mtCount').textContent = T('mtCount', { shown: num(list.length), total: num(maintenance.length) });
+    var host = $('mtListHost');
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', maintenance.length ? T('mtEmptyFiltered') : T('mtEmptyNone')));
+      return;
+    }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('mtDate'), T('cEmployee'), T('mtDevice'), T('mtType'), T('mtWork'), T('mtNext'), T('mtCost'), T('thActions')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    list.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.appendChild(tdText(fmtDate(r.date), 'nowrap'));
+      var tdE = document.createElement('td');
+      tdE.appendChild(el('div', 'emp-name', r.employee));
+      if (r.empId) tdE.appendChild(el('div', 'sub-line', r.empId));
+      tr.appendChild(tdE);
+      tr.appendChild(tdClip(r.device));
+      var tdT = document.createElement('td');
+      tdT.className = 'nowrap';
+      tdT.appendChild(el('span', 'badge b-low', mtTypeLabel(r.type)));
+      tr.appendChild(tdT);
+      tr.appendChild(tdClip(r.work));
+      tr.appendChild(tdText(r.nextDate ? fmtDate(r.nextDate) : '', 'nowrap'));
+      tr.appendChild(tdText(r.cost || '', 'nowrap'));
+      var tdAct = document.createElement('td');
+      var acts = el('div', 'row-actions');
+      var bEdit = el('button', 'btn sm mut', T('actEdit'));
+      bEdit.type = 'button';
+      bEdit.addEventListener('click', function () { startEditMt(r.id); });
+      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
+      bDel.type = 'button';
+      bDel.addEventListener('click', function () { deleteMt(r.id); });
+      acts.appendChild(bEdit);
+      acts.appendChild(bDel);
+      tdAct.appendChild(acts);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+  }
+
+  function setMtFormOpen(open) {
+    var card = $('mtCard');
+    if (!card) return;
+    card.hidden = !open;
+    if ($('mtAddOpen')) $('mtAddOpen').hidden = !!open;
+    if (open) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
+    }
+  }
+
+  function resetMtForm() {
+    editingMtId = null;
+    $('mtEmployee').value = '';
+    $('mtEmpId').value = '';
+    fillMtDevices('', '');
+    $('mtType').value = 'periodic';
+    $('mtDate').value = todayStr();
+    $('mtNext').value = '';
+    $('mtWork').value = '';
+    $('mtCost').value = '';
+    $('mtNotes').value = '';
+    $('mtError').textContent = '';
+    $('mtFormTitle').textContent = T('mtFormAdd');
+    $('mtSubmit').textContent = T('mtSubmitAdd');
+    $('mtCancel').hidden = true;
+  }
+
+  function startEditMt(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var r = null;
+    for (var i = 0; i < maintenance.length; i++) if (maintenance[i].id === id) r = maintenance[i];
+    if (!r) return;
+    editingMtId = id;
+    $('mtEmployee').value = r.employee || '';
+    $('mtEmpId').value = r.empId || '';
+    fillMtDevices(r.employee || '', r.device || '');
+    $('mtType').value = r.type || 'periodic';
+    $('mtDate').value = r.date || todayStr();
+    $('mtNext').value = r.nextDate || '';
+    $('mtWork').value = r.work || '';
+    $('mtCost').value = r.cost || '';
+    $('mtNotes').value = r.notes || '';
+    $('mtError').textContent = '';
+    $('mtFormTitle').textContent = T('mtFormEdit');
+    $('mtSubmit').textContent = T('mtSubmitSave');
+    $('mtCancel').hidden = false;
+    setMtFormOpen(true);
+    $('mtEmployee').focus();
+  }
+
+  function saveMt(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (e) e.preventDefault();
+    var emp = str($('mtEmployee').value).trim();
+    if (!emp) { $('mtError').textContent = T('errMtEmp'); $('mtEmployee').focus(); return; }
+    var data = {
+      employee: emp,
+      empId: str($('mtEmpId').value).trim(),
+      device: str($('mtDevice').value).trim(),
+      type: $('mtType').value,
+      date: /^\d{4}-\d{2}-\d{2}$/.test($('mtDate').value) ? $('mtDate').value : todayStr(),
+      nextDate: /^\d{4}-\d{2}-\d{2}$/.test($('mtNext').value) ? $('mtNext').value : '',
+      work: str($('mtWork').value).trim(),
+      cost: str($('mtCost').value).trim(),
+      notes: str($('mtNotes').value).trim()
+    };
+    if (editingMtId) {
+      for (var i = 0; i < maintenance.length; i++) {
+        if (maintenance[i].id === editingMtId) {
+          data.id = maintenance[i].id;
+          data.createdAt = maintenance[i].createdAt || Date.now();
+          maintenance[i] = data;
+          break;
+        }
+      }
+    } else {
+      data.id = genId();
+      data.createdAt = Date.now();
+      maintenance.push(data);
+    }
+    writeKey(KEY_MT, maintenance);
+    resetMtForm();
+    setMtFormOpen(false);
+    renderMaintenance();
+    flashNotice('mtCount', T('mtSaved'));
+  }
+
+  function deleteMt(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (!window.confirm(T('confirmDelMt'))) return;
+    maintenance = maintenance.filter(function (r) { return r.id !== id; });
+    writeKey(KEY_MT, maintenance);
+    if (editingMtId === id) { resetMtForm(); setMtFormOpen(false); }
+    renderMaintenance();
+  }
+
   function renderSolutions() {
     var ws = words(norm($('sSearch').value).trim());
     var list = solutions.filter(function (s) { return !ws.length || allWordsIn(solHay(s), ws); });
@@ -7227,16 +7811,16 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
-    suppliers: 'panelSuppliers'
+    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', mtdash: 'panelMtDash'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
-    suppliers: 'tabBtnSuppliers'
+    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', mtdash: 'tabBtnMtDash'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -7314,6 +7898,8 @@
     syncInvCardPlacement();
     if (activeTab === 'stock') renderStockPanel();
     if (activeTab === 'suppliers') renderSuppliers();
+    if (activeTab === 'maintenance') renderMaintenance();
+    if (activeTab === 'mtdash') renderMtDash();
   }
 
   function renderAll() {
@@ -7322,6 +7908,8 @@
     renderInventory();
     renderStockPanel();
     renderSuppliers();
+    renderMaintenance();
+    renderMtDash();
     renderEmployees();
     renderMonthReport();
     renderDashboard();
@@ -7333,7 +7921,7 @@
   function exportBackup() {
     var payload = {
       app: 'it_helpdesk',
-      version: 5,
+      version: 6,
       exportedAt: new Date().toISOString(),
       tickets: tickets,
       solutions: solutions,
@@ -7341,6 +7929,7 @@
       inventory: inventory,
       stock: stock,
       suppliers: suppliers,
+      maintenance: maintenance,
       lists: customLists
     };
     var json = JSON.stringify(payload, null, 2);
@@ -7406,7 +7995,9 @@
       if (Array.isArray(data.stock)) inSt = data.stock.map(sanitizeInventory).filter(Boolean);
       var inSup = [];
       if (Array.isArray(data.suppliers)) inSup = data.suppliers.map(sanitizeSupplier).filter(Boolean);
-      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length && !inSup.length) {
+      var inMt = [];
+      if (Array.isArray(data.maintenance)) inMt = data.maintenance.map(sanitizeMaint).filter(Boolean);
+      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length && !inSup.length && !inMt.length) {
         window.alert(T('alNothing'));
         return;
       }
@@ -7418,6 +8009,7 @@
         inventory = mergeById(inventory, inI);
         stock = mergeById(stock, inSt);
         suppliers = mergeById(suppliers, inSup);
+        maintenance = mergeById(maintenance, inMt);
       } else {
         if (!window.confirm(T('alReplaceAll'))) return;
         tickets = inT;
@@ -7426,6 +8018,7 @@
         inventory = inI;
         stock = inSt;
         suppliers = inSup;
+        maintenance = inMt;
       }
       if (data.lists && typeof data.lists === 'object' && !Array.isArray(data.lists)) {
         Object.keys(data.lists).forEach(function (k) {
@@ -7444,6 +8037,7 @@
       writeKey(KEY_I, inventory);
       writeKey(KEY_ST, stock);
       writeKey(KEY_SUP, suppliers);
+      writeKey(KEY_MT, maintenance);
       sortEmployees();
       resetTicketForm();
       resetSolForm();
@@ -7468,6 +8062,7 @@
     inventory = readKey(KEY_I).map(sanitizeInventory).filter(Boolean);
     stock = readKey(KEY_ST).map(sanitizeInventory).filter(Boolean);
     suppliers = readKey(KEY_SUP).map(sanitizeSupplier).filter(Boolean);
+    maintenance = readKey(KEY_MT).map(sanitizeMaint).filter(Boolean);
     reconcileLinkedChildren();
     tickets = readKey(KEY_T).map(sanitizeTicket).filter(Boolean);
     solutions = readKey(KEY_S).map(sanitizeSol).filter(Boolean);
@@ -7701,6 +8296,20 @@
       $('supName').focus();
     });
     $('supSearch').addEventListener('input', renderSuppliers);
+
+    /* الصيانة */
+    $('mtForm').addEventListener('submit', saveMt);
+    $('mtCancel').addEventListener('click', function () { resetMtForm(); setMtFormOpen(false); });
+    $('mtAddOpen').addEventListener('click', function () {
+      resetMtForm();
+      setMtFormOpen(true);
+      $('mtEmployee').focus();
+    });
+    $('mtEmployee').addEventListener('change', mtSyncEmployee);
+    $('mtSearch').addEventListener('input', renderMaintenance);
+    $('mdMonthSel').addEventListener('change', function () { mdSetMonth(this.value); });
+    $('mdMonthPrev').addEventListener('click', function () { mdSetMonth(shiftMonthKey(mtDashMonth, -1)); });
+    $('mdMonthNext').addEventListener('click', function () { mdSetMonth(shiftMonthKey(mtDashMonth, 1)); });
 
     /* الاستيراد */
     $('impPick').addEventListener('click', function () { $('impFile').click(); });
@@ -7959,14 +8568,16 @@
       if (Array.isArray(data.stock)) inSt = data.stock.map(sanitizeInventory).filter(Boolean);
       var inSup = [];
       if (Array.isArray(data.suppliers)) inSup = data.suppliers.map(sanitizeSupplier).filter(Boolean);
-      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length && !inSup.length) { frError(T('alNothing')); return; }
+      var inMt = [];
+      if (Array.isArray(data.maintenance)) inMt = data.maintenance.map(sanitizeMaint).filter(Boolean);
+      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length && !inSup.length && !inMt.length) { frError(T('alNothing')); return; }
       var lists = {};
       if (data.lists && typeof data.lists === 'object' && !Array.isArray(data.lists)) {
         Object.keys(data.lists).forEach(function (k) {
           if (Array.isArray(data.lists[k])) lists[k] = data.lists[k];
         });
       }
-      var pairs = [[KEY_T, inT], [KEY_S, inS], [KEY_E, inE], [KEY_I, inI], [KEY_ST, inSt], [KEY_SUP, inSup], [KEY_LISTS, lists]];
+      var pairs = [[KEY_T, inT], [KEY_S, inS], [KEY_E, inE], [KEY_I, inI], [KEY_ST, inSt], [KEY_SUP, inSup], [KEY_MT, inMt], [KEY_LISTS, lists]];
       setBootText(T('loadingData'));
       writeMany(pairs).then(function () {
         pairs.forEach(function (p) { cloudCache[p[0]] = p[1]; });
@@ -7981,7 +8592,7 @@
   function startFreshCloud() {
     if (readOnly()) { readOnlyNotice(); return; }
     frError('');
-    var pairs = [[KEY_E, SEED_EMPLOYEES], [KEY_I, SEED_INVENTORY], [KEY_ST, []], [KEY_T, []], [KEY_S, []], [KEY_SUP, []], [KEY_LISTS, {}]];
+    var pairs = [[KEY_E, SEED_EMPLOYEES], [KEY_I, SEED_INVENTORY], [KEY_ST, []], [KEY_T, []], [KEY_S, []], [KEY_SUP, []], [KEY_MT, []], [KEY_LISTS, {}]];
     setBootText(T('loadingData'));
     $('frFresh').disabled = true;
     writeMany(pairs).then(function () {
