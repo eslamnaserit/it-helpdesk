@@ -971,10 +971,6 @@
             <label for="mtDate" data-i18n="mtDate">تاريخ الصيانة</label>
             <input type="date" id="mtDate">
           </div>
-          <div class="field">
-            <label for="mtNext" data-i18n="mtNext">الصيانة الجاية</label>
-            <input type="date" id="mtNext">
-          </div>
           <div class="field span3">
             <label for="mtWork" data-i18n="mtWork">اللي اتعمل</label>
             <textarea id="mtWork" style="min-height:80px"></textarea>
@@ -7169,7 +7165,6 @@
     fillMtDevices('', '');
     $('mtType').value = 'periodic';
     $('mtDate').value = todayStr();
-    $('mtNext').value = '';
     $('mtWork').value = '';
     $('mtCost').value = '';
     $('mtNotes').value = '';
@@ -7190,7 +7185,6 @@
     fillMtDevices(r.employee || '', r.device || '');
     $('mtType').value = r.type || 'periodic';
     $('mtDate').value = r.date || todayStr();
-    $('mtNext').value = r.nextDate || '';
     $('mtWork').value = r.work || '';
     $('mtCost').value = r.cost || '';
     $('mtNotes').value = r.notes || '';
@@ -7213,7 +7207,7 @@
       device: str($('mtDevice').value).trim(),
       type: $('mtType').value,
       date: /^\d{4}-\d{2}-\d{2}$/.test($('mtDate').value) ? $('mtDate').value : todayStr(),
-      nextDate: /^\d{4}-\d{2}-\d{2}$/.test($('mtNext').value) ? $('mtNext').value : '',
+      nextDate: '',
       work: str($('mtWork').value).trim(),
       cost: str($('mtCost').value).trim(),
       notes: str($('mtNotes').value).trim()
@@ -7223,6 +7217,7 @@
         if (maintenance[i].id === editingMtId) {
           data.id = maintenance[i].id;
           data.createdAt = maintenance[i].createdAt || Date.now();
+          data.nextDate = str(maintenance[i].nextDate);
           maintenance[i] = data;
           break;
         }
