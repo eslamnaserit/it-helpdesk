@@ -72,7 +72,7 @@
   }
   .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
   .brand-logo {
-    height: 96px; width: auto; display: block; flex: 0 0 auto;
+    height: 128px; width: auto; display: block; flex: 0 0 auto;
     filter: drop-shadow(0 0 16px rgba(201,243,29,.18)) drop-shadow(0 2px 3px rgba(0,0,0,.55));
   }
   .brand-text { min-width: 0; }
@@ -122,6 +122,23 @@
   .nav-list .tab-btn { text-align: start; width: 100%; border-radius: 8px; border-bottom: none; margin: 0; padding: 12px 14px; }
   .nav-list .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
   .nav-sep { height: 0; border: none; border-top: 2px solid var(--accent-bright); margin: 14px 4px; box-shadow: 0 0 12px rgba(201, 243, 29, 0.7); }
+  .nav-foot { display: flex; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .nav-icon-btn {
+    flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 8px; border-radius: 10px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 14px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border);
+  }
+  .nav-icon-btn:hover { filter: brightness(1.15); }
+  .nav-icon-btn svg { width: 19px; height: 19px; flex: 0 0 auto; }
+  /* بروفايل المستخدم والإعدادات */
+  .prof-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .prof-wrap .btn { width: 100%; }
+  .prof-photo-row { display: flex; align-items: center; gap: 14px; }
+  .prof-photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: var(--accent-soft); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 30px; font-weight: 700; overflow: hidden; }
+  .prof-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .set-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .set-wrap .btn { width: 100%; justify-content: flex-start; }
+  .set-note { color: var(--muted); font-size: 13px; }
   /* على الشاشات الكبيرة: الأقسام سايدبار ثابت على اليمين في العربي والشمال في الإنجليزي */
   @media (min-width: 1101px) {
     .page { max-width: 1620px; padding-inline-start: 304px; }
@@ -333,6 +350,8 @@
   }
   .doc-chip.has { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
   .doc-chip svg { width: 13px; height: 13px; flex: 0 0 auto; }
+  td.doc-cell { white-space: nowrap; }
+  td.doc-cell .doc-chip { margin-inline-start: 0; }
   .doc-chip:hover { filter: brightness(1.15); }
   .doc-wrap { display: flex; flex-direction: column; gap: 12px; }
   .doc-prev { max-height: 380px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: var(--card); }
@@ -539,7 +558,7 @@
     .field.span2 { grid-column: auto; }
     dl.details { grid-template-columns: 1fr; }
     dl.details dt { border-bottom: none; padding-bottom: 0; }
-    .brand-logo { height: 64px; }
+    .brand-logo { height: 88px; }
     .brand-text h1 { font-size: 25px; }
     .status-cards { grid-template-columns: 1fr; }
     .bar-cols { grid-template-columns: 1fr; }
@@ -688,7 +707,6 @@
       </div>
     </div>
     <div class="toolbar">
-      <button type="button" class="btn" id="langBtn" data-i18n-title="langSwitchTitle">English</button>
       <button type="button" class="btn" id="btnExport" data-i18n="btnExport" hidden>تصدير نسخة احتياطية</button>
       <button type="button" class="btn" id="btnImport" data-i18n="btnImport" hidden>استيراد نسخة احتياطية</button>
       <span class="who-chip" id="whoAmI" dir="ltr"></span>
@@ -696,6 +714,7 @@
       <span class="sync-state" id="syncState" hidden></span>
       <button type="button" class="btn" id="btnLocalImport" data-i18n="btnLocalImport" hidden>استيراد بيانات الجهاز</button>
       <button type="button" class="btn" id="signOutBtn" data-i18n="signOut">تسجيل الخروج</button>
+      <button type="button" class="btn" id="langBtn" data-i18n-title="langSwitchTitle">English</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </header>
@@ -732,6 +751,16 @@
       <button type="button" class="tab-btn" role="tab" data-tab="tickdash" id="tabBtnTicketDashboard" data-i18n="tabTicketDash">لوحة التذاكر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="mtdash" id="tabBtnMtDash" data-i18n="tabMtDash">لوحة الصيانات</button>
     </nav>
+    <div class="nav-foot">
+      <button type="button" class="nav-icon-btn" id="navSettingsBtn" data-i18n-title="navSettingsTitle" title="الإعدادات">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.2l1.1 2 2.3-.3.6 2.2 2 1.2-1 2.1 1 2.1-2 1.2-.6 2.2-2.3-.3-1.1 2-1.1-2-2.3.3-.6-2.2-2-1.2 1-2.1-1-2.1 2-1.2.6-2.2 2.3.3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        <span data-i18n="navSettings">الإعدادات</span>
+      </button>
+      <button type="button" class="nav-icon-btn" id="navUserBtn" data-i18n-title="navProfileTitle" title="حسابي">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 17c.7-3.3 3.3-5.2 6.4-5.2s5.7 1.9 6.4 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span data-i18n="navProfile">حسابي</span>
+      </button>
+    </div>
   </aside>
 
   <!-- ============ العهد (عهد الموظفين) ============ -->
@@ -1833,8 +1862,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.26';
-  var BUILD_AT = '2026-12-27 18:16';
+  var BUILD = '2026-12-27.32';
+  var BUILD_AT = '2026-12-27 18:56';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2451,6 +2480,25 @@
     appTitle: ['ESLAM IT', 'ESLAM IT'],
     appSubtitle: ['تذاكر الدعم الفني، مكتبة الحلول، عهد الموظفين، وحصر الأصول', 'Support tickets, solution library, employee equipment and asset inventory'],
     /* ---------- السحابة وتسجيل الدخول ---------- */
+    navProfile: ['حسابي', 'My account'],
+    navSettings: ['الإعدادات', 'Settings'],
+    navProfileTitle: ['بياناتك الشخصية وتسجيل الخروج', 'Your profile and sign out'],
+    navSettingsTitle: ['النسخ الاحتياطي والاسترداد', 'Backup and restore'],
+    profileTitle: ['حسابي', 'My account'],
+    profileSub: ['بياناتك الشخصية', 'Your profile'],
+    profileName: ['الاسم', 'Name'],
+    profileJob: ['الوظيفة / البوزيشن', 'Position'],
+    profileBirth: ['تاريخ الميلاد', 'Birth date'],
+    profileBirthHint: ['اكتب التاريخ بالشكل يوم/شهر/سنة — مثال 24/10/1997.', 'Type the date as DD/MM/YYYY - e.g. 24/10/1997.'],
+    profileBadDate: ['التاريخ مش مفهوم. اكتبه بالشكل يوم/شهر/سنة.', 'Date not understood. Use DD/MM/YYYY.'],
+    profilePhoto: ['الصورة', 'Photo'],
+    profileChangePhoto: ['تغيير الصورة', 'Change photo'],
+    profileSave: ['حفظ البيانات', 'Save'],
+    profileSaved: ['اتحفظت بياناتك.', 'Profile saved.'],
+    settingsTitle: ['الإعدادات', 'Settings'],
+    settingsSub: ['النسخ الاحتياطي والاسترداد', 'Backup and restore'],
+    settingsNote: ['النسخة الاحتياطية فيها كل بياناتك (بما فيها صور العهد الموقّع) وبتنزل كملف على جهازك.', 'The backup holds all your data (including signed custody images) and downloads as a file.'],
+    settingsNone: ['مفيش أدوات متاحة للحساب ده.', 'No tools available for this account.'],
     signOut: ['تسجيل الخروج', 'Sign out'],
     viewerBadge: ['عرض فقط', 'View only'],
     signOutConfirm: ['تسجيل الخروج؟ البيانات محفوظة في السحابة وهتلاقيها لما تدخل تاني.', 'Sign out? Your data stays in the cloud and comes back when you sign in again.'],
@@ -2559,7 +2607,7 @@
     mtDate: ['تاريخ الاستلام', 'Received date'],
     mtNext: ['الصيانة الجاية', 'Next maintenance'],
     docSigned: ['العهد الموقّع', 'Signed custody'],
-    docNone: ['مفيش عهد', 'No document'],
+    docNone: ['ارفع العهد', 'Upload document'],
     docSub: ['العهد الموقّع', 'Signed custody'],
     docUpload: ['ارفع صورة أو PDF', 'Upload image or PDF'],
     docReplace: ['استبدال المستند', 'Replace document'],
@@ -2575,7 +2623,7 @@
     docOpenFail: ['مش قادر أفتح الملف.', 'Cannot open the file.'],
     docAddedAt: ['تاريخ الرفع', 'Uploaded'],
     docSignedTitle: ['العهد الموقّع موجود — دوس للعرض أو الطباعة', 'Signed custody on file - click to view or print'],
-    docNoneTitle: ['مفيش عهد موقّع — دوس لرفع صورة أو PDF', 'No signed document - click to upload'],
+    docNoneTitle: ['ارفع صورة أو PDF للعهد الموقّع', 'Upload an image or PDF of the signed document'],
     mtStatusField: ['الحالة', 'Status'],
     mtStRepaired: ['تم صيانته', 'Repaired'],
     mtStProgress: ['مازال في الصيانة', 'Still in maintenance'],
@@ -2725,6 +2773,7 @@
     thDept: ['القسم', 'Department'],
     thLocation: ['الموقع', 'Location'],
     thCount: ['عدد العهد', 'Items'],
+    thDoc: ['العهد الموقّع', 'Signed doc'],
     thCompany: ['الشركة', 'Company'],
     thEmployee: ['الموظف', 'Employee'],
     thTickets: ['عدد التذاكر', 'Tickets'],
@@ -3231,7 +3280,8 @@
   /* ============================================================
      قوائم منسدلة تقبل قيمة جديدة (combo box)
      ============================================================ */
-  var DOC_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.6 4.4 5.1 8.9a2.2 2.2 0 0 0 3.1 3.1l4.3-4.3a3.5 3.5 0 0 0-4.9-4.9L3.2 7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var DOC_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.2V3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.9 7.3 8 3.2l4.1 4.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var DOC_ICON_HAS = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.1 8.2 7.2 10.3l3.8-4.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CHEV = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.3 L6 8.4 L10 4.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var comboInstances = [];
   var activeCombo = null;
@@ -4004,7 +4054,7 @@
     var table = el('table', 'emp-table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('thName'), T('thCompany'), T('thEmpId'), T('thDept'), T('thJobTitle'), T('thLocation'), T('thCount'), T('thActions')].forEach(function (h) {
+    [T('thName'), T('thCompany'), T('thEmpId'), T('thDept'), T('thJobTitle'), T('thLocation'), T('thCount'), T('thDoc'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -4017,7 +4067,7 @@
     if (empty.length && eqFilter().type === 'all') {
       var trToggle = el('tr', 'emp-row eq-empty-toggle');
       var tdT = document.createElement('td');
-      tdT.colSpan = 8;
+      tdT.colSpan = 9;
       var tg = el('div', 'emp-name-wrap');
       tg.appendChild(el('span', 'caret', eqShowEmpty ? '▾' : '▸'));
       tg.appendChild(el('span', 'emp-name', T('eqNoItemsLine', { n: num(empty.length) })));
@@ -4054,7 +4104,6 @@
     nameWrap.appendChild(caret);
     nameWrap.appendChild(el('span', 'emp-name', e.name));
     if (e.demo) nameWrap.appendChild(el('span', 'tag demo-tag', T('demoBadge')));
-    nameWrap.appendChild(docChip(e));
     tdName.appendChild(nameWrap);
     tr.appendChild(tdName);
 
@@ -4070,6 +4119,11 @@
     if (total === 0) pill.textContent = '0';
     tdCount.appendChild(pill);
     tr.appendChild(tdCount);
+
+    var tdDoc = document.createElement('td');
+    tdDoc.className = 'doc-cell';
+    tdDoc.appendChild(docChip(e));
+    tr.appendChild(tdDoc);
 
     var tdAct = el('td', 'act-cell');
     var acts = el('div', 'row-actions');
@@ -4285,7 +4339,7 @@
     var d = docOfEmp(e.id);
     var b = el('button', 'doc-chip' + (d ? ' has' : ''));
     b.type = 'button';
-    b.innerHTML = DOC_ICON + '<span>' + (d ? T('docSigned') : T('docNone')) + '</span>';
+    b.innerHTML = (d ? DOC_ICON_HAS : DOC_ICON) + '<span>' + (d ? T('docSigned') : T('docNone')) + '</span>';
     b.setAttribute('title', d ? T('docSignedTitle') : T('docNoneTitle'));
     b.addEventListener('click', function (ev) {
       ev.stopPropagation();
@@ -4293,6 +4347,132 @@
     });
     return b;
   }
+  /* ---------- بروفايل المستخدم والإعدادات ---------- */
+  var KEY_PROFILE = 'it_helpdesk_profile_v1';
+  var myProfile = null;
+
+  function loadProfile() {
+    var p = readObj(KEY_PROFILE) || {};
+    myProfile = {
+      name: str(p.name),
+      birthDate: str(p.birthDate),
+      jobTitle: str(p.jobTitle),
+      photo: str(p.photo)
+    };
+  }
+  function saveProfile() { writeKey(KEY_PROFILE, myProfile); }
+  function profileDisplayName() {
+    if (myProfile && str(myProfile.name).trim()) return str(myProfile.name).trim();
+    return (sbUser && sbUser.email) ? sbUser.email : '';
+  }
+  function renderProfileChip() {
+    var chip = $('whoAmI');
+    if (!chip) return;
+    var nm = profileDisplayName();
+    chip.textContent = nm;
+    chip.setAttribute('title', (sbUser && sbUser.email) ? sbUser.email : nm);
+  }
+  function openProfile() {
+    loadProfile();
+    var wrap = el('div', 'prof-wrap');
+    var photoRow = el('div', 'prof-photo-row');
+    var photoBox = el('div', 'prof-photo');
+    function paintPhoto() {
+      photoBox.textContent = '';
+      if (myProfile.photo) {
+        var im = document.createElement('img');
+        im.src = myProfile.photo;
+        im.alt = T('profilePhoto');
+        photoBox.appendChild(im);
+      } else {
+        photoBox.textContent = (profileDisplayName() || '?').slice(0, 1).toUpperCase();
+      }
+    }
+    paintPhoto();
+    photoRow.appendChild(photoBox);
+    var photoBtn = el('button', 'btn', T('profileChangePhoto'));
+    photoBtn.type = 'button';
+    photoBtn.addEventListener('click', function () {
+      var inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0];
+        if (!f) return;
+        readDocFile(f, function (res) {
+          myProfile.photo = res.data;
+          saveProfile();
+          paintPhoto();
+          renderProfileChip();
+        });
+      });
+      inp.click();
+    });
+    photoRow.appendChild(photoBtn);
+    wrap.appendChild(photoRow);
+
+    function fieldRow(labelKey, id, value, placeholder, dir) {
+      var f = el('div', 'field');
+      var lab = document.createElement('label');
+      lab.setAttribute('for', id);
+      lab.textContent = T(labelKey);
+      f.appendChild(lab);
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.id = id;
+      inp.value = value || '';
+      if (placeholder) inp.setAttribute('placeholder', placeholder);
+      if (dir) inp.setAttribute('dir', dir);
+      f.appendChild(inp);
+      wrap.appendChild(f);
+      return inp;
+    }
+    var nameInp = fieldRow('profileName', 'pfName', myProfile.name, profileDisplayName());
+    var jobInp = fieldRow('profileJob', 'pfJob', myProfile.jobTitle, '');
+    var birthInp = fieldRow('profileBirth', 'pfBirth', myProfile.birthDate ? fmtDate(myProfile.birthDate) : '', 'DD/MM/YYYY', 'ltr');
+    wrap.appendChild(el('div', 'hint', T('profileBirthHint')));
+
+    var saveBtn = el('button', 'btn primary', T('profileSave'));
+    saveBtn.type = 'button';
+    saveBtn.addEventListener('click', function () {
+      var b = str(birthInp.value).trim();
+      var iso = b ? parseDateInput(b) : '';
+      if (b && !iso) { window.alert(T('profileBadDate')); return; }
+      myProfile.name = str(nameInp.value).trim();
+      myProfile.jobTitle = str(jobInp.value).trim();
+      myProfile.birthDate = iso || '';
+      saveProfile();
+      renderProfileChip();
+      flashNotice('whoAmI', T('profileSaved'));
+      closeRec();
+    });
+    wrap.appendChild(saveBtn);
+
+    var so = $('signOutBtn');
+    if (so) {
+      so.hidden = false;
+      wrap.appendChild(so);
+    }
+    openRec(T('profileSub'), T('profileTitle'), wrap, null);
+  }
+
+  function openSettings() {
+    var wrap = el('div', 'set-wrap');
+    var moved = 0;
+    var adminTools = !!(!DEMO_MODE && sbUser && SB_CONFIG && SB_CONFIG.adminUserId && sbUser.id === SB_CONFIG.adminUserId);
+    ['btnExport', 'btnImport', 'btnLocalImport'].forEach(function (id) {
+      var b = $(id);
+      if (!b) return;
+      if (b.id === 'btnLocalImport') b.hidden = !adminTools || !localKeysPresent().length;
+      else b.hidden = !adminTools;
+      if (!b.hidden) moved++;
+      wrap.appendChild(b);
+    });
+    wrap.appendChild(el('div', 'set-note', T('settingsNote')));
+    if (!moved) wrap.appendChild(el('div', 'empty-sm', T('settingsNone')));
+    openRec(T('settingsSub'), T('settingsTitle'), wrap, null);
+  }
+
   function openEmpDoc(e) {
     var wrap = el('div', 'doc-wrap');
     function pick() {
@@ -8726,8 +8906,8 @@
     if (appStarted) return;
     appStarted = true;
     showScreen('app');
-    var chip = $('whoAmI');
-    if (chip) chip.textContent = (sbUser && sbUser.email) ? sbUser.email : '';
+    loadProfile();
+    renderProfileChip();
     var vb = $('viewerBadge');
     if (vb) vb.hidden = !VIEWER_MODE;
     bindSignOut();
@@ -8739,6 +8919,18 @@
     });
     var lib = $('btnLocalImport');
     if (lib) lib.hidden = !adminTools || !localKeysPresent().length;
+    /* أدوات النسخ الاحتياطي وتسجيل الخروج اتشالت من الهيدر وبقت جوه الإعدادات/البروفايل */
+    var toolHold = document.getElementById('toolHold');
+    if (!toolHold) {
+      toolHold = document.createElement('div');
+      toolHold.id = 'toolHold';
+      toolHold.hidden = true;
+      document.body.appendChild(toolHold);
+    }
+    ['btnExport', 'btnImport', 'btnLocalImport', 'signOutBtn'].forEach(function (id) {
+      var b = $(id);
+      if (b) toolHold.appendChild(b);
+    });
     applyStaticLang();
     loadCustomLists();
     ensureData();
@@ -9000,6 +9192,8 @@
     });
 
     /* النسخ الاحتياطي */
+    if ($('navUserBtn')) $('navUserBtn').addEventListener('click', function () { setNavOpen(false); openProfile(); });
+    if ($('navSettingsBtn')) $('navSettingsBtn').addEventListener('click', function () { setNavOpen(false); openSettings(); });
     $('btnExport').addEventListener('click', exportBackup);
     $('btnImport').addEventListener('click', function () { $('importFile').click(); });
     $('importFile').addEventListener('change', function () {
