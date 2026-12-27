@@ -139,6 +139,20 @@
   .set-wrap { display: flex; flex-direction: column; gap: 10px; }
   .set-wrap .btn { width: 100%; justify-content: flex-start; }
   .set-note { color: var(--muted); font-size: 13px; }
+  /* طباعة عهد الشركات */
+  .co-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .co-tile {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    min-height: 104px; padding: 14px 12px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    background: var(--accent-soft); color: var(--text-strong); border: 1px solid var(--border);
+  }
+  .co-tile:hover { border-color: var(--accent); }
+  .co-tile .co-ico { width: 30px; height: 30px; color: var(--accent); }
+  .co-tile .co-name { font-weight: 700; font-size: 14px; text-align: center; word-break: break-word; }
+  .co-tile .co-edit { position: absolute; top: 6px; inset-inline-start: 6px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 4px; }
+  .co-tile .co-edit:hover { color: var(--accent); }
+  .co-tile.co-add { border-style: dashed; background: transparent; color: var(--muted); }
+  .co-tile.co-add .co-plus { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1; }
   /* على الشاشات الكبيرة: الأقسام سايدبار ثابت على اليمين في العربي والشمال في الإنجليزي */
   @media (min-width: 1101px) {
     .page { max-width: 1620px; padding-inline-start: 304px; }
@@ -1594,8 +1608,37 @@
     <div class="card">
       <div class="card-head">
         <h2 data-i18n="tabEqDash">طباعة عهد الشركات</h2>
+        <div class="hint" data-i18n="coHint">دوس على شركة تكتب بيانات الجهاز وتطبع عهدها.</div>
       </div>
-      <div class="empty-sm" data-i18n="eqDashSoon">الصفحة دي فاضية مؤقتًا. قوللي هنحط فيها إيه وأنا أعمله.</div>
+      <div class="co-grid" id="coGrid"></div>
+    </div>
+
+    <div class="card" id="coFormCard" hidden>
+      <div class="card-head">
+        <h2 id="coFormTitle">—</h2>
+        <div class="toolbar">
+          <button type="button" class="btn sm" id="coFormClose" data-i18n-title="invFormCloseTitle" title="إغلاق الفورم">✕</button>
+        </div>
+      </div>
+      <form id="coForm" novalidate autocomplete="off">
+        <div class="grid">
+          <div class="field"><label for="co_empName" data-i18n="coEmpName">اسم الموظف</label><input type="text" id="co_empName"></div>
+          <div class="field"><label for="co_empId" data-i18n="coEmpId">كود الموظف</label><input type="text" id="co_empId" dir="ltr"></div>
+          <div class="field"><label for="co_jobTitle" data-i18n="coJobTitle">المسمى الوظيفي</label><input type="text" id="co_jobTitle"></div>
+          <div class="field"><label for="co_deviceType" data-i18n="coDeviceType">نوع الجهاز</label><input type="text" id="co_deviceType"></div>
+          <div class="field"><label for="co_brand" data-i18n="coBrand">الماركة</label><input type="text" id="co_brand"></div>
+          <div class="field"><label for="co_model" data-i18n="coModel">الموديل</label><input type="text" id="co_model"></div>
+          <div class="field"><label for="co_serial" data-i18n="coSerial">الرقم التسلسلي</label><input type="text" id="co_serial" dir="ltr"></div>
+          <div class="field"><label for="co_cpu" data-i18n="coCpu">المعالج</label><input type="text" id="co_cpu" dir="ltr"></div>
+          <div class="field"><label for="co_ram" data-i18n="coRam">الرام</label><input type="text" id="co_ram" dir="ltr"></div>
+          <div class="field"><label for="co_storage" data-i18n="coStorage">التخزين</label><input type="text" id="co_storage" dir="ltr"></div>
+          <div class="field"><label for="co_date" data-i18n="coDate">تاريخ التسليم</label><input type="text" id="co_date" placeholder="DD/MM/YYYY" dir="ltr"></div>
+          <div class="field span2"><label for="co_notes" data-i18n="coNotes">ملاحظات</label><input type="text" id="co_notes"></div>
+        </div>
+      </form>
+      <div class="actions">
+        <button type="button" class="btn primary" id="coPrint" data-i18n="coPrint">طباعة عهده</button>
+      </div>
     </div>
   </section>
 
@@ -1875,8 +1918,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.37';
-  var BUILD_AT = '2026-12-27 19:31';
+  var BUILD = '2026-12-27.38';
+  var BUILD_AT = '2026-12-27 19:44';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2576,6 +2619,28 @@
     tabMtDash: ['لوحة الصيانات', 'Maintenance dashboard'],
     tabEqDash: ['طباعة عهد الشركات', 'Company custody printing'],
     eqDashSoon: ['الصفحة دي فاضية مؤقتًا. قوللي هنحط فيها إيه وأنا أعمله.', 'This page is intentionally empty for now.'],
+    coHint: ['دوس على شركة تكتب بيانات الجهاز وتطبع عهدها.', 'Pick a company, fill the device data and print its custody.'],
+    coCompanyN: ['شركة {n}', 'Company {n}'],
+    coAddCompany: ['شركة جديدة', 'New company'],
+    coAddAsk: ['اسم الشركة الجديدة؟', 'New company name?'],
+    coRename: ['تغيير اسم الشركة', 'Rename company'],
+    coRenameAsk: ['اسم الشركة', 'Company name'],
+    coEmpName: ['اسم الموظف', 'Employee name'],
+    coEmpId: ['كود الموظف', 'Employee ID'],
+    coJobTitle: ['المسمى الوظيفي', 'Job title'],
+    coDeviceType: ['نوع الجهاز', 'Device type'],
+    coBrand: ['الماركة', 'Brand'],
+    coModel: ['الموديل', 'Model'],
+    coSerial: ['الرقم التسلسلي', 'Serial number'],
+    coCpu: ['المعالج', 'CPU'],
+    coRam: ['الرام', 'RAM'],
+    coStorage: ['التخزين', 'Storage'],
+    coDate: ['تاريخ التسليم', 'Delivery date'],
+    coNotes: ['ملاحظات', 'Notes'],
+    coPrint: ['طباعة عهده', 'Print custody'],
+    coDocTitle: ['عهد استلام جهاز', 'Device custody form'],
+    coSignEmployee: ['توقيع الموظف', 'Employee signature'],
+    coSignCompany: ['توقيع الشركة', 'Company signature'],
     mdKpiMonth: ['صيانات الشهر', 'Maintenance this month'],
     mdKpiMonthSub: ['مسجلة في الشهر المختار', 'Recorded in the selected month'],
     mdKpiDevices: ['أجهزة اتصانت عليها', 'Devices serviced'],
@@ -4453,6 +4518,156 @@
     });
     return b;
   }
+  /* ---------- طباعة عهد الشركات ---------- */
+  var KEY_CPRINT_CO = 'it_helpdesk_cprint_companies_v1';
+  var KEY_CPRINT_DATA = 'it_helpdesk_cprint_data_v1';
+  var CO_FIELDS = ['empName', 'empId', 'jobTitle', 'deviceType', 'brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'date', 'notes'];
+  var CO_LABEL = {
+    empName: 'coEmpName', empId: 'coEmpId', jobTitle: 'coJobTitle', deviceType: 'coDeviceType',
+    brand: 'coBrand', model: 'coModel', serial: 'coSerial', cpu: 'coCpu', ram: 'coRam',
+    storage: 'coStorage', date: 'coDate', notes: 'coNotes'
+  };
+  var coOpenId = null;
+  var CO_ICON = '<svg class="co-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 21v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h1.5M13.5 10H15M9 13h1.5M13.5 13H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  function coList() {
+    var l = readKey(KEY_CPRINT_CO);
+    return Array.isArray(l) ? l : [];
+  }
+  function coSaveList(l) { writeKey(KEY_CPRINT_CO, l); }
+  function coData() {
+    var o = readObj(KEY_CPRINT_DATA);
+    return (o && typeof o === 'object') ? o : {};
+  }
+  function coDataFor(id) {
+    var all = coData();
+    return (all[id] && typeof all[id] === 'object') ? all[id] : {};
+  }
+  function coSetField(id, key, val) {
+    var all = coData();
+    if (!all[id]) all[id] = {};
+    all[id][key] = val;
+    writeKey(KEY_CPRINT_DATA, all);
+  }
+  function renderCoGrid() {
+    var host = $('coGrid');
+    if (!host) return;
+    host.textContent = '';
+    var list = coList();
+    if (!list.length) {
+      /* أربع خانات مبدئية لحد ما يسمّي الشركات */
+      list = [1, 2, 3, 4].map(function (n) { return { id: genId(), name: T('coCompanyN', { n: String(n) }) }; });
+      coSaveList(list);
+    }
+    list.forEach(function (co) {
+      var b = el('button', 'co-tile');
+      b.type = 'button';
+      b.setAttribute('data-co', co.id);
+      b.innerHTML = CO_ICON;
+      b.appendChild(el('div', 'co-name', co.name || '—'));
+      var ed = el('span', 'co-edit', '✎');
+      ed.setAttribute('role', 'button');
+      ed.setAttribute('tabindex', '0');
+      ed.setAttribute('data-i18n-title', 'coRename');
+      ed.title = T('coRename');
+      ed.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var nm = window.prompt(T('coRenameAsk'), co.name || '');
+        if (nm === null) return;
+        nm = str(nm).trim();
+        if (!nm) return;
+        var l = coList();
+        l.forEach(function (x) { if (x.id === co.id) x.name = nm; });
+        coSaveList(l);
+        renderCoGrid();
+      });
+      b.appendChild(ed);
+      b.addEventListener('click', function () { openCoForm(co.id); });
+      host.appendChild(b);
+    });
+    var add = el('button', 'co-tile co-add');
+    add.type = 'button';
+    add.innerHTML = '<span class="co-plus">+</span>';
+    add.appendChild(el('div', 'co-name', T('coAddCompany')));
+    add.addEventListener('click', function () {
+      var nm = window.prompt(T('coAddAsk'), '');
+      if (nm === null) return;
+      nm = str(nm).trim();
+      if (!nm) return;
+      var l = coList();
+      l.push({ id: genId(), name: nm });
+      coSaveList(l);
+      renderCoGrid();
+    });
+    host.appendChild(add);
+  }
+  function openCoForm(id) {
+    var co = null;
+    coList().forEach(function (x) { if (x.id === id) co = x; });
+    if (!co) return;
+    coOpenId = id;
+    $('coFormTitle').textContent = co.name || T('tabEqDash');
+    var d = coDataFor(id);
+    CO_FIELDS.forEach(function (k) {
+      var inp = $('co_' + k);
+      if (inp) inp.value = (k === 'date') ? fmtDate(d[k] || '') : (d[k] || '');
+    });
+    $('coFormCard').hidden = false;
+    try { $('coFormCard').scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
+  }
+  function bindCoForm() {
+    if (!$('coForm')) return;
+    CO_FIELDS.forEach(function (k) {
+      var inp = $('co_' + k);
+      if (!inp) return;
+      inp.addEventListener('input', function () {
+        if (!coOpenId) return;
+        coSetField(coOpenId, k, str(inp.value).trim());
+      });
+    });
+    $('coFormClose').addEventListener('click', function () {
+      $('coFormCard').hidden = true;
+      coOpenId = null;
+    });
+    $('coPrint').addEventListener('click', function () { printCoCustody(); });
+  }
+  function coEsc(t) {
+    return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function printCoCustody() {
+    if (!coOpenId) return;
+    var co = null;
+    coList().forEach(function (x) { if (x.id === coOpenId) co = x; });
+    var d = coDataFor(coOpenId);
+    var rows = '';
+    CO_FIELDS.forEach(function (k) {
+      var v = (k === 'date') ? fmtDate(d[k] || '') : str(d[k] || '');
+      if (!v) return;
+      rows += '<tr><th>' + coEsc(T(CO_LABEL[k])) + '</th><td>' + coEsc(v) + '</td></tr>';
+    });
+    var doc = '<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' +
+      coEsc((co && co.name) || '') + ' - ' + coEsc(T('coDocTitle')) + '</title><style>' +
+      '@page{size:A4;margin:18mm}body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#111;margin:0}' +
+      'h1{font-size:20pt;margin:0 0 4px} .sub{color:#555;font-size:11pt;margin-bottom:16px}' +
+      'table{width:100%;border-collapse:collapse;font-size:11.5pt} th,td{border:1px solid #444;padding:8px 10px;text-align:right;vertical-align:top}' +
+      'th{width:38%;background:#f2f2f2;font-weight:700} .sign{display:flex;justify-content:space-between;margin-top:38px;font-size:11pt}' +
+      '.sign div{width:45%;border-top:1px solid #333;padding-top:6px;text-align:center}' +
+      '</style></head><body><h1>' + coEsc(T('coDocTitle')) + '</h1><div class="sub">' + coEsc((co && co.name) || '') + '</div>' +
+      '<table>' + rows + '</table>' +
+      '<div class="sign"><div>' + coEsc(T('coSignEmployee')) + '</div><div>' + coEsc(T('coSignCompany')) + '</div></div>' +
+      '</body></html>';
+    var fr = document.createElement('iframe');
+    fr.style.position = 'fixed';
+    fr.style.left = '-9999px';
+    fr.style.width = '0';
+    fr.style.height = '0';
+    fr.onload = function () {
+      try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { /* ignore */ }
+    };
+    fr.srcdoc = doc;
+    document.body.appendChild(fr);
+  }
+
   /* ---------- بروفايل المستخدم والإعدادات ---------- */
   var KEY_PROFILE = 'it_helpdesk_profile_v1';
   var myProfile = null;
@@ -8838,6 +9053,7 @@
     if (activeTab === 'suppliers') renderSuppliers();
     if (activeTab === 'maintenance') renderMaintenance();
     if (activeTab === 'mtdash') renderMtDash();
+    if (activeTab === 'eqdash') renderCoGrid();
   }
 
   function renderAll() {
@@ -9314,6 +9530,7 @@
     /* النسخ الاحتياطي */
     if ($('navUserBtn')) $('navUserBtn').addEventListener('click', function () { setNavOpen(false); openProfile(); });
     if ($('navSettingsBtn')) $('navSettingsBtn').addEventListener('click', function () { setNavOpen(false); openSettings(); });
+    bindCoForm();
     $('btnExport').addEventListener('click', exportBackup);
     $('btnImport').addEventListener('click', function () { $('importFile').click(); });
     $('importFile').addEventListener('change', function () {
