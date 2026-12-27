@@ -995,12 +995,22 @@
       <form id="mtForm" novalidate autocomplete="off">
         <div class="grid">
           <div class="field">
-            <label for="mtEmployee"><span data-i18n="cEmployee">اسم الموظف</span> <span class="req">*</span></label>
+            <label for="mtEmployee" data-i18n="cEmployee">اسم الموظف</label>
             <input type="text" id="mtEmployee" data-combo="tuser" autocomplete="off">
           </div>
           <div class="field">
             <label for="mtEmpId" data-i18n="cEmpId">كود الموظف (Emp ID)</label>
             <input type="text" id="mtEmpId" dir="ltr">
+          </div>
+          <div class="field">
+            <label for="mtCompany"><span data-i18n="thCompany">الشركة</span> <span class="req">*</span></label>
+            <input type="text" id="mtCompany" data-combo="ccompany" autocomplete="off">
+            <div class="field-err" id="mtCompanyErr" role="alert" hidden></div>
+          </div>
+          <div class="field">
+            <label for="mtDepartment"><span data-i18n="cDepartment">القسم</span> <span class="req">*</span></label>
+            <input type="text" id="mtDepartment" data-combo="cdepartment" autocomplete="off">
+            <div class="field-err" id="mtDepartmentErr" role="alert" hidden></div>
           </div>
           <div class="field">
             <label for="mtDevice" data-i18n="mtDevice">الجهاز</label>
@@ -1775,8 +1785,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.11';
-  var BUILD_AT = '2026-12-27 14:44';
+  var BUILD = '2026-12-27.12';
+  var BUILD_AT = '2026-12-27 14:55';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2505,6 +2515,9 @@
     mtEmptyFiltered: ['مفيش نتائج مطابقة للبحث.', 'No records match the search.'],
     mtSaved: ['تم تسجيل الصيانة.', 'Maintenance saved.'],
     errMtEmp: ['اختار الموظف الأول.', 'Pick the employee first.'],
+    errMtCompany: ['الشركة مطلوبة: اختار الشركة قبل الحفظ.', 'Company is required: pick it before saving.'],
+    errMtDept: ['القسم مطلوب: اكتب القسم قبل الحفظ.', 'Department is required: enter it before saving.'],
+    errMtReq: ['الشركة والقسم مطلوبين.', 'Company and department are required.'],
     confirmDelMt: ['تأكيد حذف سجل الصيانة؟', 'Delete this maintenance record?'],
     supName: ['اسم المورد', 'Supplier name'],
     supPhone: ['التليفون', 'Phone'],
@@ -7059,15 +7072,17 @@
   function sanitizeMaint(r) {
     if (!r || typeof r !== 'object') return null;
     var emp = str(r.employee).trim();
-    if (!emp) return null;
     var tv = str(r.type);
     if (!findIn(MT_TYPES, tv)) tv = 'periodic';
     return {
       id: str(r.id) || genId(),
       employee: emp,
       empId: str(r.empId).trim(),
+      company: str(r.company).trim(),
+      department: str(r.department).trim(),
       device: str(r.device).trim(),
       type: tv,
+      requestDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.requestDate)) ? str(r.requestDate) : '',
       date: /^\d{4}-\d{2}-\d{2}$/.test(str(r.date)) ? str(r.date) : todayStr(),
       nextDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.nextDate)) ? str(r.nextDate) : '',
       work: str(r.work).trim(),
@@ -7078,7 +7093,7 @@
   }
 
   function mtHay(r) {
-    return norm([r.employee, r.empId, r.device, mtTypeLabel(r.type), r.work, r.notes].join(' '));
+    return norm([r.employee, r.empId, r.company, r.department, r.device, mtTypeLabel(r.type), r.work, r.notes].join(' '));
   }
 
   /* أجهزة الموظف: عهده + أصول الحصر المسجلة باسمه */
@@ -7136,6 +7151,11 @@
       if (norm(employees[i].name).trim() === norm(name).trim()) { emp = employees[i]; break; }
     }
     $('mtEmpId').value = emp ? str(emp.empId) : '';
+    /* الشركة والقسم بيتملوا من الموظف المختار، ويفضلوا قابلين للتعديل */
+    if (emp) {
+      $('mtCompany').value = str(emp.company);
+      $('mtDepartment').value = str(emp.department);
+    }
     fillMtDevices(name, '');
   }
 
@@ -7300,7 +7320,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('mtDevice'), T('mtType'), T('mtWork'), T('mtNext'), T('mtCost'), T('thActions')].forEach(function (h) {
+    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('thCompany'), T('cDepartment'), T('mtDevice'), T('mtType'), T('mtWork'), T('mtNext'), T('mtCost'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -7314,6 +7334,8 @@
       tdE.appendChild(el('div', 'emp-name', r.employee));
       if (r.empId) tdE.appendChild(el('div', 'sub-line', r.empId));
       tr.appendChild(tdE);
+      tr.appendChild(tdText(r.company, 'nowrap'));
+      tr.appendChild(tdText(r.department, 'nowrap'));
       tr.appendChild(tdClip(r.device));
       var tdT = document.createElement('td');
       tdT.className = 'nowrap';
@@ -7351,6 +7373,10 @@
     editingMtId = null;
     $('mtEmployee').value = '';
     $('mtEmpId').value = '';
+    $('mtCompany').value = '';
+    $('mtDepartment').value = '';
+    if ($('mtCompanyErr')) $('mtCompanyErr').hidden = true;
+    if ($('mtDepartmentErr')) $('mtDepartmentErr').hidden = true;
     fillMtDevices('', '');
     $('mtType').value = 'periodic';
     $('mtRequestDate').value = todayStr();
@@ -7372,6 +7398,10 @@
     editingMtId = id;
     $('mtEmployee').value = r.employee || '';
     $('mtEmpId').value = r.empId || '';
+    $('mtCompany').value = r.company || '';
+    $('mtDepartment').value = r.department || '';
+    if ($('mtCompanyErr')) $('mtCompanyErr').hidden = true;
+    if ($('mtDepartmentErr')) $('mtDepartmentErr').hidden = true;
     fillMtDevices(r.employee || '', r.device || '');
     $('mtType').value = r.type || 'periodic';
     $('mtRequestDate').value = str(r.requestDate);
@@ -7390,11 +7420,26 @@
   function saveMt(e) {
     if (readOnly()) { readOnlyNotice(); return; }
     if (e) e.preventDefault();
+    if (typeof commitAllCombos === 'function') commitAllCombos();
+    /* اسم الموظف اختياري، والشركة والقسم إجباريين */
     var emp = str($('mtEmployee').value).trim();
-    if (!emp) { $('mtError').textContent = T('errMtEmp'); $('mtEmployee').focus(); return; }
+    var company = str($('mtCompany').value).trim();
+    var department = str($('mtDepartment').value).trim();
+    var bad = false;
+    if ($('mtCompanyErr')) { $('mtCompanyErr').hidden = !!company; if (!company) $('mtCompanyErr').textContent = T('errMtCompany'); }
+    if ($('mtDepartmentErr')) { $('mtDepartmentErr').hidden = !!department; if (!department) $('mtDepartmentErr').textContent = T('errMtDept'); }
+    if (!company || !department) bad = true;
+    if (bad) {
+      $('mtError').textContent = T('errMtReq');
+      if (!company) $('mtCompany').focus(); else $('mtDepartment').focus();
+      return;
+    }
+    $('mtError').textContent = '';
     var data = {
       employee: emp,
       empId: str($('mtEmpId').value).trim(),
+      company: company,
+      department: department,
       device: str($('mtDevice').value).trim(),
       type: $('mtType').value,
       requestDate: /^\d{4}-\d{2}-\d{2}$/.test($('mtRequestDate').value) ? $('mtRequestDate').value : '',
