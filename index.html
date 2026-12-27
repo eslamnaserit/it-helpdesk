@@ -871,7 +871,7 @@
           </div>
           <div class="field">
             <label for="fDevice" data-i18n="fDevice">الجهاز / الأصل</label>
-            <input type="text" id="fDevice" data-i18n-ph="phDevice" placeholder="مثال: PC-ACC-014">
+            <select id="fDevice"></select>
           </div>
           <div class="field span3">
             <label for="fDesc"><span data-i18n="fDesc">وصف المشكلة</span> <span class="req">*</span></label>
@@ -2386,6 +2386,10 @@
     fUser: ['اسم المستخدم', 'User name'],
     fDept: ['القسم', 'Department'],
     fDevice: ['الجهاز / الأصل', 'Device / asset'],
+    devGroupServices: ['خدمات', 'Services'],
+    devGroupKinds: ['أنواع الأجهزة', 'Device types'],
+    devGroupAssets: ['أصول الحصر', 'Inventory assets'],
+    devGroupOther: ['قيم تانية', 'Other values'],
     fDesc: ['وصف المشكلة', 'Problem description'],
     fCategory: ['التصنيف', 'Category'],
     fPriority: ['الأولوية', 'Priority'],
@@ -2571,7 +2575,9 @@
     var selIds = ['fCategory', 'fPriority', 'fStatus', 'qStatus', 'qPriority'];
     var selVals = {};
     selIds.forEach(function (id) { selVals[id] = $(id).value; });
+    var devVal = $('fDevice').value;
     fillCategorySelect($('fCategory'), false);
+    fillDeviceSelect($('fDevice'), devVal);
     fillSelect($('fPriority'), PRIORITIES, false);
     fillSelect($('fStatus'), TICKET_STATUSES, false);
     fillSelect($('qStatus'), TICKET_STATUSES, true, T('all'));
@@ -2648,6 +2654,60 @@
       o2.value = c; o2.textContent = catLabel(c);
       sel.appendChild(o2);
     });
+  }
+
+  /* قايمة الجهاز / الأصل في التذكرة: خدمات + أنواع أجهزة + أصول الحصر */
+  var TICKET_DEVICE_SERVICES = ['ميل رسمي', 'واتساب'];
+  var TICKET_DEVICE_KINDS = ['لاب توب', 'كمبيوتر', 'شاشة', 'طابعة', 'سكانر', 'راوتر', 'شبكة / إنترنت', 'كيبورد', 'ماوس', 'موبايل', 'تابلت'];
+
+  function deviceAssetLabels() {
+    var out = [];
+    (typeof inventory !== 'undefined' ? inventory : []).forEach(function (it) {
+      var name = [str(it.brand), str(it.model)].filter(Boolean).join(' ').trim();
+      var serial = str(it.serial).trim();
+      var label = name && serial ? (name + ' — ' + serial) : (name || serial);
+      if (label) out.push(label);
+    });
+    return out;
+  }
+
+  function fillDeviceSelect(sel, value) {
+    if (!sel) return;
+    var cur = str(value === undefined || value === null ? sel.value : value).trim();
+    var assets = deviceAssetLabels();
+    sel.textContent = '';
+    var o0 = document.createElement('option');
+    o0.value = '';
+    o0.textContent = '—';
+    sel.appendChild(o0);
+
+    function addGroup(label, items) {
+      if (!items.length) return;
+      var g = document.createElement('optgroup');
+      g.label = label;
+      items.forEach(function (v) {
+        var o = document.createElement('option');
+        o.value = v;
+        o.textContent = v;
+        g.appendChild(o);
+      });
+      sel.appendChild(g);
+    }
+
+    var used = [];
+    tickets.forEach(function (t) {
+      var v = str(t.device).trim();
+      if (v && used.indexOf(v) < 0) used.push(v);
+    });
+    var known = TICKET_DEVICE_SERVICES.concat(TICKET_DEVICE_KINDS, assets);
+    var extras = used.filter(function (v) { return known.indexOf(v) < 0; });
+    if (cur && known.indexOf(cur) < 0 && extras.indexOf(cur) < 0) extras.push(cur);
+
+    addGroup(T('devGroupServices'), TICKET_DEVICE_SERVICES);
+    addGroup(T('devGroupKinds'), TICKET_DEVICE_KINDS);
+    addGroup(T('devGroupAssets'), assets);
+    addGroup(T('devGroupOther'), extras);
+    sel.value = cur;
   }
   function fillKeep(sel, values, allLabel) {
     var prev = sel.value || 'all';
@@ -5959,6 +6019,7 @@
     $('fResolved').value = '';
     $('fResolved').disabled = true;
     $('ticketFormTitle').textContent = T('ticketFormAdd');
+    fillDeviceSelect($('fDevice'), '');
     $('ticketSubmit').textContent = T('ticketSubmitAdd');
     $('ticketCancel').hidden = false;
     $('ticketCard').classList.remove('editing');
@@ -6012,6 +6073,7 @@
     $('fJobTitle').value = str(t.jobTitle);
     $('fLocation').value = str(t.location);
     $('fDevice').value = str(t.device);
+    fillDeviceSelect($('fDevice'), str(t.device));
     $('fDesc').value = str(t.description);
     $('fCategory').value = CATEGORIES.indexOf(t.category) >= 0 ? t.category : 'أخرى';
     $('fPriority').value = findIn(PRIORITIES, t.priority) ? t.priority : 'medium';
@@ -6980,6 +7042,7 @@
 
 
     fillCategorySelect($('fCategory'), false);
+    fillDeviceSelect($('fDevice'), '');
     fillSelect($('fPriority'), PRIORITIES, false);
     fillSelect($('fStatus'), TICKET_STATUSES, false);
     fillSelect($('qStatus'), TICKET_STATUSES, true, T('all'));
