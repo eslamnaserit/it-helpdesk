@@ -241,6 +241,20 @@
   .cell-clip { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .note-clip { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: help; }
   .row-actions { display: flex; gap: 6px; white-space: nowrap; }
+  .act-menu-btn { font-size: 17px; line-height: 1; font-weight: 800; padding: 1px 10px 5px; letter-spacing: 1px; }
+  .act-menu {
+    position: fixed; z-index: 3500; min-width: 178px;
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 5px; box-shadow: 0 14px 34px rgba(0, 0, 0, .6);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .act-menu-item {
+    text-align: start; background: transparent; border: 0; color: var(--text);
+    font: inherit; font-size: 13.5px; padding: 8px 10px; border-radius: 7px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .act-menu-item:hover, .act-menu-item:focus-visible { background: rgba(255, 255, 255, .08); }
+  .act-menu-item.danger { color: var(--red); }
   .sub-line { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
   .empty {
     text-align: center; color: var(--muted); padding: 34px 16px;
@@ -2744,6 +2758,7 @@
     invThCount: ['الأصول', 'Assets'],
     actTransfer: ['نقل', 'Transfer'],
     actToStock: ['إلى المخزن', 'To stock'],
+    actMenu: ['الإجراءات', 'Actions'],
     confirmToStock: ['هتنقل الجهاز من الموظف للمخزن؟ هيتشال من الحصر ويظهر في المخزن.', 'Move this device from the employee to stock? It leaves inventory and shows in stock.'],
     toStockDone: ['اتنقل للمخزن ({n})', 'Moved to stock ({n})'],
     stockFrom: ['كان مع', 'Was with'],
@@ -3936,14 +3951,10 @@
 
     var tdAct = el('td', 'act-cell');
     var acts = el('div', 'row-actions');
-    var bEdit = el('button', 'btn sm mut', T('actEdit'));
-    bEdit.type = 'button';
-    bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); openEmpModal(e.id); });
-    var bDel = el('button', 'btn sm danger mut', T('actDelete'));
-    bDel.type = 'button';
-    bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteEmployee(e.id); });
-    acts.appendChild(bEdit);
-    acts.appendChild(bDel);
+    acts.appendChild(actMenuBtn([
+      { label: T('actEdit'), onSelect: function () { openEmpModal(e.id); } },
+      { label: T('actDelete'), danger: true, onSelect: function () { deleteEmployee(e.id); } }
+    ]));
     tdAct.appendChild(acts);
     tr.appendChild(tdAct);
 
@@ -4018,22 +4029,13 @@
 
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
-      var bEdit = el('button', 'btn sm mut', T('actEdit'));
-      bEdit.type = 'button';
-      bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); openItemModal(e.id, it.id); });
-      var bTr = el('button', 'btn sm mut', '⇄ ' + T('actTransfer'));
-      bTr.type = 'button';
-      bTr.addEventListener('click', function (ev) { ev.stopPropagation(); openTransferModal('item', { empId: e.id, itemId: it.id }, bTr); });
-      var bSt = el('button', 'btn sm mut', '⤓ ' + T('actToStock'));
-      bSt.type = 'button';
-      bSt.addEventListener('click', function (ev) { ev.stopPropagation(); moveItemToStock(e.id, it.id); });
-      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
-      bDel.type = 'button';
-      bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteItem(e.id, it.id); });
-      acts.appendChild(bEdit);
-      acts.appendChild(bTr);
-      acts.appendChild(bSt);
-      acts.appendChild(bDel);
+      var mBtn = actMenuBtn([
+        { label: T('actEdit'), onSelect: function () { openItemModal(e.id, it.id); } },
+        { label: '⇄ ' + T('actTransfer'), onSelect: function () { openTransferModal('item', { empId: e.id, itemId: it.id }, mBtn); } },
+        { label: '⤓ ' + T('actToStock'), onSelect: function () { moveItemToStock(e.id, it.id); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deleteItem(e.id, it.id); } }
+      ]);
+      acts.appendChild(mBtn);
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
       tbody.appendChild(tr);
@@ -5529,26 +5531,13 @@
       tr.appendChild(tdText(r.locationDetail, 'nowrap'));
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
-      var bDet = el('button', 'btn sm', T('actDetails'));
-      bDet.type = 'button';
-      bDet.addEventListener('click', function (ev) { ev.stopPropagation(); openInvDetails(r.id); });
-      var bEdit = el('button', 'btn sm mut', T('actEdit'));
-      bEdit.type = 'button';
-      bEdit.addEventListener('click', function (ev) { ev.stopPropagation(); editInv(r.id); });
-      if (r.linkedParentId) {
-        var lp = invParentOf(r);
-        if (lp) bEdit.title = T('invLinkedEditNote', { p: invParentLabel(lp) });
-      }
-      var bTr = el('button', 'btn sm mut', '⇄ ' + T('actTransfer'));
-      bTr.type = 'button';
-      bTr.addEventListener('click', function (ev) { ev.stopPropagation(); openTransferModal('asset', { assetId: r.id }, bTr); });
-      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
-      bDel.type = 'button';
-      bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteInv(r.id); });
-      acts.appendChild(bDet);
-      acts.appendChild(bEdit);
-      acts.appendChild(bTr);
-      acts.appendChild(bDel);
+      var mBtn = actMenuBtn([
+        { label: T('actDetails'), onSelect: function () { openInvDetails(r.id); } },
+        { label: T('actEdit'), onSelect: function () { editInv(r.id); } },
+        { label: '⇄ ' + T('actTransfer'), onSelect: function () { openTransferModal('asset', { assetId: r.id }, mBtn); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deleteInv(r.id); } }
+      ]);
+      acts.appendChild(mBtn);
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
       tbody.appendChild(tr);
@@ -5596,17 +5585,12 @@
         tr.appendChild(tdCount);
         var tdAct = el('td', 'act-cell');
         var acts = el('div', 'row-actions');
-        var bAdd = el('button', 'btn sm mut', T('invAddAssetShort'));
-        bAdd.type = 'button';
-        bAdd.addEventListener('click', function (ev) { ev.stopPropagation(); addAssetForEmployee(g); });
+        var gItems = [];
         if (!g.none) {
-          var bEmp = el('button', 'btn sm mut', T('actEditEmp'));
-          bEmp.type = 'button';
-          bEmp.title = T('invEditEmpHint');
-          bEmp.addEventListener('click', function (ev) { ev.stopPropagation(); openInvEmpEditor(g, bEmp); });
-          acts.appendChild(bEmp);
+          gItems.push({ label: T('actEditEmp'), onSelect: function () { openInvEmpEditor(g, acts); } });
         }
-        acts.appendChild(bAdd);
+        gItems.push({ label: T('invAddAssetShort'), onSelect: function () { addAssetForEmployee(g); } });
+        acts.appendChild(actMenuBtn(gItems));
         tdAct.appendChild(acts);
         tr.appendChild(tdAct);
         tr.addEventListener('click', function (ev) {
@@ -5714,32 +5698,18 @@
 
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
-      var bDet = el('button', 'btn sm', T('actDetails'));
-      bDet.type = 'button';
-      bDet.addEventListener('click', function () { stockMode ? openStockDetails(r.id) : openInvDetails(r.id); });
-      var bEdit = el('button', 'btn sm mut', T('actEdit'));
-      bEdit.type = 'button';
-      bEdit.addEventListener('click', function () { stockMode ? startEditStock(r.id) : editInv(r.id); });
-      if (!stockMode && r.linkedParentId) {
-        var lp = invParentOf(r);
-        if (lp) bEdit.title = T('invLinkedEditNote', { p: invParentLabel(lp) });
-      }
-      acts.appendChild(bDet);
-      acts.appendChild(bEdit);
+      var mBtn = null;
+      var mItems = [
+        { label: T('actDetails'), onSelect: function () { stockMode ? openStockDetails(r.id) : openInvDetails(r.id); } },
+        { label: T('actEdit'), onSelect: function () { stockMode ? startEditStock(r.id) : editInv(r.id); } }
+      ];
       if (!stockMode) {
-        var bTr = el('button', 'btn sm mut', '⇄ ' + T('actTransfer'));
-        bTr.type = 'button';
-        bTr.addEventListener('click', function () { openTransferModal('asset', { assetId: r.id }, bTr); });
-        acts.appendChild(bTr);
-        var bSt = el('button', 'btn sm mut', '⤓ ' + T('actToStock'));
-        bSt.type = 'button';
-        bSt.addEventListener('click', function () { moveInvToStock(r.id); });
-        acts.appendChild(bSt);
+        mItems.push({ label: '⇄ ' + T('actTransfer'), onSelect: function () { openTransferModal('asset', { assetId: r.id }, mBtn); } });
+        mItems.push({ label: '⤓ ' + T('actToStock'), onSelect: function () { moveInvToStock(r.id); } });
       }
-      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
-      bDel.type = 'button';
-      bDel.addEventListener('click', function () { stockMode ? deleteStock(r.id) : deleteInv(r.id); });
-      acts.appendChild(bDel);
+      mItems.push({ label: T('actDelete'), danger: true, onSelect: function () { stockMode ? deleteStock(r.id) : deleteInv(r.id); } });
+      mBtn = actMenuBtn(mItems);
+      acts.appendChild(mBtn);
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
       return tr;
@@ -5959,6 +5929,71 @@
       setInvFormOpen(false);
       flashNotice('stockCount', T('stockSavedNotice'));
     }
+  }
+
+  /* ---------- قايمة إجراءات الصف (⋮) ---------- */
+  var actMenuEl = null, actMenuOwner = null;
+  function onActMenuOutside(ev) {
+    if (!actMenuEl) return;
+    if (actMenuEl.contains(ev.target)) return;
+    if (actMenuOwner && actMenuOwner.contains(ev.target)) return;
+    closeActMenu();
+  }
+  function closeActMenu() {
+    if (!actMenuEl) return;
+    actMenuEl.parentNode.removeChild(actMenuEl);
+    actMenuEl = null;
+    actMenuOwner = null;
+    document.removeEventListener('mousedown', onActMenuOutside, true);
+    window.removeEventListener('resize', closeActMenu);
+    window.removeEventListener('scroll', closeActMenu, true);
+  }
+  function openActMenu(btn, items) {
+    var same = actMenuEl && actMenuOwner === btn;
+    closeActMenu();
+    if (same) return;
+    var m = el('div', 'act-menu');
+    m.setAttribute('role', 'menu');
+    items.forEach(function (it) {
+      var b = el('button', 'act-menu-item' + (it.danger ? ' danger' : ''), it.label);
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        closeActMenu();
+        it.onSelect();
+      });
+      m.appendChild(b);
+    });
+    m.style.visibility = 'hidden';
+    document.body.appendChild(m);
+    var r = btn.getBoundingClientRect();
+    var mr = m.getBoundingClientRect();
+    var top = r.bottom + 6;
+    if (top + mr.height > window.innerHeight - 8) top = Math.max(8, r.top - mr.height - 6);
+    var left = r.left;
+    if (left + mr.width > window.innerWidth - 8) left = window.innerWidth - mr.width - 8;
+    if (left < 8) left = 8;
+    m.style.top = Math.round(top) + 'px';
+    m.style.left = Math.round(left) + 'px';
+    m.style.visibility = '';
+    actMenuEl = m;
+    actMenuOwner = btn;
+    document.addEventListener('mousedown', onActMenuOutside, true);
+    window.addEventListener('resize', closeActMenu);
+    window.addEventListener('scroll', closeActMenu, true);
+  }
+  function actMenuBtn(items) {
+    var b = el('button', 'btn sm act-menu-btn', '\u22ee');
+    b.type = 'button';
+    b.setAttribute('aria-haspopup', 'menu');
+    b.setAttribute('aria-label', T('actMenu'));
+    b.title = T('actMenu');
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      openActMenu(b, items);
+    });
+    return b;
   }
 
   /* آخر نقل للمخزن: بيرجع {from, at} لو البند اتنقل من موظف للمخزن */
@@ -6538,18 +6573,11 @@
 
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
-      var bDet = el('button', 'btn sm', T('actDetails'));
-      bDet.type = 'button';
-      bDet.addEventListener('click', function () { openTicketDetails(t.id); });
-      var bEdit = el('button', 'btn sm mut', T('actEdit'));
-      bEdit.type = 'button';
-      bEdit.addEventListener('click', function () { startEditTicket(t.id); });
-      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
-      bDel.type = 'button';
-      bDel.addEventListener('click', function () { deleteTicket(t.id); });
-      acts.appendChild(bDet);
-      acts.appendChild(bEdit);
-      acts.appendChild(bDel);
+      acts.appendChild(actMenuBtn([
+        { label: T('actDetails'), onSelect: function () { openTicketDetails(t.id); } },
+        { label: T('actEdit'), onSelect: function () { startEditTicket(t.id); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deleteTicket(t.id); } }
+      ]));
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
 
@@ -6866,14 +6894,10 @@
       tr.appendChild(tdText(s.notes));
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
-      var bEdit = el('button', 'btn sm mut', T('actEdit'));
-      bEdit.type = 'button';
-      bEdit.addEventListener('click', function () { startEditSup(s.id); });
-      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
-      bDel.type = 'button';
-      bDel.addEventListener('click', function () { deleteSup(s.id); });
-      acts.appendChild(bEdit);
-      acts.appendChild(bDel);
+      acts.appendChild(actMenuBtn([
+        { label: T('actEdit'), onSelect: function () { startEditSup(s.id); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deleteSup(s.id); } }
+      ]));
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
       tbody.appendChild(tr);
@@ -7254,14 +7278,10 @@
       tr.appendChild(tdText(r.cost || '', 'nowrap'));
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
-      var bEdit = el('button', 'btn sm mut', T('actEdit'));
-      bEdit.type = 'button';
-      bEdit.addEventListener('click', function () { startEditMt(r.id); });
-      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
-      bDel.type = 'button';
-      bDel.addEventListener('click', function () { deleteMt(r.id); });
-      acts.appendChild(bEdit);
-      acts.appendChild(bDel);
+      acts.appendChild(actMenuBtn([
+        { label: T('actEdit'), onSelect: function () { startEditMt(r.id); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deleteMt(r.id); } }
+      ]));
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
       tbody.appendChild(tr);
@@ -8258,6 +8278,7 @@
     if ($('navBackdrop')) $('navBackdrop').addEventListener('click', function () { setNavOpen(false); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && $('navDrawer') && $('navDrawer').classList.contains('open')) setNavOpen(false);
+      if (e.key === 'Escape') closeActMenu();
     });
 
     /* العهد */
