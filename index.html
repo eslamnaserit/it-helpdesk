@@ -1053,8 +1053,12 @@
             </div>
           </div>
           <div class="field span3">
-            <label for="mtWork" data-i18n="mtWork">المشكلة وحلها</label>
-            <textarea id="mtWork" style="min-height:80px"></textarea>
+            <label for="mtProblem" data-i18n="mtProblem">المشكلة</label>
+            <textarea id="mtProblem" style="min-height:70px"></textarea>
+          </div>
+          <div class="field span3">
+            <label for="mtSolution" data-i18n="mtSolution">الحل</label>
+            <textarea id="mtSolution" style="min-height:70px"></textarea>
           </div>
           <div class="field">
             <label for="mtCost" data-i18n="mtCost">التكلفة</label>
@@ -1803,8 +1807,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.16';
-  var BUILD_AT = '2026-12-27 15:03';
+  var BUILD = '2026-12-27.17';
+  var BUILD_AT = '2026-12-27 15:06';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2525,10 +2529,11 @@
     mtReqDate: ['تاريخ الطلب', 'Request date'],
     mtDate: ['تاريخ الصيانة', 'Maintenance date'],
     mtNext: ['الصيانة الجاية', 'Next maintenance'],
-    mtWork: ['المشكلة وحلها', 'Problem and solution'],
+    mtProblem: ['المشكلة', 'Problem'],
+    mtSolution: ['الحل', 'Solution'],
     mtCost: ['التكلفة', 'Cost'],
     mtSearch: ['بحث في سجل الصيانة', 'Search the maintenance log'],
-    mtSearchPh: ['ابحث بالموظف أو الجهاز أو المشكلة وحلها...', 'Search by employee, device, problem or solution...'],
+    mtSearchPh: ['ابحث بالموظف أو الجهاز أو المشكلة أو الحل...', 'Search by employee, device, problem or solution...'],
     mtCount: ['المعروض: {shown} من {total}', 'Showing {shown} of {total}'],
     mtEmptyNone: ['مفيش صيانة مسجلة لسه. اضغط «+ تسجيل صيانة» وابدأ.', 'No maintenance recorded yet. Click "+ Record maintenance" to start.'],
     mtEmptyFiltered: ['مفيش نتائج مطابقة للبحث.', 'No records match the search.'],
@@ -7105,6 +7110,8 @@
       requestDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.requestDate)) ? str(r.requestDate) : '',
       date: /^\d{4}-\d{2}-\d{2}$/.test(str(r.date)) ? str(r.date) : todayStr(),
       nextDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.nextDate)) ? str(r.nextDate) : '',
+      problem: str(r.problem).trim() || str(r.work).trim(),
+      solution: str(r.solution).trim(),
       work: str(r.work).trim(),
       cost: str(r.cost).trim(),
       notes: str(r.notes).trim(),
@@ -7113,7 +7120,7 @@
   }
 
   function mtHay(r) {
-    return norm([r.employee, r.empId, r.company, r.department, r.device, mtTypeLabel(r.type), r.work, r.notes].join(' '));
+    return norm([r.employee, r.empId, r.company, r.department, r.device, mtTypeLabel(r.type), r.problem, r.solution, r.work, r.notes].join(' '));
   }
 
   /* أجهزة الموظف: عهده + أصول الحصر المسجلة باسمه */
@@ -7383,7 +7390,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('thCompany'), T('cDepartment'), T('mtDevice'), T('mtType'), T('mtWork'), T('mtNext'), T('mtCost'), T('thActions')].forEach(function (h) {
+    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('thCompany'), T('cDepartment'), T('mtDevice'), T('mtType'), T('mtProblem'), T('mtSolution'), T('mtNext'), T('mtCost'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -7404,7 +7411,8 @@
       tdT.className = 'nowrap';
       tdT.appendChild(el('span', 'badge b-low', mtTypeLabel(r.type)));
       tr.appendChild(tdT);
-      tr.appendChild(tdClip(r.work));
+      tr.appendChild(tdClip(r.problem || r.work));
+      tr.appendChild(tdClip(r.solution));
       tr.appendChild(tdText(r.nextDate ? fmtDate(r.nextDate) : '', 'nowrap'));
       tr.appendChild(tdText(r.cost || '', 'nowrap'));
       var tdAct = document.createElement('td');
@@ -7447,7 +7455,8 @@
     $('mtDate').value = todayStr();
     dateSegSet('mtRequestDate', $('mtRequestDate').value);
     dateSegSet('mtDate', $('mtDate').value);
-    $('mtWork').value = '';
+    if ($('mtProblem')) $('mtProblem').value = '';
+    if ($('mtSolution')) $('mtSolution').value = '';
     $('mtCost').value = '';
     $('mtNotes').value = '';
     $('mtError').textContent = '';
@@ -7480,7 +7489,8 @@
     $('mtDate').value = r.date || todayStr();
     dateSegSet('mtRequestDate', $('mtRequestDate').value);
     dateSegSet('mtDate', $('mtDate').value);
-    $('mtWork').value = r.work || '';
+    if ($('mtProblem')) $('mtProblem').value = r.problem || r.work || '';
+    if ($('mtSolution')) $('mtSolution').value = r.solution || '';
     $('mtCost').value = r.cost || '';
     $('mtNotes').value = r.notes || '';
     $('mtError').textContent = '';
@@ -7524,7 +7534,8 @@
       requestDate: /^\d{4}-\d{2}-\d{2}$/.test($('mtRequestDate').value) ? $('mtRequestDate').value : '',
       date: /^\d{4}-\d{2}-\d{2}$/.test($('mtDate').value) ? $('mtDate').value : todayStr(),
       nextDate: '',
-      work: str($('mtWork').value).trim(),
+      problem: str($('mtProblem').value).trim(),
+      solution: str($('mtSolution').value).trim(),
       cost: str($('mtCost').value).trim(),
       notes: str($('mtNotes').value).trim()
     };
