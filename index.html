@@ -170,6 +170,9 @@
   .toolbar-spacer { flex: 1 1 auto; }
 
   .filters { display: grid; gap: 12px; align-items: end; }
+  .dt-row { display: flex; gap: 8px; align-items: center; }
+  .dt-row .date-seg { flex: 0 0 auto; }
+  .dt-row input[type="text"][id$="Time"] { flex: 1 1 auto; min-width: 76px; max-width: 110px; }
   .filters.f5 { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
   .filters.f6 { grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; }
   .filters.f7 { grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr auto; }
@@ -852,23 +855,29 @@
           <div class="field">
             <label for="fOpened" data-i18n="fOpened">تاريخ الفتح</label>
             <input type="hidden" id="fOpened">
-            <div class="date-seg" data-for="fOpened">
-              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
-              <span class="dsep">/</span>
-              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
-              <span class="dsep">/</span>
-              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            <div class="dt-row">
+              <div class="date-seg" data-for="fOpened">
+                <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+                <span class="dsep">/</span>
+                <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+                <span class="dsep">/</span>
+                <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+              </div>
+              <input type="text" id="fOpenedTime" dir="ltr" maxlength="5" inputmode="numeric" placeholder="HH:MM" data-i18n-title="fOpenedTime" title="وقت الفتح">
             </div>
           </div>
           <div class="field">
             <label for="fResolved" data-i18n="fResolved">تاريخ الحل</label>
             <input type="hidden" id="fResolved">
-            <div class="date-seg" data-for="fResolved">
-              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
-              <span class="dsep">/</span>
-              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
-              <span class="dsep">/</span>
-              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            <div class="dt-row">
+              <div class="date-seg" data-for="fResolved">
+                <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+                <span class="dsep">/</span>
+                <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+                <span class="dsep">/</span>
+                <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+              </div>
+              <input type="text" id="fResolvedTime" dir="ltr" maxlength="5" inputmode="numeric" placeholder="HH:MM" data-i18n-title="fResolvedTime" title="وقت الحل">
             </div>
             <span class="hint" data-i18n="fResolvedHint"></span>
           </div>
@@ -1665,6 +1674,29 @@
     var d = new Date();
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
+  /* الوقت الحالي HH:MM */
+  function nowTimeStr() {
+    var d = new Date();
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  /* تطبيع الوقت: 9:5 / 930 / 09.30 -> 09:05 / 09:30 / 09:30 */
+  function normTime(v) {
+    var t = str(v).trim();
+    if (!t) return '';
+    var m = t.match(/^(\d{1,2})\s*[:.\-]\s*(\d{1,2})$/);
+    if (!m) m = t.match(/^(\d{2})(\d{2})$/);
+    if (!m) return '';
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if (isNaN(h) || isNaN(mi) || h > 23 || mi > 59) return '';
+    return pad(h) + ':' + pad(mi);
+  }
+  /* تاريخ + وقت للعرض */
+  function fmtDateTime(dateStr, timeStr) {
+    var d = fmtDate(dateStr);
+    var t = str(timeStr).trim();
+    if (!t) return d;
+    return d ? (d + ' ' + t) : t;
+  }
   function str(v) { return (v === undefined || v === null) ? '' : String(v); }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -2248,7 +2280,10 @@
     errDatePartial: ['التاريخ ناقص: لازم يوم (خانتين) وشهر (خانتين) وسنة (٤ خانات).', 'The date is incomplete: it needs a 2-digit day, a 2-digit month and a 4-digit year.'],
     cDetails: ['تفاصيل', 'Details'],
     fOpened: ['تاريخ الفتح', 'Opened date'],
+    fOpenedTime: ['وقت الفتح', 'Opened time'],
     fResolved: ['تاريخ الحل', 'Resolved date'],
+    fResolvedTime: ['وقت الحل', 'Resolved time'],
+    errTime: ['الوقت غير صحيح، اكتبه بالشكل HH:MM', 'Invalid time, use HH:MM'],
     fResolvedHint: ['يُملأ تلقائياً عند اختيار «تم الحل»', 'Filled automatically when you choose "Resolved"'],
     fNotes: ['ملاحظات', 'Notes'],
     phDevice: ['مثال: PC-ACC-014', 'e.g. PC-ACC-014'],
@@ -5430,7 +5465,7 @@
   /* ============================================================
      التذاكر
      ============================================================ */
-  var TICKET_FIELDS = ['user', 'empId', 'company', 'dept', 'jobTitle', 'location', 'device', 'category', 'priority', 'status', 'openedDate', 'resolvedDate', 'description', 'notes'];
+  var TICKET_FIELDS = ['user', 'empId', 'company', 'dept', 'jobTitle', 'location', 'device', 'category', 'priority', 'status', 'openedDate', 'openedTime', 'resolvedDate', 'resolvedTime', 'description', 'notes'];
 
   function sanitizeTicket(t) {
     if (!t || typeof t !== 'object') return null;
@@ -5452,7 +5487,9 @@
       priority: findIn(PRIORITIES, t.priority) ? t.priority : 'medium',
       status: status,
       openedDate: /^\d{4}-\d{2}-\d{2}$/.test(str(t.openedDate)) ? t.openedDate : todayStr(),
+      openedTime: normTime(t.openedTime),
       resolvedDate: status === 'resolved' && /^\d{4}-\d{2}-\d{2}$/.test(str(t.resolvedDate)) ? t.resolvedDate : '',
+      resolvedTime: status === 'resolved' ? normTime(t.resolvedTime) : '',
       notes: str(t.notes),
       createdAt: typeof t.createdAt === 'number' ? t.createdAt : Date.now()
     };
@@ -5564,8 +5601,8 @@
       tdSt.appendChild(el('span', 'badge ' + (st ? st.cls : 'b-low'), st ? T(st.tk) : str(t.status)));
       tr.appendChild(tdSt);
 
-      tr.appendChild(tdText(fmtDate(t.openedDate), 'nowrap'));
-      tr.appendChild(tdText(t.resolvedDate ? fmtDate(t.resolvedDate) : '', 'nowrap'));
+      tr.appendChild(tdText(fmtDateTime(t.openedDate, t.openedTime), 'nowrap'));
+      tr.appendChild(tdText(fmtDateTime(t.resolvedDate, t.resolvedTime), 'nowrap'));
 
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
@@ -5599,6 +5636,8 @@
     $('fStatus').value = 'open';
     $('fOpened').value = todayStr();
     dateSegSet('fOpened', $('fOpened').value);
+    if ($('fOpenedTime')) $('fOpenedTime').value = nowTimeStr();
+    if ($('fResolvedTime')) { $('fResolvedTime').value = ''; $('fResolvedTime').disabled = true; }
     dateSegSet('fResolved', '');
     $('fResolved').value = '';
     $('fResolved').disabled = true;
@@ -5612,12 +5651,22 @@
   function onTicketStatusChange() {
     var st = $('fStatus').value;
     var rd = $('fResolved');
+    var rt = $('fResolvedTime');
+    var ot = $('fOpenedTime');
     if (st === 'resolved') {
       rd.disabled = false;
-      if (!rd.value) rd.value = todayStr();
+      if (!rd.value) {
+        var oSt = dateSegState(document.querySelector('.date-seg[data-for="fOpened"]'));
+        rd.value = (oSt && oSt.iso) || todayStr();
+      }
+      if (rt) {
+        rt.disabled = false;
+        if (!rt.value) rt.value = (ot && normTime(ot.value)) || nowTimeStr();
+      }
     } else {
       rd.value = '';
       rd.disabled = true;
+      if (rt) { rt.value = ''; rt.disabled = true; }
     }
   }
 
@@ -5656,6 +5705,8 @@
     onTicketStatusChange();
     $('fResolved').value = t.status === 'resolved' ? str(t.resolvedDate) : '';
     dateSegSet('fResolved', $('fResolved').value);
+    if ($('fOpenedTime')) $('fOpenedTime').value = normTime(t.openedTime);
+    if ($('fResolvedTime')) $('fResolvedTime').value = t.status === 'resolved' ? normTime(t.resolvedTime) : '';
     $('ticketFormTitle').textContent = T('ticketFormEdit');
     $('ticketSubmit').textContent = T('save');
     $('ticketCancel').hidden = false;
@@ -5678,8 +5729,16 @@
     var rSt = dateSegState(document.querySelector('.date-seg[data-for="fResolved"]'));
     if (oSt.state === 'bad' || oSt.state === 'partial') { $('ticketError').textContent = T(oSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
     if (status === 'resolved' && (rSt.state === 'bad' || rSt.state === 'partial')) { $('ticketError').textContent = T(rSt.state === 'bad' ? 'errDate' : 'errDatePartial'); return; }
+    var oRaw = $('fOpenedTime') ? $('fOpenedTime').value.trim() : '';
+    var rRaw = $('fResolvedTime') ? $('fResolvedTime').value.trim() : '';
+    var openedT = normTime(oRaw);
+    var resolvedT = normTime(rRaw);
+    if (oRaw && !openedT) { $('ticketError').textContent = T('errTime'); $('fOpenedTime').focus(); return; }
+    if (rRaw && !resolvedT) { $('ticketError').textContent = T('errTime'); $('fResolvedTime').focus(); return; }
     var opened = oSt.iso || todayStr();
-    var resolved = status === 'resolved' ? (rSt.iso || todayStr()) : '';
+    if (!openedT) openedT = nowTimeStr();
+    var resolved = status === 'resolved' ? (rSt.iso || opened) : '';
+    if (status === 'resolved' && !resolvedT) resolvedT = openedT;
     var data = {
       user: user,
       empId: $('fEmpId').value.trim(),
@@ -5693,7 +5752,9 @@
       priority: $('fPriority').value,
       status: status,
       openedDate: opened,
+      openedTime: openedT,
       resolvedDate: resolved,
+      resolvedTime: status === 'resolved' ? resolvedT : '',
       notes: $('fNotes').value.trim()
     };
     if (editingTicketId) {
@@ -5746,8 +5807,8 @@
     addDetailRow(dl, T('fPriority'), el('span', 'badge ' + (pr ? pr.cls : 'b-low'), pr ? T(pr.tk) : str(t.priority)), false);
     var st = findIn(TICKET_STATUSES, t.status);
     addDetailRow(dl, T('fStatus'), el('span', 'badge ' + (st ? st.cls : 'b-low'), st ? T(st.tk) : str(t.status)), false);
-    addDetailRow(dl, T('fOpened'), fmtDate(t.openedDate), false);
-    addDetailRow(dl, T('fResolved'), t.resolvedDate ? fmtDate(t.resolvedDate) : '', !t.resolvedDate);
+    addDetailRow(dl, T('fOpened'), fmtDateTime(t.openedDate, t.openedTime), false);
+    addDetailRow(dl, T('fResolved'), fmtDateTime(t.resolvedDate, t.resolvedTime), !t.resolvedDate);
     addDetailRow(dl, T('fDesc'), str(t.description), !t.description);
     addDetailRow(dl, T('fNotes'), str(t.notes), !t.notes);
     openRec(T('detailsSub'), str(t.device) || str(t.user) || T('tabTickets'), dl, null);
@@ -5756,12 +5817,12 @@
   function exportTickets() {
     var list = getFilteredTickets();
     var headers = [T('cEmployee'), T('cEmpId'), T('cCompany'), T('cDepartment'), T('cJobTitle'), T('cLocation'),
-      T('fDevice'), T('fCategory'), T('fPriority'), T('fStatus'), T('fOpened'), T('fResolved'), T('fDesc'), T('fNotes')];
+      T('fDevice'), T('fCategory'), T('fPriority'), T('fStatus'), T('fOpened'), T('fOpenedTime'), T('fResolved'), T('fResolvedTime'), T('fDesc'), T('fNotes')];
     var rows = list.map(function (t) {
       var pr = findIn(PRIORITIES, t.priority);
       var st = findIn(TICKET_STATUSES, t.status);
       return [t.user, t.empId, t.company, t.dept, t.jobTitle, t.location, t.device, catLabel(t.category),
-        pr ? T(pr.tk) : str(t.priority), st ? T(st.tk) : str(t.status), fmtDate(t.openedDate), fmtDate(t.resolvedDate), t.description, t.notes];
+        pr ? T(pr.tk) : str(t.priority), st ? T(st.tk) : str(t.status), fmtDate(t.openedDate), str(t.openedTime), fmtDate(t.resolvedDate), str(t.resolvedTime), t.description, t.notes];
     });
     exportXlsx('fileTickets', 'sheetTickets', headers, rows);
   }
