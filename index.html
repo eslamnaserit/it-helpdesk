@@ -98,7 +98,27 @@
   }
   .warn[hidden] { display: none; }
 
-  /* ---------- التبويبات ---------- */
+  /* ---------- التبويبات وقائمة الأقسام ---------- */
+  .nav-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .nav-toggle { display: inline-flex; align-items: center; gap: 8px; }
+  .nav-icon { font-size: 17px; line-height: 1; }
+  .nav-current { color: var(--accent); font-weight: 700; font-size: 15.5px; }
+  .nav-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); z-index: 70; }
+  .nav-drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 86vw;
+    background: var(--card); border-inline-end: 1px solid var(--border);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+    transform: translateX(-102%); transition: transform 0.22s ease;
+    z-index: 80; overflow-y: auto; padding: 14px 14px 24px;
+  }
+  .nav-drawer.open { transform: translateX(0); }
+  .nav-drawer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px; color: var(--accent); font-weight: 700; font-size: 15.5px;
+  }
+  .nav-list { display: flex; flex-direction: column; gap: 4px; border-bottom: none; margin: 0; }
+  .nav-list .tab-btn { text-align: start; width: 100%; border-radius: 8px; border-bottom: none; margin: 0; padding: 12px 14px; }
+  .nav-list .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
   .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
   .tab-btn {
     background: transparent; border: none; cursor: pointer;
@@ -460,7 +480,7 @@
   }
   @media print {
     body::before { display: none; }
-    .toolbar, .tabs, .tab-tools, .actions, .row-actions { display: none !important; }
+    .toolbar, .tabs, .tab-tools, .actions, .row-actions, .nav-bar, .nav-drawer, .nav-backdrop { display: none !important; }
   }
 </style>
 <style>
@@ -614,16 +634,32 @@
   <div class="warn" id="storageWarn" hidden data-i18n="storageWarn"></div>
   <div class="warn" id="netWarn" hidden role="status"><span id="netText"></span> <button type="button" class="btn" id="netRetry" data-i18n="retrySave" hidden>إعادة المحاولة</button></div>
 
-  <nav class="tabs" role="tablist">
-    <button type="button" class="tab-btn" role="tab" data-tab="equipment" id="tabBtnEquipment" data-i18n="tabEquipment">العهد</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="inventory" id="tabBtnInventory" data-i18n="tabInventory">الحصر</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="stock" id="tabBtnStock">stock</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="tickets" id="tabBtnTickets" data-i18n="tabTickets">التذاكر</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="solutions" id="tabBtnSolutions" data-i18n="tabSolutions">الحلول</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="tickdash" id="tabBtnTicketDashboard" data-i18n="tabTicketDash">لوحة التذاكر</button>
-  </nav>
+  <div class="nav-bar">
+    <button type="button" class="btn nav-toggle" id="navToggle" aria-controls="navDrawer" aria-expanded="false">
+      <span class="nav-icon" aria-hidden="true">&#9776;</span>
+      <span data-i18n="navMenu">الأقسام</span>
+    </button>
+    <div class="nav-current" id="navCurrent" aria-live="polite">العهد</div>
+  </div>
+
+  <div class="nav-backdrop" id="navBackdrop" hidden></div>
+
+  <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-labelledby="navDrawerTitle">
+    <div class="nav-drawer-head">
+      <span id="navDrawerTitle" data-i18n="navSections">الأقسام</span>
+      <button type="button" class="btn sm" id="navClose" aria-label="إغلاق" data-i18n-title="navClose">&#10005;</button>
+    </div>
+    <nav class="tabs nav-list" role="tablist">
+      <button type="button" class="tab-btn" role="tab" data-tab="equipment" id="tabBtnEquipment" data-i18n="tabEquipment">العهد</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="inventory" id="tabBtnInventory" data-i18n="tabInventory">الحصر</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="stock" id="tabBtnStock">stock</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="tickets" id="tabBtnTickets" data-i18n="tabTickets">التذاكر</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="solutions" id="tabBtnSolutions" data-i18n="tabSolutions">الحلول</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="tickdash" id="tabBtnTicketDashboard" data-i18n="tabTicketDash">لوحة التذاكر</button>
+    </nav>
+  </aside>
 
   <!-- ============ العهد (عهد الموظفين) ============ -->
   <section class="tab-panel" id="panelEquipment" role="tabpanel">
@@ -2121,6 +2157,9 @@
     tabDashboard: ['لوحة العهد', 'Custody dashboard'],
     tabInvDashboard: ['لوحة الحصر', 'Inventory dashboard'],
     tabTicketDash: ['لوحة التذاكر', 'Tickets dashboard'],
+    navMenu: ['الأقسام', 'Sections'],
+    navSections: ['الأقسام', 'Sections'],
+    navClose: ['إغلاق', 'Close'],
     tdExport: ['تصدير الشهر', 'Export month'],
     tdPrevMonth: ['الشهر السابق', 'Previous month'],
     tdNextMonth: ['الشهر التالي', 'Next month'],
@@ -2602,6 +2641,7 @@
     showWarn();
     refreshSyncText();
     syncSerialLabel();
+    refreshNavCurrent();
   }
   function syncFormLabels() {
     $('ticketFormTitle').textContent = editingTicketId ? T('ticketFormEdit') : T('ticketFormAdd');
@@ -6839,6 +6879,23 @@
     else syncInvFields();
   }
 
+  function refreshNavCurrent() {
+    var n = $('navCurrent');
+    if (!n) return;
+    var btn = $(TAB_BTN[activeTab]);
+    n.textContent = btn ? btn.textContent : '';
+  }
+
+  /* ---------- قائمة الأقسام المنبثقة على الشمال ---------- */
+  function setNavOpen(open) {
+    var d = $('navDrawer'), b = $('navBackdrop'), t = $('navToggle');
+    if (!d) return;
+    d.classList.toggle('open', !!open);
+    d.setAttribute('aria-hidden', String(!open));
+    if (b) b.hidden = !open;
+    if (t) t.setAttribute('aria-expanded', String(!!open));
+  }
+
   function setTab(name) {
     activeTab = TABS.indexOf(name) >= 0 ? name : 'equipment';
     TABS.forEach(function (k) {
@@ -6847,6 +6904,8 @@
       b.classList.toggle('active', activeTab === k);
       b.setAttribute('aria-selected', String(activeTab === k));
     });
+    refreshNavCurrent();
+    setNavOpen(false);
     try { window.sessionStorage.setItem(KEY_TAB, activeTab); } catch (e) { /* ignore */ }
     if (activeTab === 'dashboard') renderDashboard();
     if (activeTab === 'invdash') renderInvDashboard();
@@ -7047,6 +7106,14 @@
     $('langBtn').addEventListener('click', function () { setLang(LANG === 'ar' ? 'en' : 'ar'); try { syncItemFields(); } catch (e) { /* ignore */ } });
     TABS.forEach(function (k) {
       $(TAB_BTN[k]).addEventListener('click', function () { setTab(k); });
+    });
+
+    /* قائمة الأقسام المنبثقة */
+    if ($('navToggle')) $('navToggle').addEventListener('click', function () { setNavOpen(true); });
+    if ($('navClose')) $('navClose').addEventListener('click', function () { setNavOpen(false); });
+    if ($('navBackdrop')) $('navBackdrop').addEventListener('click', function () { setNavOpen(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('navDrawer') && $('navDrawer').classList.contains('open')) setNavOpen(false);
     });
 
     /* العهد */
