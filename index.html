@@ -2385,11 +2385,7 @@
     ticketFormEdit: ['تعديل التذكرة', 'Edit ticket'],
     fUser: ['اسم المستخدم', 'User name'],
     fDept: ['القسم', 'Department'],
-    fDevice: ['الجهاز / الأصل', 'Device / asset'],
-    devGroupServices: ['خدمات', 'Services'],
-    devGroupKinds: ['أنواع الأجهزة', 'Device types'],
-    devGroupAssets: ['أصول الحصر', 'Inventory assets'],
-    devGroupOther: ['قيم تانية', 'Other values'],
+    fDevice: ['الطلب', 'Request'],
     fDesc: ['وصف المشكلة', 'Problem description'],
     fCategory: ['التصنيف', 'Category'],
     fPriority: ['الأولوية', 'Priority'],
@@ -2413,7 +2409,7 @@
     sortOldest: ['الأقدم فتحاً أولاً', 'Oldest first'],
     sortPriority: ['الأولوية (العالية أولاً)', 'Priority (high first)'],
     thUser: ['المستخدم', 'User'],
-    thDevice: ['الجهاز', 'Device'],
+    thDevice: ['الطلب', 'Request'],
     thCategory: ['التصنيف', 'Category'],
     thPriority: ['الأولوية', 'Priority'],
     thOpened: ['تاريخ الفتح', 'Opened'],
@@ -2656,57 +2652,26 @@
     });
   }
 
-  /* قايمة الجهاز / الأصل في التذكرة: خدمات + أنواع أجهزة + أصول الحصر */
-  var TICKET_DEVICE_SERVICES = ['ميل رسمي', 'واتساب'];
-  var TICKET_DEVICE_KINDS = ['لاب توب', 'كمبيوتر', 'شاشة', 'طابعة', 'سكانر', 'راوتر', 'شبكة / إنترنت', 'كيبورد', 'ماوس', 'موبايل', 'تابلت'];
-
-  function deviceAssetLabels() {
-    var out = [];
-    (typeof inventory !== 'undefined' ? inventory : []).forEach(function (it) {
-      var name = [str(it.brand), str(it.model)].filter(Boolean).join(' ').trim();
-      var serial = str(it.serial).trim();
-      var label = name && serial ? (name + ' — ' + serial) : (name || serial);
-      if (label) out.push(label);
-    });
-    return out;
-  }
+  /* قايمة الطلب في التذكرة: الطلب / ميل رسمي / واتساب */
+  var TICKET_DEVICE_OPTIONS = ['ميل رسمي', 'واتساب', 'طلب ودي'];
 
   function fillDeviceSelect(sel, value) {
     if (!sel) return;
     var cur = str(value === undefined || value === null ? sel.value : value).trim();
-    var assets = deviceAssetLabels();
     sel.textContent = '';
     var o0 = document.createElement('option');
     o0.value = '';
     o0.textContent = '—';
     sel.appendChild(o0);
-
-    function addGroup(label, items) {
-      if (!items.length) return;
-      var g = document.createElement('optgroup');
-      g.label = label;
-      items.forEach(function (v) {
-        var o = document.createElement('option');
-        o.value = v;
-        o.textContent = v;
-        g.appendChild(o);
-      });
-      sel.appendChild(g);
-    }
-
-    var used = [];
-    tickets.forEach(function (t) {
-      var v = str(t.device).trim();
-      if (v && used.indexOf(v) < 0) used.push(v);
+    var opts = TICKET_DEVICE_OPTIONS.slice();
+    /* قيمة قديمة مكتوبة في تذكرة قديمة تفضل موجودة عشان متضيعش عند التعديل */
+    if (cur && opts.indexOf(cur) < 0) opts.push(cur);
+    opts.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v;
+      o.textContent = v;
+      sel.appendChild(o);
     });
-    var known = TICKET_DEVICE_SERVICES.concat(TICKET_DEVICE_KINDS, assets);
-    var extras = used.filter(function (v) { return known.indexOf(v) < 0; });
-    if (cur && known.indexOf(cur) < 0 && extras.indexOf(cur) < 0) extras.push(cur);
-
-    addGroup(T('devGroupServices'), TICKET_DEVICE_SERVICES);
-    addGroup(T('devGroupKinds'), TICKET_DEVICE_KINDS);
-    addGroup(T('devGroupAssets'), assets);
-    addGroup(T('devGroupOther'), extras);
     sel.value = cur;
   }
   function fillKeep(sel, values, allLabel) {
