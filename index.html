@@ -1013,6 +1013,10 @@
             <div class="field-err" id="mtDepartmentErr" role="alert" hidden></div>
           </div>
           <div class="field">
+            <label for="mtDeviceType" data-i18n="mtDeviceType">نوع الجهاز</label>
+            <select id="mtDeviceType"></select>
+          </div>
+          <div class="field">
             <label for="mtDevice" data-i18n="mtDevice">الجهاز</label>
             <select id="mtDevice"></select>
           </div>
@@ -1785,8 +1789,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.12';
-  var BUILD_AT = '2026-12-27 14:55';
+  var BUILD = '2026-12-27.13';
+  var BUILD_AT = '2026-12-27 14:58';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2496,6 +2500,7 @@
     mtListTitle: ['سجل الصيانة', 'Maintenance log'],
     mtHint: ['اختار الموظف الأول، هتظهرلك أجهزته من العهد والحصر، وتسجل عليها الصيانة.', 'Pick the employee first; his devices from custody and inventory show up so you can log maintenance on them.'],
     mtDevice: ['الجهاز', 'Device'],
+    mtDeviceType: ['نوع الجهاز', 'Device type'],
     mtNoDevice: ['بدون جهاز (صيانة عامة)', 'No device (general)'],
     mtType: ['نوع الصيانة', 'Maintenance type'],
     mtTypePeriodic: ['دورية', 'Periodic'],
@@ -7081,6 +7086,7 @@
       company: str(r.company).trim(),
       department: str(r.department).trim(),
       device: str(r.device).trim(),
+      deviceType: str(r.deviceType).trim(),
       type: tv,
       requestDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.requestDate)) ? str(r.requestDate) : '',
       date: /^\d{4}-\d{2}-\d{2}$/.test(str(r.date)) ? str(r.date) : todayStr(),
@@ -7122,6 +7128,57 @@
     return out;
   }
 
+  /* كل أجهزة النظام (عهد الموظفين + الحصر) مع نوعها، عشان تقدر تختار نوع جهاز من غير موظف */
+  function mtDeviceEntries() {
+    var out = [];
+    function labelOf(r) {
+      var l = [str(r.type), str(r.brand), str(r.model)].map(function (x) { return str(x).trim(); }).filter(Boolean).join(' ');
+      var sn = str(r.serial).trim();
+      if (sn) l += (l ? ' — ' : '') + sn;
+      return l;
+    }
+    function add(r, owner) {
+      var label = labelOf(r);
+      if (!label) return;
+      out.push({ label: label, type: str(r.type).trim(), owner: str(owner).trim() });
+    }
+    employees.forEach(function (e) { (e.items || []).forEach(function (it) { add(it, e.name); }); });
+    inventory.forEach(function (r) { add(r, str(r.employee)); });
+    return out;
+  }
+  function fillMtDeviceTypes(value) {
+    var sel = $('mtDeviceType');
+    if (!sel) return;
+    var cur = str(value === undefined || value === null ? sel.value : value).trim();
+    sel.textContent = '';
+    var o0 = document.createElement('option');
+    o0.value = '';
+    o0.textContent = T('allTypes');
+    sel.appendChild(o0);
+    var seen = {};
+    var types = [];
+    function push(t) {
+      var v = str(t).trim();
+      if (!v) return;
+      var k = norm(v);
+      if (seen[k]) return;
+      seen[k] = 1;
+      types.push(v);
+    }
+    INVENTORY_TYPES.forEach(push);
+    CUSTODY_TYPES.forEach(push);
+    mtDeviceEntries().forEach(function (e) { push(e.type); });
+    types.sort(function (a, b) { return a.localeCompare(b); });
+    types.forEach(function (t) {
+      var o = document.createElement('option');
+      o.value = t;
+      o.textContent = t;
+      o.dir = 'ltr';
+      sel.appendChild(o);
+    });
+    sel.value = (cur && seen[norm(cur)]) ? cur : '';
+  }
+
   function fillMtDevices(name, value) {
     var sel = $('mtDevice');
     if (!sel) return;
@@ -7131,7 +7188,19 @@
     o0.value = '';
     o0.textContent = T('mtNoDevice');
     sel.appendChild(o0);
-    var list = mtDevicesFor(name);
+    var typeSel = $('mtDeviceType');
+    var typeFilter = typeSel ? str(typeSel.value).trim() : '';
+    var list = [];
+    if (typeFilter || !str(name).trim()) {
+      /* نوع محدد أو من غير موظف: نعرض من كل أجهزة النظام */
+      mtDeviceEntries().forEach(function (en) {
+        if (typeFilter && norm(en.type) !== norm(typeFilter)) return;
+        if (str(name).trim() && norm(en.owner) !== norm(name)) return;
+        if (!hasValue(list, en.label)) list.push(en.label);
+      });
+    } else {
+      list = mtDevicesFor(name);
+    }
     if (cur && !hasValue(list, cur)) list.push(cur);
     list.forEach(function (d) {
       var o = document.createElement('option');
@@ -7377,6 +7446,7 @@
     $('mtDepartment').value = '';
     if ($('mtCompanyErr')) $('mtCompanyErr').hidden = true;
     if ($('mtDepartmentErr')) $('mtDepartmentErr').hidden = true;
+    fillMtDeviceTypes('');
     fillMtDevices('', '');
     $('mtType').value = 'periodic';
     $('mtRequestDate').value = todayStr();
@@ -7402,6 +7472,12 @@
     $('mtDepartment').value = r.department || '';
     if ($('mtCompanyErr')) $('mtCompanyErr').hidden = true;
     if ($('mtDepartmentErr')) $('mtDepartmentErr').hidden = true;
+    fillMtDeviceTypes(r.deviceType || '');
+    if (!str($('mtDeviceType').value).trim() && str(r.device).trim()) {
+      /* لو السجل القديم مفيهوش نوع، نستنتجه من اسم الجهاز */
+      var guess = mtDeviceEntries().filter(function (en) { return en.label === str(r.device).trim(); })[0];
+      if (guess) fillMtDeviceTypes(guess.type);
+    }
     fillMtDevices(r.employee || '', r.device || '');
     $('mtType').value = r.type || 'periodic';
     $('mtRequestDate').value = str(r.requestDate);
@@ -7441,6 +7517,7 @@
       company: company,
       department: department,
       device: str($('mtDevice').value).trim(),
+      deviceType: str($('mtDeviceType') ? $('mtDeviceType').value : '').trim(),
       type: $('mtType').value,
       requestDate: /^\d{4}-\d{2}-\d{2}$/.test($('mtRequestDate').value) ? $('mtRequestDate').value : '',
       date: /^\d{4}-\d{2}-\d{2}$/.test($('mtDate').value) ? $('mtDate').value : todayStr(),
@@ -8561,6 +8638,10 @@
     });
     $('mtEmployee').addEventListener('change', mtSyncEmployee);
     $('mtEmployee').addEventListener('input', mtSyncEmployee);
+    /* اختيار نوع الجهاز يفلتر قايمة الأجهزة */
+    $('mtDeviceType').addEventListener('change', function () {
+      fillMtDevices($('mtEmployee').value, '');
+    });
     $('mtSearch').addEventListener('input', renderMaintenance);
     $('mdMonthSel').addEventListener('change', function () { mdSetMonth(this.value); });
     $('mdMonthPrev').addEventListener('click', function () { mdSetMonth(shiftMonthKey(mtDashMonth, -1)); });
