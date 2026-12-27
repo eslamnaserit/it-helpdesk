@@ -675,7 +675,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="solutions" id="tabBtnSolutions" data-i18n="tabSolutions">الحلول</button>
       <button type="button" class="tab-btn" role="tab" data-tab="inventory" id="tabBtnInventory" data-i18n="tabInventory">الحصر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="equipment" id="tabBtnEquipment" data-i18n="tabEquipment">العهد</button>
-      <button type="button" class="tab-btn" role="tab" data-tab="stock" id="tabBtnStock">stock</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="stock" id="tabBtnStock" data-i18n="tabStock">مخزن</button>
       <button type="button" class="tab-btn" role="tab" data-tab="suppliers" id="tabBtnSuppliers" data-i18n="tabSuppliers">الموردين</button>
       <button type="button" class="tab-btn" role="tab" data-tab="maintenance" id="tabBtnMaintenance" data-i18n="tabMaintenance">الصيانة</button>
       <div class="nav-sep" aria-hidden="true"></div>
@@ -882,7 +882,7 @@
   <section class="tab-panel" id="panelStock" role="tabpanel" hidden>
     <div class="card">
       <div class="card-head">
-        <h2>stock</h2>
+        <h2 data-i18n="tabStock">مخزن</h2>
         <div class="toolbar">
           <button type="button" class="btn primary" id="stockAddOpen" data-i18n="invAddOpen">+ إضافة أصل جديد</button>
           <button type="button" class="btn gold" id="stockExport" data-i18n="btnExportXlsx">تصدير Excel</button>
@@ -1336,7 +1336,7 @@
     </div>
     <div class="dash-grid">
       <div class="card span-all stock-stats">
-        <h2>stock</h2>
+        <h2 data-i18n="tabStock">مخزن</h2>
         <div class="dash-sub" id="invDashStockSub"></div>
         <div class="kpis" style="margin-bottom:10px">
           <div class="kpi">
@@ -2394,6 +2394,7 @@
     tabTickets: ['التذاكر', 'Tickets'],
     tabSolutions: ['الحلول', 'Solutions'],
     tabSuppliers: ['الموردين', 'Suppliers'],
+    tabStock: ['مخزن', 'Stock'],
     tabMaintenance: ['الصيانة', 'Maintenance'],
     tabMtDash: ['لوحة الصيانات', 'Maintenance dashboard'],
     mdKpiMonth: ['صيانات الشهر', 'Maintenance this month'],
