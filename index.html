@@ -316,6 +316,8 @@
   .status-card.s-damaged { border-color: var(--red-line); background: var(--red-bg); }
   .status-card.s-plain { background: var(--card-2); }
   .dash-sub { color: var(--muted); font-size: 13px; margin: -8px 0 12px; }
+  #tdMonths tbody tr { cursor: pointer; }
+  #tdMonths tbody tr.td-cur { background: rgba(255, 255, 255, 0.07); }
   /* كارت stock في لوحة الحصر: جداول أصغر وأضيق */
   .stock-stats h2 { margin-bottom: 2px; }
   .stock-stats .kpis { gap: 8px; margin-bottom: 6px; }
@@ -586,6 +588,7 @@
     <button type="button" class="tab-btn" role="tab" data-tab="solutions" id="tabBtnSolutions" data-i18n="tabSolutions">الحلول</button>
     <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
     <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="tickdash" id="tabBtnTicketDashboard" data-i18n="tabTicketDash">لوحة التذاكر</button>
   </nav>
 
   <!-- ============ العهد (عهد الموظفين) ============ -->
@@ -1158,6 +1161,53 @@
         <h2 data-i18n="invDashByEmp">الأصول حسب الموظف</h2>
         <div class="dash-sub" id="invDashEmpSub"></div>
         <div id="invDashEmpList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ لوحة التذاكر ============ -->
+  <section class="tab-panel" id="panelTicketDash" role="tabpanel" hidden>
+    <div class="toolbar" style="margin-bottom:14px">
+      <div class="field" style="max-width:240px;margin:0">
+        <label for="tdMonthSel" data-i18n="monthPick">الشهر</label>
+        <select id="tdMonthSel"></select>
+      </div>
+      <button type="button" class="btn" id="tdMonthPrev" data-i18n="tdPrevShort">السابق</button>
+      <button type="button" class="btn" id="tdMonthNext" data-i18n="tdNextShort">التالي</button>
+      <button type="button" class="btn" id="tdExportMonth" data-i18n="tdExport">تصدير الشهر</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label" data-i18n="tdKpiOpened">تذاكر الشهر</div>
+        <div class="value" id="tdKpiOpened">0</div>
+        <div class="sub" data-i18n="tdKpiOpenedSub">تذاكر اتفتحت في الشهر المختار</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="tdKpiResolved">تم حلها</div>
+        <div class="value" id="tdKpiResolved">0</div>
+        <div class="sub" data-i18n="tdKpiResolvedSub">من تذاكر الشهر</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="tdKpiOpen">لسه مفتوحة</div>
+        <div class="value" id="tdKpiOpen">0</div>
+        <div class="sub" data-i18n="tdKpiOpenSub">من تذاكر الشهر</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="tdKpiRate">نسبة الحل</div>
+        <div class="value" id="tdKpiRate">0%</div>
+        <div class="sub" data-i18n="tdKpiRateSub">محلولة من إجمالي الشهر</div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="card span-all">
+        <h2 data-i18n="tdListTitle">تذاكر الشهر</h2>
+        <div class="dash-sub" id="tdListSub"></div>
+        <div id="tdList"></div>
+      </div>
+      <div class="card span-all">
+        <h2 data-i18n="tdMonthsTitle">عدد التذاكر لكل شهر</h2>
+        <div class="dash-sub" data-i18n="tdMonthsSub">دوس على أي شهر تشوف تذاكره</div>
+        <div id="tdMonths"></div>
       </div>
     </div>
   </section>
@@ -2033,6 +2083,34 @@
     tabSolutions: ['الحلول', 'Solutions'],
     tabDashboard: ['لوحة العهد', 'Custody dashboard'],
     tabInvDashboard: ['لوحة الحصر', 'Inventory dashboard'],
+    tabTicketDash: ['لوحة التذاكر', 'Tickets dashboard'],
+    tdExport: ['تصدير الشهر', 'Export month'],
+    tdPrevMonth: ['الشهر السابق', 'Previous month'],
+    tdNextMonth: ['الشهر التالي', 'Next month'],
+    tdPrevShort: ['السابق', 'Prev'],
+    tdNextShort: ['التالي', 'Next'],
+    tdKpiOpened: ['تذاكر الشهر', 'Tickets this month'],
+    tdKpiOpenedSub: ['تذاكر اتفتحت في الشهر المختار', 'Tickets opened in the selected month'],
+    tdKpiResolved: ['تم حلها', 'Resolved'],
+    tdKpiResolvedSub: ['من تذاكر الشهر', 'Of the month tickets'],
+    tdKpiOpen: ['لسه مفتوحة', 'Still open'],
+    tdKpiOpenSub: ['من تذاكر الشهر', 'Of the month tickets'],
+    tdKpiRate: ['نسبة الحل', 'Resolved rate'],
+    tdKpiRateSub: ['محلولة من إجمالي الشهر', 'Resolved share of the month'],
+    tdListTitle: ['تذاكر الشهر', 'Tickets of the month'],
+    tdListSub: ['{n} تذكرة في {month}', '{n} tickets in {month}'],
+    tdThDate: ['التاريخ', 'Date'],
+    tdThDay: ['اليوم', 'Day'],
+    tdThTime: ['وقت الفتح', 'Opened at'],
+    tdThResolved: ['تاريخ ووقت الحل', 'Resolved at'],
+    tdThMonth: ['الشهر', 'Month'],
+    tdThOpened: ['اتفتحت', 'Opened'],
+    tdThDone: ['تم حلها', 'Resolved'],
+    tdThStill: ['لسه مفتوحة', 'Still open'],
+    tdMonthsTitle: ['عدد التذاكر لكل شهر', 'Tickets per month'],
+    tdMonthsSub: ['دوس على أي شهر تشوف تذاكره', 'Click a month to see its tickets'],
+    fileTicketDash: ['تذاكر-الشهر', 'tickets-month'],
+    sheetTicketDash: ['تذاكر الشهر', 'Tickets of the month'],
     invDashTotal: ['إجمالي الأصول', 'Total assets'],
     stockHint: ['حاجات الاستوك بتتسجل هنا لوحدها، ومش بتظهر في الحصر ولا في العهد ولا في تصدير الحصر.', 'Stock items are recorded here on their own. They do not appear in الحصر, in العهد, or in the الحصر export.'],
     stockSub: ['عدد قطع الاستوك: {n}', 'Stock items: {n}'],
@@ -4070,6 +4148,175 @@
     host.appendChild(wrap);
   }
 
+  /* ---------- لوحة التذاكر ---------- */
+  var ticketDashMonth = '';
+
+  function tdEnsureMonth() {
+    if (!/^\d{4}-\d{2}$/.test(str(ticketDashMonth))) ticketDashMonth = currentMonthKey();
+  }
+
+  /* اسم اليوم بالعربي من تاريخ yyyy-mm-dd */
+  function dayNameOf(dateStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str(dateStr).trim());
+    if (!m) return '—';
+    var d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+    if (isNaN(d.getTime())) return '—';
+    try {
+      return d.toLocaleDateString(LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { weekday: 'long' });
+    } catch (e) { return '—'; }
+  }
+
+  function shiftMonthKey(k, delta) {
+    var y = parseInt(str(k).slice(0, 4), 10), mo = parseInt(str(k).slice(5, 7), 10);
+    if (!y || !mo) return currentMonthKey();
+    return monthKeyOf(new Date(y, mo - 1 + delta, 1));
+  }
+
+  /* تذاكر اتفتحت في شهر معين، مرتبة بالتاريخ والوقت */
+  function ticketsOfMonth(mk) {
+    var list = tickets.filter(function (t) { return str(t.openedDate).slice(0, 7) === mk; });
+    list.sort(function (a, b) {
+      var ka = str(a.openedDate) + ' ' + str(a.openedTime);
+      var kb = str(b.openedDate) + ' ' + str(b.openedTime);
+      if (ka < kb) return -1;
+      if (ka > kb) return 1;
+      return str(a.user).localeCompare(str(b.user), LANG === 'ar' ? 'ar' : 'en');
+    });
+    return list;
+  }
+
+  function tdSetMonth(k) {
+    ticketDashMonth = /^\d{4}-\d{2}$/.test(str(k)) ? str(k) : currentMonthKey();
+    renderTicketDashboard();
+  }
+
+  /* الشهور اللي فيها تذاكر + الشهر المعروض، الأحدث الأول */
+  function ticketDashMonths() {
+    var set = {};
+    tickets.forEach(function (t) {
+      var k = str(t.openedDate).slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(k)) set[k] = 1;
+    });
+    tdEnsureMonth();
+    set[ticketDashMonth] = 1;
+    return Object.keys(set).sort().reverse();
+  }
+
+  function renderTicketDashboard() {
+    var sel = $('tdMonthSel');
+    if (!sel) return;
+    tdEnsureMonth();
+    fillMonthSelect(sel, ticketDashMonth);
+    sel.value = ticketDashMonth;
+
+    var list = ticketsOfMonth(ticketDashMonth);
+    var opened = list.length;
+    var resolved = list.filter(function (t) { return t.status === 'resolved'; }).length;
+    var stillOpen = opened - resolved;
+    var rate = opened ? Math.round(resolved * 100 / opened) : 0;
+
+    $('tdKpiOpened').textContent = num(opened);
+    $('tdKpiResolved').textContent = num(resolved);
+    $('tdKpiOpen').textContent = num(stillOpen);
+    $('tdKpiRate').textContent = rate + '%';
+
+    /* قائمة تذاكر الشهر */
+    $('tdListSub').textContent = T('tdListSub', { n: num(opened), month: monthLabel(ticketDashMonth) });
+    var host = $('tdList');
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', T('dashNone')));
+    } else {
+      var wrap = el('div', 'table-wrap');
+      var table = document.createElement('table');
+      var thead = document.createElement('thead');
+      var hr = document.createElement('tr');
+      [T('tdThDate'), T('tdThDay'), T('tdThTime'), T('cEmployee'), T('fDevice'), T('tdThResolved'), T('fStatus'), T('thActions')].forEach(function (h) {
+        hr.appendChild(el('th', null, h));
+      });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      list.forEach(function (t) {
+        var tr = document.createElement('tr');
+        tr.appendChild(tdText(fmtDate(t.openedDate), 'nowrap'));
+        tr.appendChild(tdText(dayNameOf(t.openedDate), 'nowrap'));
+        tr.appendChild(tdText(str(t.openedTime), 'nowrap'));
+        tr.appendChild(tdText(str(t.user)));
+        tr.appendChild(tdText(str(t.device)));
+        tr.appendChild(tdText(t.resolvedDate ? fmtDateTime(t.resolvedDate, t.resolvedTime) : '', 'nowrap'));
+        var st = findIn(TICKET_STATUSES, t.status);
+        var tdSt = document.createElement('td');
+        tdSt.appendChild(el('span', 'badge ' + (st ? st.cls : 'b-low'), st ? T(st.tk) : str(t.status)));
+        tr.appendChild(tdSt);
+        var tdA = document.createElement('td');
+        var bDet = el('button', 'btn sm', T('actDetails'));
+        bDet.type = 'button';
+        bDet.addEventListener('click', function () { openTicketDetails(t.id); });
+        tdA.appendChild(bDet);
+        tr.appendChild(tdA);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      host.appendChild(wrap);
+    }
+
+    /* عدد التذاكر لكل شهر */
+    var monthsHost = $('tdMonths');
+    monthsHost.textContent = '';
+    var keys = ticketDashMonths();
+    var wrap2 = el('div', 'table-wrap');
+    var table2 = document.createElement('table');
+    var thead2 = document.createElement('thead');
+    var hr2 = document.createElement('tr');
+    [T('tdThMonth'), T('tdThOpened'), T('tdThDone'), T('tdThStill')].forEach(function (h) {
+      hr2.appendChild(el('th', null, h));
+    });
+    thead2.appendChild(hr2);
+    table2.appendChild(thead2);
+    var tbody2 = document.createElement('tbody');
+    keys.forEach(function (k) {
+      var rows = ticketsOfMonth(k);
+      var done = rows.filter(function (t) { return t.status === 'resolved'; }).length;
+      var tr = document.createElement('tr');
+      if (k === ticketDashMonth) tr.className = 'td-cur';
+      tr.title = T('tdMonthsSub');
+      var tdM = document.createElement('td');
+      tdM.textContent = monthLabel(k);
+      tr.appendChild(tdM);
+      var tdO = document.createElement('td');
+      tdO.appendChild(el('span', 'count-pill' + (rows.length ? '' : ' zero'), num(rows.length)));
+      tr.appendChild(tdO);
+      var tdD = document.createElement('td');
+      tdD.appendChild(el('span', 'count-pill' + (done ? '' : ' zero'), num(done)));
+      tr.appendChild(tdD);
+      var tdS = document.createElement('td');
+      tdS.appendChild(el('span', 'count-pill' + (rows.length - done ? '' : ' zero'), num(rows.length - done)));
+      tr.appendChild(tdS);
+      tr.addEventListener('click', function () { tdSetMonth(k); });
+      tbody2.appendChild(tr);
+    });
+    table2.appendChild(tbody2);
+    wrap2.appendChild(table2);
+    monthsHost.appendChild(wrap2);
+  }
+
+  function exportTicketDashMonth() {
+    var list = ticketsOfMonth(ticketDashMonth);
+    if (!list.length) { window.alert(T('exportEmpty')); return; }
+    var headers = [T('tdThDate'), T('tdThDay'), T('tdThTime'), T('cEmployee'), T('cEmpId'), T('cCompany'), T('cDepartment'),
+      T('fDevice'), T('fCategory'), T('fPriority'), T('fStatus'), T('tdThResolved'), T('fDesc'), T('fNotes')];
+    var rows = list.map(function (t) {
+      var pr = findIn(PRIORITIES, t.priority);
+      var st = findIn(TICKET_STATUSES, t.status);
+      return [fmtDate(t.openedDate), dayNameOf(t.openedDate), str(t.openedTime), str(t.user), str(t.empId), str(t.company),
+        str(t.dept), str(t.device), catLabel(t.category), pr ? T(pr.tk) : str(t.priority), st ? T(st.tk) : str(t.status),
+        t.resolvedDate ? fmtDateTime(t.resolvedDate, t.resolvedTime) : '', str(t.description), str(t.notes)];
+    });
+    exportXlsx('fileTicketDash', 'sheetTicketDash', headers, rows);
+  }
+
   /* ---------- لوحة المعلومات ---------- */
   function barList(items, opts) {
     opts = opts || {};
@@ -5777,6 +6024,7 @@
     renderTickets();
     renderMonthReport();
     renderDashboard();
+    renderTicketDashboard();
     refreshComboLists();
   }
 
@@ -5789,6 +6037,7 @@
     renderTickets();
     renderMonthReport();
     renderDashboard();
+    renderTicketDashboard();
   }
 
   function openTicketDetails(id) {
@@ -6417,14 +6666,14 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'tickets', 'solutions', 'dashboard', 'invdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
-    solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash'
+    solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
-    solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard'
+    solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -6478,6 +6727,7 @@
     try { window.sessionStorage.setItem(KEY_TAB, activeTab); } catch (e) { /* ignore */ }
     if (activeTab === 'dashboard') renderDashboard();
     if (activeTab === 'invdash') renderInvDashboard();
+    if (activeTab === 'tickdash') renderTicketDashboard();
     if (activeTab === 'tickets') renderMonthReport();
     syncInvCardPlacement();
     if (activeTab === 'stock') renderStockPanel();
@@ -6492,6 +6742,7 @@
     renderMonthReport();
     renderDashboard();
     renderInvDashboard();
+    renderTicketDashboard();
   }
 
   /* ---------- النسخ الاحتياطي ---------- */
@@ -6819,6 +7070,10 @@
     $('ticketExport').addEventListener('click', exportTickets);
     $('monthSel').addEventListener('change', function () { setReportMonth(this.value); });
     $('dashMonthSel').addEventListener('change', function () { setReportMonth(this.value); });
+    $('tdMonthSel').addEventListener('change', function () { tdSetMonth(this.value); });
+    $('tdMonthPrev').addEventListener('click', function () { tdSetMonth(shiftMonthKey(ticketDashMonth, -1)); });
+    $('tdMonthNext').addEventListener('click', function () { tdSetMonth(shiftMonthKey(ticketDashMonth, 1)); });
+    $('tdExportMonth').addEventListener('click', exportTicketDashMonth);
 
     /* الحلول */
     $('solForm').addEventListener('submit', saveSol);
