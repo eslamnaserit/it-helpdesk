@@ -790,7 +790,7 @@
           </div>
           <div class="field" data-f="model">
             <label for="i_model" data-i18n="iModel">الموديل</label>
-            <input type="text" id="i_model" data-combo="imodel" autocomplete="off">
+            <input type="text" id="i_model" autocomplete="off">
           </div>
           <div class="field" data-f="serial">
             <label for="i_serial" data-i18n="iSerial">الرقم التسلسلي</label>
@@ -1767,8 +1767,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.5';
-  var BUILD_AT = '2026-12-27 13:40';
+  var BUILD = '2026-12-27.7';
+  var BUILD_AT = '2026-12-27 13:49';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3033,6 +3033,7 @@
     showWarn();
     refreshSyncText();
     syncSerialLabel();
+    syncBrandLabel();
     refreshNavCurrent();
   }
   function syncFormLabels() {
@@ -4320,6 +4321,15 @@
     var name = nm ? (LANG === 'ar' ? nm[0] : nm[1]) : raw;
     lab.textContent = LANG === 'ar' ? ('سيريال ' + name) : (name + ' serial');
   }
+  /* عنوان خانة الماركة: لما النوع كمبيوتر يبقى "ماركة الكمبيوتر" */
+  function syncBrandLabel() {
+    var lab = document.querySelector('#invForm [data-f="brand"] label');
+    if (!lab) return;
+    var k = typeKey($('i_type').value);
+    var isComputer = (k === 'computer' || k === 'كمبيوتر' || k === 'جهازكمبيوتر');
+    if (isComputer) lab.textContent = (LANG === 'ar' ? 'ماركة الكمبيوتر' : 'Computer brand');
+    else lab.textContent = T('iBrand');
+  }
   /* ترتيب حقول الحصر: النوع، ثم السيريال (بعنوان نوعه)، وبعديهم باقي الحقول.
      الكمبيوتر: النوع، سيريال الكمبيوتر، الشاشة، سيريال الشاشة، الكيبورد، الماوس، ثم الباقي.
      الآخر: الحالة، الشركة، الموقع، المكان التفصيلي، الموظف، ملاحظات. */
@@ -4363,6 +4373,7 @@
   function syncInvFields() {
     orderInvFields();
     syncSerialLabel();
+    syncBrandLabel();
     applyFieldVisibility('invForm', visibleFieldsOf('inventory', $('i_type').value));
     /* تبويب stock: مفيش موظف، والكمبيوتر من غير شاشة وكيبورد وماوس */
     if (invFormTarget === 'stock') {
