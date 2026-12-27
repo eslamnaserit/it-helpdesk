@@ -275,6 +275,7 @@
   .b-low { background: var(--gray-bg); color: var(--gray); border-color: var(--gray-line); }
   .b-open { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-line); }
   .b-openred { background: var(--red-bg); color: var(--red); border-color: var(--red-line); }
+  .b-both { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-line); }
   .b-progress { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-line); }
   .b-resolved { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
   .status-plain { color: var(--text); }
@@ -895,6 +896,14 @@
           <div class="field span2">
             <label for="supSupplies" data-i18n="supSupplies">بيورد إيه</label>
             <input type="text" id="supSupplies" data-i18n-ph="supSuppliesPh" placeholder="مثال: لابتوبات، طابعات، خراطيش">
+          </div>
+          <div class="field">
+            <label for="supStatus" data-i18n="supStatus">الحالة</label>
+            <select id="supStatus">
+              <option value="new" data-i18n="supStatusNew">جديد</option>
+              <option value="imported" data-i18n="supStatusImported">مستورد</option>
+              <option value="both" data-i18n="supStatusBoth">كلاهما</option>
+            </select>
           </div>
           <div class="field span3">
             <label for="supNotes" data-i18n="supNotes">ملاحظات</label>
@@ -2223,6 +2232,10 @@
     supCompany: ['الشركة / الجهة', 'Company / entity'],
     supSupplies: ['بيورد إيه', 'Supplies'],
     supSuppliesPh: ['مثال: لابتوبات، طابعات، خراطيش', 'e.g. laptops, printers, cartridges'],
+    supStatus: ['الحالة', 'Status'],
+    supStatusNew: ['جديد', 'New'],
+    supStatusImported: ['مستورد', 'Imported'],
+    supStatusBoth: ['كلاهما', 'Both'],
     supNotes: ['ملاحظات', 'Notes'],
     supListTitle: ['قائمة الموردين', 'Suppliers'],
     supFormAdd: ['إضافة مورد جديد', 'Add a supplier'],
@@ -6361,6 +6374,7 @@
       phone: str(s.phone).trim(),
       company: str(s.company).trim(),
       supplies: str(s.supplies).trim(),
+      status: (str(s.status) === 'imported' || str(s.status) === 'both') ? str(s.status) : 'new',
       notes: str(s.notes),
       createdAt: typeof s.createdAt === 'number' ? s.createdAt : Date.now()
     };
@@ -6387,7 +6401,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('supName'), T('supPhone'), T('supCompany'), T('supSupplies'), T('supNotes'), T('thActions')].forEach(function (h) {
+    [T('supName'), T('supPhone'), T('supCompany'), T('supSupplies'), T('supStatus'), T('supNotes'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -6401,6 +6415,12 @@
       tr.appendChild(tdText(s.phone, 'nowrap', true));
       tr.appendChild(tdText(s.company));
       tr.appendChild(tdText(s.supplies));
+      var tdSt = document.createElement('td');
+      tdSt.className = 'nowrap';
+      var stKey = s.status === 'imported' ? 'supStatusImported' : (s.status === 'both' ? 'supStatusBoth' : 'supStatusNew');
+      var stCls = s.status === 'imported' ? 'b-maint' : (s.status === 'both' ? 'b-both' : 'b-active');
+      tdSt.appendChild(el('span', 'badge ' + stCls, T(stKey)));
+      tr.appendChild(tdSt);
       tr.appendChild(tdText(s.notes));
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
@@ -6437,6 +6457,7 @@
     $('supPhone').value = '';
     $('supCompany').value = '';
     $('supSupplies').value = '';
+    $('supStatus').value = 'new';
     $('supNotes').value = '';
     $('supError').textContent = '';
     $('supFormTitle').textContent = T('supFormAdd');
@@ -6454,6 +6475,7 @@
     $('supPhone').value = s.phone || '';
     $('supCompany').value = s.company || '';
     $('supSupplies').value = s.supplies || '';
+    $('supStatus').value = s.status || 'new';
     $('supNotes').value = s.notes || '';
     $('supError').textContent = '';
     $('supFormTitle').textContent = T('supFormEdit');
@@ -6473,6 +6495,7 @@
       phone: $('supPhone').value.trim(),
       company: $('supCompany').value.trim(),
       supplies: $('supSupplies').value.trim(),
+      status: $('supStatus').value,
       notes: $('supNotes').value.trim()
     };
     if (editingSupId) {
