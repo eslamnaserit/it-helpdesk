@@ -241,6 +241,12 @@
   .cell-clip { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .note-clip { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: help; }
   .row-actions { display: flex; gap: 6px; white-space: nowrap; }
+  .build-stamp {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 18px 0 6px; color: var(--muted); font-size: 12px;
+  }
+  .build-stamp b { color: var(--text); font-weight: 700; letter-spacing: .4px; }
+  .build-stamp .btn.sm { padding: 2px 9px; font-size: 12px; }
   .act-menu-btn { font-size: 17px; line-height: 1; font-weight: 800; padding: 1px 10px 5px; letter-spacing: 1px; }
   .act-menu {
     position: fixed; z-index: 3500; min-width: 178px;
@@ -1543,6 +1549,14 @@
       </div>
     </div>
   </section>
+
+  <footer class="build-stamp" id="buildStamp">
+    <span data-i18n="buildLabel">الإصدار</span>
+    <b id="buildVer" dir="ltr">—</b>
+    <span class="build-dot">·</span>
+    <span id="buildDate" dir="ltr"></span>
+    <button type="button" class="btn sm" id="buildRefresh" data-i18n="buildRefresh">تحديث</button>
+  </footer>
 </div>
 
 <!-- ============ مودال الموظف ============ -->
@@ -1752,6 +1766,10 @@
   /* ============================================================
      مفاتيح التخزين المحلي
      ============================================================ */
+  /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
+  var BUILD = '2026-12-27.5';
+  var BUILD_AT = '2026-12-27 13:40';
+
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
   var KEY_I = 'it_helpdesk_inventory_v1';
@@ -2759,6 +2777,8 @@
     actTransfer: ['نقل', 'Transfer'],
     actToStock: ['إلى المخزن', 'To stock'],
     actMenu: ['الإجراءات', 'Actions'],
+    buildLabel: ['الإصدار', 'Version'],
+    buildRefresh: ['تحديث', 'Refresh'],
     confirmToStock: ['هتنقل الجهاز من الموظف للمخزن؟ هيتشال من الحصر ويظهر في المخزن.', 'Move this device from the employee to stock? It leaves inventory and shows in stock.'],
     toStockDone: ['اتنقل للمخزن ({n})', 'Moved to stock ({n})'],
     stockFrom: ['كان مع', 'Was with'],
@@ -8898,6 +8918,41 @@
     renderAll();
     flashNotice('eqCount', T('mergeLocalDone'));
   }
+
+  /* ---------- الإصدار والتحديث التلقائي ---------- */
+  function renderBuildStamp() {
+    var v = $('buildVer'), d = $('buildDate');
+    if (v) v.textContent = 'v' + BUILD;
+    if (d) d.textContent = BUILD_AT;
+  }
+  function hardReload() {
+    try { location.replace(location.pathname + '?v=' + Date.now()); }
+    catch (e) { location.reload(); }
+  }
+  function checkForUpdate() {
+    if (!window.fetch) return;
+    fetch('index.html?ping=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (t) {
+        if (!t) return;
+        var m = t.match(/var BUILD = '([^']+)'/);
+        if (!m || m[1] === BUILD) return;
+        var key = 'buildReload_' + m[1];
+        var done = null;
+        try { done = window.sessionStorage.getItem(key); } catch (e) { done = null; }
+        if (done) return;
+        try { window.sessionStorage.setItem(key, '1'); } catch (e) { /* ignore */ }
+        try { location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + location.hash); }
+        catch (e) { location.reload(); }
+      })
+      .catch(function () { /* ignore */ });
+  }
+  renderBuildStamp();
+  if ($('buildRefresh')) $('buildRefresh').addEventListener('click', hardReload);
+  checkForUpdate();
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) checkForUpdate();
+  });
 
   boot();
 })();
