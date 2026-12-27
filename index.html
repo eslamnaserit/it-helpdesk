@@ -5832,6 +5832,12 @@
       return allWordsIn(ticketHay(t), ws);
     });
     var sort = $('qSort').value;
+    /* التذاكر المفتوحة تفضل في المقدمة، ولما تتحل بتنزل لمكانها الطبيعي */
+    function pinOpenTickets(arr) {
+      var open = [], rest = [];
+      arr.forEach(function (t) { (t.status === 'open' ? open : rest).push(t); });
+      return open.concat(rest);
+    }
     /* الترتيب حسب تاريخ الحل: غير المحلولة تبقى آخر القائمة */
     if (sort === 'resolvedNew' || sort === 'resolvedOld') {
       var dir = sort === 'resolvedNew' ? -1 : 1;
@@ -5844,7 +5850,7 @@
         if (ka === kb) return (b.createdAt || 0) - (a.createdAt || 0);
         return ka < kb ? -dir : dir;
       });
-      return list;
+      return pinOpenTickets(list);
     }
     list.sort(function (a, b) {
       if (sort === 'priority') {
@@ -5856,7 +5862,7 @@
       if (da !== db) return sort === 'oldest' ? (da < db ? -1 : 1) : (da > db ? -1 : 1);
       return sort === 'oldest' ? (a.createdAt - b.createdAt) : (b.createdAt - a.createdAt);
     });
-    return list;
+    return pinOpenTickets(list);
   }
 
   function renderTicketChips() {
