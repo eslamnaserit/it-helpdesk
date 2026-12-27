@@ -1657,6 +1657,10 @@
             <label for="t_serial" data-i18n="cSerial">الرقم التسلسلي</label>
             <input type="text" id="t_serial" dir="ltr">
           </div>
+          <div class="field" data-f="mac">
+            <label for="t_mac" data-i18n="cMac">ماك أدريس</label>
+            <input type="text" id="t_mac" dir="ltr" autocomplete="off">
+          </div>
           <div class="field" data-f="colour">
             <label for="t_colour" data-i18n="cColour">اللون</label>
             <input type="text" id="t_colour">
@@ -1771,8 +1775,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.8';
-  var BUILD_AT = '2026-12-27 14:19';
+  var BUILD = '2026-12-27.9';
+  var BUILD_AT = '2026-12-27 14:33';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -1827,7 +1831,7 @@
   };
   var CUSTODY_SPEC_ALL = ['brand', 'model', 'serial', 'colour', 'cpu', 'ram', 'storage', 'simNumber'];
   var INV_SPEC_ALL = ['brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour'];
-  var CUSTODY_ALWAYS = ['type', 'deliveryDate', 'status', 'notes'];
+  var CUSTODY_ALWAYS = ['type', 'mac', 'deliveryDate', 'status', 'notes'];
   var INV_ALWAYS = ['type', 'mac', 'status', 'notes', 'location', 'locationDetail', 'employee', 'company'];
 
   function typeKey(v) { return norm(v).replace(/[\s\-_]+/g, ''); }
@@ -2745,6 +2749,8 @@
     iModel: ['الموديل', 'Model'],
     iSerial: ['الرقم التسلسلي', 'Serial number'],
     iMac: ['ماك أدريس', 'MAC Address'],
+    cMac: ['ماك أدريس', 'MAC Address'],
+    thMac: ['ماك أدريس', 'MAC Address'],
     iCpu: ['المعالج', 'CPU'],
     iRam: ['الرام', 'RAM'],
     iStorage: ['التخزين', 'Storage'],
@@ -3710,11 +3716,11 @@
   /* ============================================================
      العهد: موظفون وعهدهم
      ============================================================ */
-  var ITEM_FIELDS = ['type', 'brand', 'model', 'serial', 'simNumber', 'colour', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'deliveryDate', 'status', 'notes'];
+  var ITEM_FIELDS = ['type', 'brand', 'model', 'serial', 'mac', 'simNumber', 'colour', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'deliveryDate', 'status', 'notes'];
   /* ربط الحقول بحقول النموذج */
-  var ITEM_INPUT = { type: 't_type', brand: 't_brand', model: 't_model', serial: 't_serial', simNumber: 't_sim', colour: 't_colour', cpu: 't_cpu', ram: 't_ram', storage: 't_storage', gpu: 't_gpu', inches: 't_inches', ports: 't_ports', deliveryDate: 't_date', status: 't_status', notes: 't_notes' };
+  var ITEM_INPUT = { type: 't_type', brand: 't_brand', model: 't_model', serial: 't_serial', mac: 't_mac', simNumber: 't_sim', colour: 't_colour', cpu: 't_cpu', ram: 't_ram', storage: 't_storage', gpu: 't_gpu', inches: 't_inches', ports: 't_ports', deliveryDate: 't_date', status: 't_status', notes: 't_notes' };
   var ITEM_COL_LABEL = { cpu: 'thCpu', ram: 'thRam', storage: 'thStorage', colour: 'thColour', simNumber: 'thSim' };
-  var ITEM_LABEL = { type: 'cType', brand: 'cBrand', model: 'cModel', serial: 'cSerial', simNumber: 'cSim', colour: 'cColour', cpu: 'cCpu', ram: 'cRam', storage: 'cStorage', gpu: 'cGpu', inches: 'cInches', ports: 'cPorts', deliveryDate: 'cDate', status: 'cStatus', notes: 'cNotes' };
+  var ITEM_LABEL = { type: 'cType', brand: 'cBrand', model: 'cModel', serial: 'cSerial', mac: 'cMac', simNumber: 'cSim', colour: 'cColour', cpu: 'cCpu', ram: 'cRam', storage: 'cStorage', gpu: 'cGpu', inches: 'cInches', ports: 'cPorts', deliveryDate: 'cDate', status: 'cStatus', notes: 'cNotes' };
   var EMP_FIELDS = ['name', 'empId', 'company', 'jobTitle', 'department', 'location'];
 
   var SEED_EMPLOYEES = [
@@ -4025,7 +4031,7 @@
       items.forEach(function (it) { if (!used && typeFieldsOf('custody', it.type).indexOf(k) >= 0) used = true; });
       if (used) colDefs.push(k);
     });
-    var heads = [T('thType'), T('thBrand'), T('cModel'), T('thSerial')]
+    var heads = [T('thType'), T('thBrand'), T('cModel'), T('thSerial'), T('thMac')]
       .concat(colDefs.map(function (k) { return T(ITEM_COL_LABEL[k]); }))
       .concat([T('thDate'), T('thStatus'), T('thNotes'), T('thActions')]);
     heads.forEach(function (h) { hr.appendChild(el('th', null, h)); });
@@ -4045,6 +4051,7 @@
       tr.appendChild(tdText(it.brand));
       tr.appendChild(tdText(it.model));
       tr.appendChild(tdText(it.serial, 'nowrap', true));
+      tr.appendChild(tdText(it.mac, 'nowrap', true));
       colDefs.forEach(function (k) {
         var ltr = (k === 'cpu' || k === 'ram' || k === 'storage' || k === 'simNumber');
         tr.appendChild(tdText(it[k], ltr ? 'nowrap' : '', ltr));
@@ -7557,11 +7564,11 @@
   var impOpener = null;
   var impResult = null;
 
-  var EQ_IMPORT_FIELDS = ['employee', 'empId', 'company', 'jobTitle', 'department', 'location', 'type', 'brand', 'model', 'serial', 'simNumber', 'colour', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'deliveryDate', 'status', 'notes'];
+  var EQ_IMPORT_FIELDS = ['employee', 'empId', 'company', 'jobTitle', 'department', 'location', 'type', 'brand', 'model', 'serial', 'mac', 'simNumber', 'colour', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'deliveryDate', 'status', 'notes'];
   var EQ_LABEL_KEYS = {
     employee: 'cEmployee', empId: 'cEmpId', company: 'cCompany', jobTitle: 'cJobTitle',
     department: 'cDepartment', location: 'cLocation', type: 'cType', brand: 'cBrand',
-    model: 'cModel', serial: 'cSerial', simNumber: 'cSim', colour: 'cColour', cpu: 'cCpu', ram: 'cRam',
+    model: 'cModel', serial: 'cSerial', mac: 'cMac', simNumber: 'cSim', colour: 'cColour', cpu: 'cCpu', ram: 'cRam',
     storage: 'cStorage', gpu: 'cGpu', inches: 'cInches', ports: 'cPorts',
     deliveryDate: 'cDate', status: 'cStatus', notes: 'cNotes'
   };
@@ -7583,6 +7590,7 @@
     brand: ['brand', 'vendor', 'manufacturer', 'الماركة', 'الشركةالمصنعة', 'الصانع'],
     model: ['model', 'الموديل', 'الطراز', 'المودل'],
     serial: ['serialnumber', 'serial', 'serialno', 'sn', 'servicetag', 'الرقمالتسلسلي', 'السيريال', 'الرقمالمسلسل'],
+    mac: ['mac', 'macaddress', 'mac address', 'physicaladdress', 'hwaddress', 'الماك', 'ماكادريس', 'عنوانالماك'],
     simNumber: ['simlinenumber', 'simnumber', 'sim', 'linenumber', 'phonenumber', 'mobile', 'رقمخطالشريحة', 'رقمالخط', 'رقمالشريحة', 'الشريحة', 'رقمالموبايل'],
     colour: ['color', 'colour', 'اللون'],
     cpu: ['cpu', 'processor', 'المعالج', 'البروسيسور'],
