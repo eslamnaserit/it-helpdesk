@@ -1032,11 +1032,25 @@
           </div>
           <div class="field">
             <label for="mtRequestDate" data-i18n="mtReqDate">تاريخ الطلب</label>
-            <input type="date" id="mtRequestDate">
+            <input type="hidden" id="mtRequestDate">
+            <div class="date-seg" data-for="mtRequestDate">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
           </div>
           <div class="field">
             <label for="mtDate" data-i18n="mtDate">تاريخ الصيانة</label>
-            <input type="date" id="mtDate">
+            <input type="hidden" id="mtDate">
+            <div class="date-seg" data-for="mtDate">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
           </div>
           <div class="field span3">
             <label for="mtWork" data-i18n="mtWork">المشكلة وحلها</label>
@@ -1789,8 +1803,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.14';
-  var BUILD_AT = '2026-12-27 15:00';
+  var BUILD = '2026-12-27.15';
+  var BUILD_AT = '2026-12-27 15:02';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7451,6 +7465,8 @@
     $('mtType').value = 'periodic';
     $('mtRequestDate').value = todayStr();
     $('mtDate').value = todayStr();
+    dateSegSet('mtRequestDate', $('mtRequestDate').value);
+    dateSegSet('mtDate', $('mtDate').value);
     $('mtWork').value = '';
     $('mtCost').value = '';
     $('mtNotes').value = '';
@@ -7482,6 +7498,8 @@
     $('mtType').value = r.type || 'periodic';
     $('mtRequestDate').value = str(r.requestDate);
     $('mtDate').value = r.date || todayStr();
+    dateSegSet('mtRequestDate', $('mtRequestDate').value);
+    dateSegSet('mtDate', $('mtDate').value);
     $('mtWork').value = r.work || '';
     $('mtCost').value = r.cost || '';
     $('mtNotes').value = r.notes || '';
@@ -7497,6 +7515,10 @@
     if (readOnly()) { readOnlyNotice(); return; }
     if (e) e.preventDefault();
     if (typeof commitAllCombos === 'function') commitAllCombos();
+    ['mtRequestDate', 'mtDate'].forEach(function (id) {
+      var g = document.querySelector('.date-seg[data-for="' + id + '"]');
+      if (g) dateSegPaint(g);
+    });
     /* اسم الموظف اختياري، والشركة والقسم إجباريين */
     var emp = str($('mtEmployee').value).trim();
     var company = str($('mtCompany').value).trim();
