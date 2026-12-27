@@ -1807,8 +1807,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.17';
-  var BUILD_AT = '2026-12-27 15:06';
+  var BUILD = '2026-12-27.18';
+  var BUILD_AT = '2026-12-27 15:08';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7390,7 +7390,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('thCompany'), T('cDepartment'), T('mtDevice'), T('mtType'), T('mtProblem'), T('mtSolution'), T('mtNext'), T('mtCost'), T('thActions')].forEach(function (h) {
+    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('thCompany'), T('cDepartment'), T('mtDevice'), T('mtProblem'), T('mtSolution'), T('mtCost'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -7407,13 +7407,8 @@
       tr.appendChild(tdText(r.company, 'nowrap'));
       tr.appendChild(tdText(r.department, 'nowrap'));
       tr.appendChild(tdClip(r.device));
-      var tdT = document.createElement('td');
-      tdT.className = 'nowrap';
-      tdT.appendChild(el('span', 'badge b-low', mtTypeLabel(r.type)));
-      tr.appendChild(tdT);
       tr.appendChild(tdClip(r.problem || r.work));
       tr.appendChild(tdClip(r.solution));
-      tr.appendChild(tdText(r.nextDate ? fmtDate(r.nextDate) : '', 'nowrap'));
       tr.appendChild(tdText(r.cost || '', 'nowrap'));
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
