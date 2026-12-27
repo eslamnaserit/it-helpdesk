@@ -151,6 +151,9 @@
   .co-tile .co-name { font-weight: 700; font-size: 14px; text-align: center; word-break: break-word; }
   .co-tile .co-edit { position: absolute; top: 6px; inset-inline-start: 6px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 4px; }
   .co-tile .co-edit:hover { color: var(--accent); }
+  .co-tile .co-logo { width: 38px; height: 38px; object-fit: contain; border-radius: 6px; }
+  .co-tile .co-logo-btn { position: absolute; top: 6px; inset-inline-end: 6px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 2px 4px; line-height: 1; }
+  .co-tile .co-logo-btn:hover { color: var(--accent); }
   .co-tile.co-add { border-style: dashed; background: transparent; color: var(--muted); }
   .co-tile.co-add .co-plus { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1; }
   /* على الشاشات الكبيرة: الأقسام سايدبار ثابت على اليمين في العربي والشمال في الإنجليزي */
@@ -1918,8 +1921,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.38';
-  var BUILD_AT = '2026-12-27 19:44';
+  var BUILD = '2026-12-27.40';
+  var BUILD_AT = '2026-12-27 20:05';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2624,6 +2627,8 @@
     coAddCompany: ['شركة جديدة', 'New company'],
     coAddAsk: ['اسم الشركة الجديدة؟', 'New company name?'],
     coRename: ['تغيير اسم الشركة', 'Rename company'],
+    coSetLogo: ['تحميل شعار الشركة', 'Upload company logo'],
+    coLogoSaved: ['اتحفظ شعار الشركة.', 'Company logo saved.'],
     coRenameAsk: ['اسم الشركة', 'Company name'],
     coEmpName: ['اسم الموظف', 'Employee name'],
     coEmpId: ['كود الموظف', 'Employee ID'],
@@ -4396,7 +4401,7 @@
     } catch (e) { window.alert(T('docOpenFail')); }
   }
   /* الصور بتتصغّر قبل الحفظ عشان التطبيق يفضل سريع */
-  function readDocFile(file, cb) {
+  function readDocFile(file, cb, maxPx) {
     if (!file) return;
     var isImg = /^image\//.test(file.type);
     var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
@@ -4409,7 +4414,7 @@
       if (!isImg) { cb({ mime: 'application/pdf', data: raw, size: file.size }); return; }
       var img = new Image();
       img.onload = function () {
-        var maxSide = 1400;
+        var maxSide = maxPx || 1400;
         var w = img.naturalWidth || img.width || 0;
         var h = img.naturalHeight || img.height || 0;
         if (!w || !h) { cb({ mime: file.type, data: raw, size: file.size }); return; }
@@ -4530,9 +4535,13 @@
   var coOpenId = null;
   var CO_ICON = '<svg class="co-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 21v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h1.5M13.5 10H15M9 13h1.5M13.5 13H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
+  var CO_DEFAULTS = ['Tecno', 'Air Gate', 'Quarcom', 'Hammr', 'Eco Life', 'Reavera'];
   function coList() {
     var l = readKey(KEY_CPRINT_CO);
     return Array.isArray(l) ? l : [];
+  }
+  function coSeedDefaults() {
+    return CO_DEFAULTS.map(function (nm) { return { id: genId(), name: nm }; });
   }
   function coSaveList(l) { writeKey(KEY_CPRINT_CO, l); }
   function coData() {
@@ -4554,16 +4563,27 @@
     if (!host) return;
     host.textContent = '';
     var list = coList();
-    if (!list.length) {
-      /* أربع خانات مبدئية لحد ما يسمّي الشركات */
-      list = [1, 2, 3, 4].map(function (n) { return { id: genId(), name: T('coCompanyN', { n: String(n) }) }; });
+    /* لو مفيش شركات، أو لسه أسماء مؤقتة (شركة 1..4)، نبدأ بأسماء الشركات الحقيقية */
+    var placeholders = list.length > 0 && list.every(function (c) {
+      return /^(شركة|Company)\s*\d+$/.test(str(c.name).trim());
+    });
+    if (!list.length || placeholders) {
+      list = coSeedDefaults();
       coSaveList(list);
     }
     list.forEach(function (co) {
       var b = el('button', 'co-tile');
       b.type = 'button';
       b.setAttribute('data-co', co.id);
-      b.innerHTML = CO_ICON;
+      if (co.logo) {
+        var lg = document.createElement('img');
+        lg.className = 'co-logo';
+        lg.src = co.logo;
+        lg.alt = co.name || '';
+        b.appendChild(lg);
+      } else {
+        b.innerHTML = CO_ICON;
+      }
       b.appendChild(el('div', 'co-name', co.name || '—'));
       var ed = el('span', 'co-edit', '✎');
       ed.setAttribute('role', 'button');
@@ -4582,6 +4602,16 @@
         renderCoGrid();
       });
       b.appendChild(ed);
+      var lb = el('span', 'co-logo-btn', '🖼');
+      lb.setAttribute('role', 'button');
+      lb.setAttribute('tabindex', '0');
+      lb.setAttribute('data-i18n-title', 'coSetLogo');
+      lb.title = T('coSetLogo');
+      lb.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        pickCoLogo(co.id);
+      });
+      b.appendChild(lb);
       b.addEventListener('click', function () { openCoForm(co.id); });
       host.appendChild(b);
     });
@@ -4600,6 +4630,23 @@
       renderCoGrid();
     });
     host.appendChild(add);
+  }
+  function pickCoLogo(id) {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      readDocFile(f, function (res) {
+        var l = coList();
+        l.forEach(function (x) { if (x.id === id) x.logo = res.data; });
+        coSaveList(l);
+        renderCoGrid();
+        flashNotice('coGrid', T('coLogoSaved'));
+      }, 320);
+    });
+    inp.click();
   }
   function openCoForm(id) {
     var co = null;
@@ -4652,7 +4699,8 @@
       'table{width:100%;border-collapse:collapse;font-size:11.5pt} th,td{border:1px solid #444;padding:8px 10px;text-align:right;vertical-align:top}' +
       'th{width:38%;background:#f2f2f2;font-weight:700} .sign{display:flex;justify-content:space-between;margin-top:38px;font-size:11pt}' +
       '.sign div{width:45%;border-top:1px solid #333;padding-top:6px;text-align:center}' +
-      '</style></head><body><h1>' + coEsc(T('coDocTitle')) + '</h1><div class="sub">' + coEsc((co && co.name) || '') + '</div>' +
+      '</style></head><body>' + ((co && co.logo) ? '<div style="text-align:center;margin-bottom:8px"><img src="' + co.logo + '" style="max-height:72px"></div>' : '') +
+      '<h1>' + coEsc(T('coDocTitle')) + '</h1><div class="sub">' + coEsc((co && co.name) || '') + '</div>' +
       '<table>' + rows + '</table>' +
       '<div class="sign"><div>' + coEsc(T('coSignEmployee')) + '</div><div>' + coEsc(T('coSignCompany')) + '</div></div>' +
       '</body></html>';
