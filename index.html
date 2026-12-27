@@ -6037,6 +6037,7 @@
         var oSt = dateSegState(document.querySelector('.date-seg[data-for="fOpened"]'));
         rd.value = (oSt && oSt.iso) || todayStr();
       }
+      dateSegSet('fResolved', rd.value);
       if (rt) {
         rt.disabled = false;
         if (!rt.value) rt.value = (ot && normTime(ot.value)) || nowTimeStr();
@@ -6044,6 +6045,7 @@
     } else {
       rd.value = '';
       rd.disabled = true;
+      dateSegSet('fResolved', '');
       if (rt) { rt.value = ''; rt.disabled = true; }
     }
   }
