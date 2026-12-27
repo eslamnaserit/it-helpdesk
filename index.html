@@ -323,6 +323,20 @@
   .b-progress { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-line); }
   .b-resolved { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
   .status-plain { color: var(--text); }
+  /* العهد الموقّع */
+  .doc-chip {
+    margin-inline-start: 8px; padding: 1px 10px; border-radius: 999px; cursor: pointer;
+    background: var(--gray-bg); color: var(--gray); border: 1px solid var(--gray-line);
+    font-size: 12.5px; font-weight: 700; font-family: inherit;
+  }
+  .doc-chip.has { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
+  .doc-chip:hover { filter: brightness(1.15); }
+  .doc-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .doc-prev { max-height: 380px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: var(--card); }
+  .doc-img { max-width: 100%; display: block; border-radius: 6px; }
+  .doc-pdf { padding: 24px; text-align: center; font-weight: 700; color: var(--accent); }
+  .doc-meta { color: var(--muted); font-size: 13px; }
+  .doc-acts { display: flex; gap: 8px; flex-wrap: wrap; }
   .tag {
     background: var(--accent-soft); color: var(--accent);
     border: 1px solid var(--border); border-radius: 999px; padding: 1px 11px; font-size: 13px;
@@ -1816,8 +1830,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.23';
-  var BUILD_AT = '2026-12-27 17:49';
+  var BUILD = '2026-12-27.24';
+  var BUILD_AT = '2026-12-27 18:05';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -1826,6 +1840,7 @@
   var KEY_ST = 'it_helpdesk_stock_v1';         /* الاستوك: مجموعة لوحدها، مش بتظهر في الحصر */
   var KEY_SUP = 'it_helpdesk_suppliers_v1';    /* الموردين */
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
+  var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
   var KEY_E = 'it_helpdesk_employees_v1';      /* جديد: الموظفون وعهدهم */
   var KEY_C_OLD = 'it_helpdesk_custody_v1';    /* الصيغة القديمة (تُقرأ للترحيل فقط) */
   var KEY_LISTS = 'it_helpdesk_lists_v1';      /* قيم مخصصة أضافها المستخدم للقوائم */
@@ -2087,7 +2102,9 @@
       if (res && res.error) throw res.error;
       cloudCache = {};
       (res && res.data ? res.data : []).forEach(function (row) {
-        if (row && row.key) cloudCache[row.key] = row.value;
+        if (!row || !row.key) return;
+        if (row.key === KEY_DOCS) return;   /* مستندات العهد بتتحمّل لوحدها */
+        cloudCache[row.key] = row.value;
       });
       return true;
     });
@@ -2538,6 +2555,24 @@
     mtReqDate: ['تاريخ الطلب', 'Request date'],
     mtDate: ['تاريخ الاستلام', 'Received date'],
     mtNext: ['الصيانة الجاية', 'Next maintenance'],
+    docSigned: ['العهد الموقّع', 'Signed custody'],
+    docNone: ['مفيش عهد', 'No document'],
+    docSub: ['العهد الموقّع', 'Signed custody'],
+    docUpload: ['ارفع صورة أو PDF', 'Upload image or PDF'],
+    docReplace: ['استبدال المستند', 'Replace document'],
+    docOpen: ['فتح', 'Open'],
+    docPrint: ['طباعة', 'Print'],
+    docNoneHint: ['مفيش مستند موقّع محفوظ للموظف ده. ارفع صورة أو PDF للعهد الموقّع.', 'No signed document saved for this employee. Upload an image or PDF.'],
+    docSaved: ['اتحفظ العهد الموقّع.', 'Signed custody saved.'],
+    docDeleted: ['اتحذف العهد الموقّع.', 'Signed custody deleted.'],
+    docConfirmDel: ['تأكيد حذف العهد الموقّع؟', 'Delete the signed custody document?'],
+    docBadType: ['الملف لازم يكون صورة أو PDF.', 'The file must be an image or PDF.'],
+    docTooBig: ['الـ PDF كبير (الحد 3 ميجا). صوّره أو اضغطه الأول.', 'PDF too large (max 3 MB). Compress it first.'],
+    docPopupBlocked: ['المتصفح منع فتح نافذة جديدة. اسمح بالنوافذ المنبثقة وجرب تاني.', 'Popup blocked. Allow popups and try again.'],
+    docOpenFail: ['مش قادر أفتح الملف.', 'Cannot open the file.'],
+    docAddedAt: ['تاريخ الرفع', 'Uploaded'],
+    docSignedTitle: ['العهد الموقّع موجود — دوس للعرض أو الطباعة', 'Signed custody on file - click to view or print'],
+    docNoneTitle: ['مفيش عهد موقّع — دوس لرفع صورة أو PDF', 'No signed document - click to upload'],
     mtStatusField: ['الحالة', 'Status'],
     mtStRepaired: ['تم صيانته', 'Repaired'],
     mtStProgress: ['مازال في الصيانة', 'Still in maintenance'],
@@ -4015,6 +4050,7 @@
     nameWrap.appendChild(caret);
     nameWrap.appendChild(el('span', 'emp-name', e.name));
     if (e.demo) nameWrap.appendChild(el('span', 'tag demo-tag', T('demoBadge')));
+    nameWrap.appendChild(docChip(e));
     tdName.appendChild(nameWrap);
     tr.appendChild(tdName);
 
@@ -4127,6 +4163,210 @@
     wrap.appendChild(table);
     box.appendChild(wrap);
     return box;
+  }
+
+  /* ---------- العهد الموقّع: صورة أو PDF لكل موظف ---------- */
+  var empDocs = null;        /* null = لسه ما اتحمّلتش */
+  var docsLoading = false;
+  var DOC_MAX_PDF = 3 * 1024 * 1024;
+
+  function sanitizeDoc(r) {
+    if (!r || typeof r !== 'object') return null;
+    var data = str(r.data);
+    if (!data) return null;
+    return {
+      id: str(r.id) || genId(),
+      empId: str(r.empId),
+      empName: str(r.empName),
+      name: str(r.name),
+      mime: str(r.mime) || 'application/octet-stream',
+      data: data,
+      size: Number(r.size) || 0,
+      at: str(r.at) || nowIso()
+    };
+  }
+  function docOfEmp(empId) {
+    if (!empDocs) return null;
+    for (var i = 0; i < empDocs.length; i++) if (empDocs[i].empId === empId) return empDocs[i];
+    return null;
+  }
+  function loadDocs(cb) {
+    if (empDocs) { if (cb) cb(); return; }
+    if (docsLoading) { setTimeout(function () { loadDocs(cb); }, 150); return; }
+    docsLoading = true;
+    if (!sb || !sbUser) { empDocs = []; docsLoading = false; if (cb) cb(); return; }
+    sb.from(TABLE).select('key,value').eq('key', KEY_DOCS).then(function (res) {
+      var row = (res && res.data && res.data[0]) ? res.data[0] : null;
+      var list = (row && Array.isArray(row.value)) ? row.value : [];
+      empDocs = list.map(sanitizeDoc).filter(Boolean);
+      cloudCache[KEY_DOCS] = empDocs;
+      docsLoading = false;
+      if (cb) cb();
+    }).catch(function () {
+      empDocs = [];
+      docsLoading = false;
+      if (cb) cb();
+    });
+  }
+  function saveDocs() { writeKey(KEY_DOCS, empDocs || []); }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(',');
+    var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'application/octet-stream';
+    var bin = atob(parts[1] || '');
+    var len = bin.length;
+    var arr = new Uint8Array(len);
+    for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+  function openDocFile(d) {
+    try {
+      var url = URL.createObjectURL(dataUrlToBlob(d.data));
+      var w = window.open(url, '_blank');
+      if (!w) window.alert(T('docPopupBlocked'));
+    } catch (e) { window.alert(T('docOpenFail')); }
+  }
+  function printDocFile(d) {
+    try {
+      var url = URL.createObjectURL(dataUrlToBlob(d.data));
+      var fr = document.createElement('iframe');
+      fr.style.position = 'fixed';
+      fr.style.left = '-9999px';
+      fr.style.width = '0';
+      fr.style.height = '0';
+      fr.onload = function () {
+        try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { /* ignore */ }
+      };
+      fr.src = url;
+      document.body.appendChild(fr);
+    } catch (e) { window.alert(T('docOpenFail')); }
+  }
+  /* الصور بتتصغّر قبل الحفظ عشان التطبيق يفضل سريع */
+  function readDocFile(file, cb) {
+    if (!file) return;
+    var isImg = /^image\//.test(file.type);
+    var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    if (!isImg && !isPdf) { window.alert(T('docBadType')); return; }
+    if (isPdf && file.size > DOC_MAX_PDF) { window.alert(T('docTooBig')); return; }
+    var reader = new FileReader();
+    reader.onerror = function () { window.alert(T('alReadFail')); };
+    reader.onload = function () {
+      var raw = String(reader.result);
+      if (!isImg) { cb({ mime: 'application/pdf', data: raw, size: file.size }); return; }
+      var img = new Image();
+      img.onload = function () {
+        var maxSide = 1400;
+        var w = img.naturalWidth || img.width || 0;
+        var h = img.naturalHeight || img.height || 0;
+        if (!w || !h) { cb({ mime: file.type, data: raw, size: file.size }); return; }
+        var sc = Math.min(1, maxSide / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * sc));
+        var ch = Math.max(1, Math.round(h * sc));
+        var cv = document.createElement('canvas');
+        cv.width = cw;
+        cv.height = ch;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var out = cv.toDataURL('image/jpeg', 0.82);
+        cb({ mime: 'image/jpeg', data: out, size: Math.round(out.length * 0.75) });
+      };
+      img.onerror = function () { cb({ mime: file.type, data: raw, size: file.size }); };
+      img.src = raw;
+    };
+    reader.readAsDataURL(file);
+  }
+  function docChip(e) {
+    var d = docOfEmp(e.id);
+    var b = el('button', 'doc-chip' + (d ? ' has' : ''), (d ? '\u{1F4CE} ' + T('docSigned') : '\u{1F4CE} ' + T('docNone')));
+    b.type = 'button';
+    b.setAttribute('title', d ? T('docSignedTitle') : T('docNoneTitle'));
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      openEmpDoc(e);
+    });
+    return b;
+  }
+  function openEmpDoc(e) {
+    var wrap = el('div', 'doc-wrap');
+    function pick() {
+      var inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*,application/pdf';
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0];
+        if (!f) return;
+        readDocFile(f, function (res) {
+          loadDocs(function () {
+            empDocs = (empDocs || []).filter(function (x) { return x.empId !== e.id; });
+            empDocs.push({ id: genId(), empId: e.id, empName: e.name, name: f.name || '', mime: res.mime, data: res.data, size: res.size, at: nowIso() });
+            saveDocs();
+            render();
+            renderEmployees();
+            flashNotice('eqCount', T('docSaved'));
+          });
+        });
+      });
+      inp.click();
+    }
+    function render() {
+      wrap.textContent = '';
+      var d = docOfEmp(e.id);
+      if (!d) {
+        wrap.appendChild(el('div', 'empty-sm', T('docNoneHint')));
+        if (!readOnly()) {
+          var up = el('button', 'btn primary', T('docUpload'));
+          up.type = 'button';
+          up.addEventListener('click', pick);
+          wrap.appendChild(up);
+        }
+        return;
+      }
+      var prev = el('div', 'doc-prev');
+      if (/^image\//.test(d.mime)) {
+        var img = document.createElement('img');
+        img.src = d.data;
+        img.className = 'doc-img';
+        img.alt = d.name || T('docSigned');
+        prev.appendChild(img);
+      } else {
+        prev.appendChild(el('div', 'doc-pdf', '\u{1F4C4} ' + (d.name || 'PDF')));
+      }
+      wrap.appendChild(prev);
+      var meta = T('docAddedAt') + ': ' + (d.at ? fmtDateTime(d.at.slice(0, 10), d.at.slice(11, 16)) : '');
+      if (d.size) meta += ' \u00b7 ' + num(Math.round(d.size / 1024)) + ' KB';
+      wrap.appendChild(el('div', 'doc-meta', meta));
+      var acts = el('div', 'doc-acts');
+      var bOpen = el('button', 'btn', T('docOpen'));
+      bOpen.type = 'button';
+      bOpen.addEventListener('click', function () { openDocFile(d); });
+      acts.appendChild(bOpen);
+      var bPrint = el('button', 'btn', T('docPrint'));
+      bPrint.type = 'button';
+      bPrint.addEventListener('click', function () { printDocFile(d); });
+      acts.appendChild(bPrint);
+      if (!readOnly()) {
+        var bRep = el('button', 'btn', T('docReplace'));
+        bRep.type = 'button';
+        bRep.addEventListener('click', pick);
+        acts.appendChild(bRep);
+        var bDel = el('button', 'btn danger', T('actDelete'));
+        bDel.type = 'button';
+        bDel.addEventListener('click', function () {
+          if (!window.confirm(T('docConfirmDel'))) return;
+          empDocs = (empDocs || []).filter(function (x) { return x.empId !== e.id; });
+          saveDocs();
+          render();
+          renderEmployees();
+          flashNotice('eqCount', T('docDeleted'));
+        });
+        acts.appendChild(bDel);
+      }
+      wrap.appendChild(acts);
+    }
+    render();
+    openRec(T('docSub'), str(e.name) || T('docSigned'), wrap, null);
   }
 
   function syncEqDemo() {
@@ -8312,21 +8552,24 @@
 
   /* ---------- النسخ الاحتياطي ---------- */
   function exportBackup() {
-    var payload = {
-      app: 'it_helpdesk',
-      version: 6,
-      exportedAt: new Date().toISOString(),
-      tickets: tickets,
-      solutions: solutions,
-      employees: employees,
-      inventory: inventory,
-      stock: stock,
-      suppliers: suppliers,
-      maintenance: maintenance,
-      lists: customLists
-    };
-    var json = JSON.stringify(payload, null, 2);
-    downloadBlob(new Blob([json], { type: 'application/json' }), 'helpdesk-backup-' + todayStr() + '.json');
+    loadDocs(function () {
+      var payload = {
+        app: 'it_helpdesk',
+        version: 7,
+        exportedAt: new Date().toISOString(),
+        tickets: tickets,
+        solutions: solutions,
+        employees: employees,
+        inventory: inventory,
+        stock: stock,
+        suppliers: suppliers,
+        maintenance: maintenance,
+        lists: customLists,
+        docs: empDocs || []
+      };
+      var json = JSON.stringify(payload, null, 2);
+      downloadBlob(new Blob([json], { type: 'application/json' }), 'helpdesk-backup-' + todayStr() + '.json');
+    });
   }
 
   /* دمج الموظفين: نفس المعرّف يُستبدل، ونفس الاسم بمعرّف مختلف تتجمع عهده في سجل واحد */
@@ -8423,6 +8666,18 @@
           });
         });
         saveCustomLists();
+      }
+      /* العهد الموقّع: بيرجع مع النسخة الاحتياطية */
+      if (Array.isArray(data.docs) && data.docs.length) {
+        var inDocs = data.docs.map(sanitizeDoc).filter(Boolean);
+        if (inDocs.length) {
+          var byEmp = {};
+          (empDocs || []).forEach(function (d) { byEmp[d.empId] = d; });
+          inDocs.forEach(function (d) { byEmp[d.empId] = d; });
+          empDocs = Object.keys(byEmp).map(function (k) { return byEmp[k]; });
+          cloudCache[KEY_DOCS] = empDocs;
+          writeKey(KEY_DOCS, empDocs);
+        }
       }
       writeKey(KEY_T, tickets);
       writeKey(KEY_S, solutions);
@@ -8779,6 +9034,7 @@
     setTab(savedTab);
     renderAll();
     applyLang();
+    loadDocs(function () { renderEmployees(); });
   }
 
   /* ============================================================
