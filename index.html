@@ -958,6 +958,8 @@
             <option value="newest" data-i18n="sortNewest">الأحدث فتحاً أولاً</option>
             <option value="oldest" data-i18n="sortOldest">الأقدم فتحاً أولاً</option>
             <option value="priority" data-i18n="sortPriority">الأولوية (العالية أولاً)</option>
+            <option value="resolvedNew" data-i18n="sortResolvedNew">الأحدث حلاً أولاً</option>
+            <option value="resolvedOld" data-i18n="sortResolvedOld">الأقدم حلاً أولاً</option>
           </select>
         </div>
         <button type="button" class="btn" id="qClear" data-i18n="clearFilters">مسح الفلاتر</button>
@@ -2407,6 +2409,8 @@
     sortLabel: ['الترتيب', 'Sort'],
     sortNewest: ['الأحدث فتحاً أولاً', 'Newest first'],
     sortOldest: ['الأقدم فتحاً أولاً', 'Oldest first'],
+    sortResolvedNew: ['الأحدث حلاً أولاً', 'Newest resolved first'],
+    sortResolvedOld: ['الأقدم حلاً أولاً', 'Oldest resolved first'],
     sortPriority: ['الأولوية (العالية أولاً)', 'Priority (high first)'],
     thUser: ['المستخدم', 'User'],
     thDevice: ['الطلب', 'Request'],
@@ -5828,6 +5832,20 @@
       return allWordsIn(ticketHay(t), ws);
     });
     var sort = $('qSort').value;
+    /* الترتيب حسب تاريخ الحل: غير المحلولة تبقى آخر القائمة */
+    if (sort === 'resolvedNew' || sort === 'resolvedOld') {
+      var dir = sort === 'resolvedNew' ? -1 : 1;
+      list.sort(function (a, b) {
+        var ka = str(a.resolvedDate) ? (str(a.resolvedDate) + ' ' + str(a.resolvedTime)) : '';
+        var kb = str(b.resolvedDate) ? (str(b.resolvedDate) + ' ' + str(b.resolvedTime)) : '';
+        if (!ka && !kb) return (b.createdAt || 0) - (a.createdAt || 0);
+        if (!ka) return 1;
+        if (!kb) return -1;
+        if (ka === kb) return (b.createdAt || 0) - (a.createdAt || 0);
+        return ka < kb ? -dir : dir;
+      });
+      return list;
+    }
     list.sort(function (a, b) {
       if (sort === 'priority') {
         var ra = findIn(PRIORITIES, a.priority), rb = findIn(PRIORITIES, b.priority);
