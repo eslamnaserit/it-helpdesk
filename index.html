@@ -1649,8 +1649,11 @@
 
     <div class="card">
       <div class="card-head">
-        <h2 data-i18n="coArchive">أرشيف العهد المطبوع</h2>
-        <div class="hint" id="coArchCount"></div>
+        <h2 data-i18n="coArchive">أرشيف العهدة المطبوعة</h2>
+        <div class="toolbar">
+          <div class="hint" id="coArchCount"></div>
+          <button type="button" class="btn" id="coAddOld" data-i18n="coAddOld">إضافة عهدة قديمة</button>
+        </div>
       </div>
       <div id="coArchHost"></div>
     </div>
@@ -1932,8 +1935,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.43';
-  var BUILD_AT = '2026-12-27 20:50';
+  var BUILD = '2026-12-27.44';
+  var BUILD_AT = '2026-12-27 21:10';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2643,9 +2646,20 @@
     coNoHint: ['الرقم بيتحدد أوتوماتيك أول ما تطبع.', 'Assigned automatically when you print.'],
     coNew: ['عهد جديد', 'New custody'],
     coNewDone: ['الفورم اتفضى — ابدأ عهد جديد.', 'Form cleared - start a new custody.'],
-    coArchive: ['أرشيف العهد المطبوع', 'Printed custody archive'],
+    coArchive: ['أرشيف العهدة المطبوعة', 'Printed custody archive'],
+    coAddOld: ['إضافة عهدة قديمة', 'Add an old custody'],
+    coOldTitle: ['عهدة قديمة', 'Old custody'],
+    coOldSub: ['ضيف عهدة قديمة للأرشيف', 'Add an old custody to the archive'],
+    coOldPick: ['ارفع صورة أو PDF للعهدة الموقّعة', 'Upload the signed paper (image or PDF)'],
+    coOldNoFile: ['مفيش ملف مرفوع (اختياري).', 'No file attached (optional).'],
+    coOldFileChosen: ['اترفع: {n}', 'Attached: {n}'],
+    coOldSave: ['حفظ في الأرشيف', 'Save to archive'],
+    coOldNoReq: ['اكتب رقم العهدة الأول.', 'Enter the custody number first.'],
+    coOldSaved: ['اتضافت العهدة {no} في الأرشيف.', 'Custody {no} added to the archive.'],
+    coDocCol: ['المستند', 'Document'],
+    coDocOpen: ['فتح المستند', 'Open document'],
     coArchCount: ['{n} عهد', '{n} records'],
-    coArchEmpty: ['مفيش عهد مطبوع لسه.', 'No printed custody yet.'],
+    coArchEmpty: ['مفيش عهدة مطبوعة لسه.', 'No printed custody yet.'],
     coArchWhen: ['وقت الطباعة', 'Printed at'],
     coReprint: ['طباعة تاني', 'Reprint'],
     coReuse: ['استخدم البيانات', 'Use this data'],
@@ -4618,7 +4632,7 @@
     var tb = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('coNo'), T('cCompany'), T('coEmpName'), T('coArchWhen'), T('thActions')].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+    [T('coNo'), T('cCompany'), T('coEmpName'), T('coArchWhen'), T('coDocCol'), T('thActions')].forEach(function (h) { hr.appendChild(el('th', null, h)); });
     thead.appendChild(hr);
     tb.appendChild(thead);
     var body = document.createElement('tbody');
@@ -4629,6 +4643,16 @@
       tr.appendChild(tdText(rec.data && rec.data.empName ? rec.data.empName : '—'));
       var when = str(rec.at || '');
       tr.appendChild(tdText(when ? fmtDate(when.slice(0, 10)) + ' ' + when.slice(11, 16) : '', 'nowrap'));
+      var tdF = document.createElement('td');
+      if (rec.file && rec.file.data) {
+        var bF = el('button', 'btn sm', T('coDocOpen'));
+        bF.type = 'button';
+        bF.addEventListener('click', function () { coOpenAttach(rec.file); });
+        tdF.appendChild(bF);
+      } else {
+        tdF.appendChild(document.createTextNode('—'));
+      }
+      tr.appendChild(tdF);
       var tdA = document.createElement('td');
       var acts = el('div', 'row-actions');
       var bP = el('button', 'btn sm', T('coReprint'));
@@ -4671,6 +4695,94 @@
     tb.appendChild(body);
     wrap.appendChild(tb);
     host.appendChild(wrap);
+  }
+  function coOpenAttach(file) {
+    if (!file || !file.data) return;
+    try {
+      var url = URL.createObjectURL(dataUrlToBlob(file.data));
+      var w = window.open(url, '_blank');
+      if (!w) window.alert(T('docPopupBlocked'));
+    } catch (e) { window.alert(T('docOpenFail')); }
+  }
+  function coAddOldOpen() {
+    var wrap = el('div', 'prof-wrap');
+    var grid = el('div', 'grid');
+    function fld(labelKey, id, opts) {
+      var f = el('div', 'field');
+      var lab = document.createElement('label');
+      lab.setAttribute('for', id);
+      lab.textContent = T(labelKey);
+      f.appendChild(lab);
+      var inp;
+      if (opts && opts.select) {
+        inp = document.createElement('select');
+        coList().forEach(function (c) {
+          var o = document.createElement('option');
+          o.value = c.id;
+          o.textContent = c.name;
+          inp.appendChild(o);
+        });
+      } else {
+        inp = document.createElement('input');
+        inp.type = 'text';
+        if (opts && opts.ltr) inp.setAttribute('dir', 'ltr');
+      }
+      inp.id = id;
+      f.appendChild(inp);
+      grid.appendChild(f);
+      return inp;
+    }
+    var noInp = fld('coNo', 'old_no', { ltr: true });
+    var coSel = fld('cCompany', 'old_co', { select: true });
+    var inputs = {};
+    CO_FIELDS.forEach(function (k) {
+      if (k === 'date') { inputs[k] = fld('coDate', 'old_' + k, { ltr: true }); return; }
+      inputs[k] = fld(CO_LABEL[k], 'old_' + k, { ltr: (k === 'empId' || k === 'serial' || k === 'cpu' || k === 'ram' || k === 'storage') });
+    });
+    wrap.appendChild(grid);
+
+    var fileBox = el('div', 'hint', T('coOldNoFile'));
+    var chosen = null;
+    var pickBtn = el('button', 'btn', T('coOldPick'));
+    pickBtn.type = 'button';
+    pickBtn.addEventListener('click', function () {
+      var inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*,application/pdf';
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0];
+        if (!f) return;
+        readDocFile(f, function (res) {
+          chosen = { name: f.name || '', mime: res.mime, data: res.data, size: res.size };
+          fileBox.textContent = T('coOldFileChosen', { n: f.name || '' });
+        });
+      });
+      inp.click();
+    });
+    wrap.appendChild(pickBtn);
+    wrap.appendChild(fileBox);
+
+    var save = el('button', 'btn primary', T('coOldSave'));
+    save.type = 'button';
+    save.addEventListener('click', function () {
+      var no = str(noInp.value).trim();
+      if (!no) { window.alert(T('coOldNoReq')); return; }
+      var co = null;
+      coList().forEach(function (c) { if (c.id === coSel.value) co = c; });
+      var data = {};
+      CO_FIELDS.forEach(function (k) { data[k] = str(inputs[k].value).trim(); });
+      data.no = no;
+      var l = coArch();
+      var rec = { id: genId(), coId: co ? co.id : '', coName: co ? co.name : '', no: no, at: nowIso(), data: data, manual: true };
+      if (chosen) rec.file = chosen;
+      l.push(rec);
+      writeKey(KEY_CPRINT_ARCH, l);
+      renderCoArchive();
+      closeRec();
+      flashNotice('coGrid', T('coOldSaved', { no: no }));
+    });
+    wrap.appendChild(save);
+    openRec(T('coOldSub'), T('coOldTitle'), wrap, null);
   }
   function coNewRecord() {
     if (!coOpenId) return;
@@ -4841,6 +4953,7 @@
     });
     $('coPrint').addEventListener('click', function () { printCoCustody(); });
     if ($('coNew')) $('coNew').addEventListener('click', coNewRecord);
+    if ($('coAddOld')) $('coAddOld').addEventListener('click', coAddOldOpen);
   }
   function coEsc(t) {
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
