@@ -218,6 +218,16 @@
 
   /* ---------- جداول ---------- */
   .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+  /* عمود الإجراءات ثابت على الشمال في العربي وعلى اليمين في الإنجليزي، عشان الزراير تبان من غير سحب الجدول */
+  .table-wrap th:last-child, .table-wrap td:last-child {
+    position: sticky; left: 0; z-index: 2; background: var(--card);
+    box-shadow: -1px 0 0 var(--border-soft), -6px 0 8px -6px rgba(0,0,0,.55);
+  }
+  .table-wrap th:last-child { z-index: 3; background: #171b14; }
+  [dir="ltr"] .table-wrap th:last-child, [dir="ltr"] .table-wrap td:last-child {
+    left: auto; right: 0;
+    box-shadow: 1px 0 0 var(--border-soft), 6px 0 8px -6px rgba(0,0,0,.55);
+  }
   table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   th {
     background: #171b14; text-align: start; font-weight: 700; color: var(--accent);
