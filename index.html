@@ -391,7 +391,11 @@
   .chip {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    cursor: pointer;
   }
+  .chip:hover { border-color: var(--accent); }
+  .chip.active { border-color: var(--accent); background: var(--accent-soft); }
+  .chip.active .lbl { color: var(--text); }
   .chip .lbl { color: var(--muted); font-size: 13.5px; }
   .chip .num { font-size: 22px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .chip .num.red { color: var(--red); }
@@ -806,9 +810,9 @@
   <!-- ============ التذاكر ============ -->
   <section class="tab-panel" id="panelTickets" role="tabpanel" hidden>
     <div class="ticket-chips">
-      <div class="chip"><span class="lbl" data-i18n="statOpen">تذاكر مفتوحة</span><span class="num" id="chipOpen">0</span></div>
-      <div class="chip"><span class="lbl" data-i18n="statProgress">قيد التنفيذ</span><span class="num" id="chipProgress">0</span></div>
-      <div class="chip"><span class="lbl" data-i18n="statResolved">تم حلها هذا الشهر</span><span class="num" id="chipResolved">0</span></div>
+      <div class="chip" data-chip-status="open" role="button" tabindex="0"><span class="lbl" data-i18n="statOpen">تذاكر مفتوحة</span><span class="num" id="chipOpen">0</span></div>
+      <div class="chip" data-chip-status="progress" role="button" tabindex="0"><span class="lbl" data-i18n="statProgress">قيد التنفيذ</span><span class="num" id="chipProgress">0</span></div>
+      <div class="chip" data-chip-status="resolved" role="button" tabindex="0"><span class="lbl" data-i18n="statResolved">تم حلها هذا الشهر</span><span class="num" id="chipResolved">0</span></div>
     </div>
 
     <div class="card" id="ticketCard" hidden>
@@ -5798,6 +5802,24 @@
     $('chipOpen').classList.toggle('red', open > 0);
     $('chipProgress').textContent = num(prog);
     $('chipResolved').textContent = num(resolved);
+    var qs = $('qStatus') ? $('qStatus').value : 'all';
+    [].forEach.call(document.querySelectorAll('.ticket-chips .chip'), function (c) {
+      c.classList.toggle('active', c.getAttribute('data-chip-status') === qs);
+    });
+  }
+
+  /* الضغط على كارت الملخص يفلتر القائمة على نفس الحالة، والضغط تاني يرجع للكل */
+  function toggleTicketStatusFilter(status) {
+    var sel = $('qStatus');
+    if (!sel) return;
+    sel.value = (sel.value === status) ? 'all' : status;
+    renderTickets();
+    var host = $('ticketListHost');
+    var card = (host && host.closest) ? host.closest('.card') : null;
+    var target = card || host;
+    if (target) {
+      try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { target.scrollIntoView(); }
+    }
   }
 
   function renderTickets() {
@@ -7083,6 +7105,11 @@
     $('fUser').addEventListener('change', autofillEmployee);
     $('qSearch').addEventListener('input', renderTickets);
     $('qStatus').addEventListener('change', renderTickets);
+    [].forEach.call(document.querySelectorAll('.ticket-chips .chip'), function (c) {
+      var go = function () { toggleTicketStatusFilter(c.getAttribute('data-chip-status')); };
+      c.addEventListener('click', go);
+      c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
     $('qPriority').addEventListener('change', renderTickets);
     $('qSort').addEventListener('change', renderTickets);
     $('qClear').addEventListener('click', function () {
