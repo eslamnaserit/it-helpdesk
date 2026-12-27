@@ -394,6 +394,7 @@
   }
   .chip .lbl { color: var(--muted); font-size: 13.5px; }
   .chip .num { font-size: 22px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .chip .num.red { color: var(--red); }
 
   .sol-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .sol-card {
@@ -507,7 +508,7 @@
   body.viewer-mode #eqAddEmp, body.viewer-mode #eqImport, body.viewer-mode #eqDemoBtn,
   body.viewer-mode #invAddOpen, body.viewer-mode #invImport, body.viewer-mode #invCard, body.viewer-mode #invDemoBtn,
   body.viewer-mode #stockAddOpen,
-  body.viewer-mode #ticketCard, body.viewer-mode #solCard,
+  body.viewer-mode #ticketCard, body.viewer-mode #solCard, body.viewer-mode #ticketAddOpen,
   body.viewer-mode #frFile, body.viewer-mode #frLocal, body.viewer-mode #frFresh,
   body.viewer-mode #btnImport, body.viewer-mode #btnLocalImport,
   body.viewer-mode #empSave, body.viewer-mode #itemSave,
@@ -810,7 +811,7 @@
       <div class="chip"><span class="lbl" data-i18n="statResolved">تم حلها هذا الشهر</span><span class="num" id="chipResolved">0</span></div>
     </div>
 
-    <div class="card" id="ticketCard">
+    <div class="card" id="ticketCard" hidden>
       <h2 id="ticketFormTitle" data-i18n="ticketFormAdd">إضافة تذكرة جديدة</h2>
       <form id="ticketForm" novalidate autocomplete="off">
         <div class="grid">
@@ -904,6 +905,7 @@
       <div class="card-head">
         <h2 data-i18n="ticketListTitle">قائمة التذاكر</h2>
         <div class="toolbar">
+          <button type="button" class="btn primary" id="ticketAddOpen" data-i18n="ticketAddOpen">+ إضافة تذكرة</button>
           <button type="button" class="btn gold" id="ticketExport" data-i18n="btnExportXlsx">تصدير Excel</button>
         </div>
       </div>
@@ -2349,6 +2351,7 @@
 
     /* ---------- التذاكر ---------- */
     ticketFormAdd: ['إضافة تذكرة جديدة', 'New ticket'],
+    ticketAddOpen: ['+ إضافة تذكرة', '+ New ticket'],
     ticketFormEdit: ['تعديل التذكرة', 'Edit ticket'],
     fUser: ['اسم المستخدم', 'User name'],
     fDept: ['القسم', 'Department'],
@@ -5792,6 +5795,7 @@
       else if (t.status === 'resolved' && str(t.resolvedDate).slice(0, 7) === ym) resolved++;
     });
     $('chipOpen').textContent = num(open);
+    $('chipOpen').classList.toggle('red', open > 0);
     $('chipProgress').textContent = num(prog);
     $('chipResolved').textContent = num(resolved);
   }
@@ -5849,7 +5853,7 @@
       var st = findIn(TICKET_STATUSES, t.status);
       var tdSt = document.createElement('td');
       tdSt.className = 'nowrap';
-      tdSt.appendChild(el('span', 'badge ' + (st ? st.cls : 'b-low'), st ? T(st.tk) : str(t.status)));
+      tdSt.appendChild(el('span', 'badge ' + (t.status === 'open' ? 'b-openred' : (st ? st.cls : 'b-low')), st ? T(st.tk) : str(t.status)));
       tr.appendChild(tdSt);
 
       tr.appendChild(tdText(fmtDateTime(t.openedDate, t.openedTime), 'nowrap'));
@@ -5879,6 +5883,16 @@
     host.appendChild(wrap);
   }
 
+  function setTicketFormOpen(open) {
+    var card = $('ticketCard');
+    if (!card) return;
+    card.hidden = !open;
+    if ($('ticketAddOpen')) $('ticketAddOpen').hidden = !!open;
+    if (open) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
+    }
+  }
+
   function resetTicketForm() {
     editingTicketId = null;
     $('ticketForm').reset();
@@ -5894,7 +5908,7 @@
     $('fResolved').disabled = true;
     $('ticketFormTitle').textContent = T('ticketFormAdd');
     $('ticketSubmit').textContent = T('ticketSubmitAdd');
-    $('ticketCancel').hidden = true;
+    $('ticketCancel').hidden = false;
     $('ticketCard').classList.remove('editing');
     $('ticketError').textContent = '';
   }
@@ -5963,7 +5977,7 @@
     $('ticketCancel').hidden = false;
     $('ticketCard').classList.add('editing');
     $('ticketError').textContent = '';
-    $('ticketCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTicketFormOpen(true);
     $('fUser').focus();
   }
 
@@ -6025,6 +6039,7 @@
     }
     writeKey(KEY_T, tickets);
     resetTicketForm();
+    setTicketFormOpen(false);
     renderTickets();
     renderMonthReport();
     renderDashboard();
@@ -6060,7 +6075,7 @@
     var pr = findIn(PRIORITIES, t.priority);
     addDetailRow(dl, T('fPriority'), el('span', 'badge ' + (pr ? pr.cls : 'b-low'), pr ? T(pr.tk) : str(t.priority)), false);
     var st = findIn(TICKET_STATUSES, t.status);
-    addDetailRow(dl, T('fStatus'), el('span', 'badge ' + (st ? st.cls : 'b-low'), st ? T(st.tk) : str(t.status)), false);
+    addDetailRow(dl, T('fStatus'), el('span', 'badge ' + (t.status === 'open' ? 'b-openred' : (st ? st.cls : 'b-low')), st ? T(st.tk) : str(t.status)), false);
     addDetailRow(dl, T('fOpened'), fmtDateTime(t.openedDate, t.openedTime), false);
     addDetailRow(dl, T('fResolved'), fmtDateTime(t.resolvedDate, t.resolvedTime), !t.resolvedDate);
     addDetailRow(dl, T('fDesc'), str(t.description), !t.description);
@@ -7057,7 +7072,13 @@
 
     /* التذاكر */
     $('ticketForm').addEventListener('submit', saveTicket);
-    $('ticketCancel').addEventListener('click', resetTicketForm);
+    $('ticketCancel').addEventListener('click', function () { resetTicketForm(); setTicketFormOpen(false); });
+    if ($('ticketAddOpen')) $('ticketAddOpen').addEventListener('click', function () {
+      resetTicketForm();
+      setTicketFormOpen(true);
+      var f = $('fUser');
+      if (f) f.focus();
+    });
     $('fStatus').addEventListener('change', onTicketStatusChange);
     $('fUser').addEventListener('change', autofillEmployee);
     $('qSearch').addEventListener('input', renderTickets);
