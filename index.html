@@ -983,6 +983,10 @@
             </select>
           </div>
           <div class="field">
+            <label for="mtRequestDate" data-i18n="mtReqDate">تاريخ الطلب</label>
+            <input type="date" id="mtRequestDate">
+          </div>
+          <div class="field">
             <label for="mtDate" data-i18n="mtDate">تاريخ الصيانة</label>
             <input type="date" id="mtDate">
           </div>
@@ -2438,6 +2442,7 @@
     mtTypePart: ['استبدال قطعة', 'Part replacement'],
     mtTypeCheck: ['فحص', 'Inspection'],
     mtTypeOther: ['أخرى', 'Other'],
+    mtReqDate: ['تاريخ الطلب', 'Request date'],
     mtDate: ['تاريخ الصيانة', 'Maintenance date'],
     mtNext: ['الصيانة الجاية', 'Next maintenance'],
     mtWork: ['اللي اتعمل', 'Work done'],
@@ -6951,6 +6956,7 @@
       sel.appendChild(o);
     });
     sel.value = cur && hasValue(list, cur) ? cur : '';
+    if (!sel.value && list.length === 1) sel.value = list[0];
   }
 
   function mtSyncEmployee() {
@@ -7124,7 +7130,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('mtDate'), T('cEmployee'), T('mtDevice'), T('mtType'), T('mtWork'), T('mtNext'), T('mtCost'), T('thActions')].forEach(function (h) {
+    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('mtDevice'), T('mtType'), T('mtWork'), T('mtNext'), T('mtCost'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -7132,6 +7138,7 @@
     var tbody = document.createElement('tbody');
     list.forEach(function (r) {
       var tr = document.createElement('tr');
+      tr.appendChild(tdText(r.requestDate ? fmtDate(r.requestDate) : '', 'nowrap'));
       tr.appendChild(tdText(fmtDate(r.date), 'nowrap'));
       var tdE = document.createElement('td');
       tdE.appendChild(el('div', 'emp-name', r.employee));
@@ -7180,6 +7187,7 @@
     $('mtEmpId').value = '';
     fillMtDevices('', '');
     $('mtType').value = 'periodic';
+    $('mtRequestDate').value = todayStr();
     $('mtDate').value = todayStr();
     $('mtWork').value = '';
     $('mtCost').value = '';
@@ -7200,6 +7208,7 @@
     $('mtEmpId').value = r.empId || '';
     fillMtDevices(r.employee || '', r.device || '');
     $('mtType').value = r.type || 'periodic';
+    $('mtRequestDate').value = str(r.requestDate);
     $('mtDate').value = r.date || todayStr();
     $('mtWork').value = r.work || '';
     $('mtCost').value = r.cost || '';
@@ -7222,6 +7231,7 @@
       empId: str($('mtEmpId').value).trim(),
       device: str($('mtDevice').value).trim(),
       type: $('mtType').value,
+      requestDate: /^\d{4}-\d{2}-\d{2}$/.test($('mtRequestDate').value) ? $('mtRequestDate').value : '',
       date: /^\d{4}-\d{2}-\d{2}$/.test($('mtDate').value) ? $('mtDate').value : todayStr(),
       nextDate: '',
       work: str($('mtWork').value).trim(),
@@ -8336,6 +8346,7 @@
       $('mtEmployee').focus();
     });
     $('mtEmployee').addEventListener('change', mtSyncEmployee);
+    $('mtEmployee').addEventListener('input', mtSyncEmployee);
     $('mtSearch').addEventListener('input', renderMaintenance);
     $('mdMonthSel').addEventListener('change', function () { mdSetMonth(this.value); });
     $('mdMonthPrev').addEventListener('click', function () { mdSetMonth(shiftMonthKey(mtDashMonth, -1)); });
