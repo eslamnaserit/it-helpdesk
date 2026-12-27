@@ -560,7 +560,7 @@
   /* وضع المشاهدة (viewer): كل حاجة تعدّل مخفية خالص */
   body.viewer-mode #eqAddEmp, body.viewer-mode #eqImport, body.viewer-mode #eqDemoBtn,
   body.viewer-mode #invAddOpen, body.viewer-mode #invImport, body.viewer-mode #invCard, body.viewer-mode #invDemoBtn,
-  body.viewer-mode #stockAddOpen,
+  body.viewer-mode #stockAddOpen, body.viewer-mode #supCard, body.viewer-mode #supAddOpen,
   body.viewer-mode #ticketCard, body.viewer-mode #solCard, body.viewer-mode #ticketAddOpen,
   body.viewer-mode #frFile, body.viewer-mode #frLocal, body.viewer-mode #frFresh,
   body.viewer-mode #btnImport, body.viewer-mode #btnLocalImport,
@@ -658,6 +658,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="inventory" id="tabBtnInventory" data-i18n="tabInventory">الحصر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="equipment" id="tabBtnEquipment" data-i18n="tabEquipment">العهد</button>
       <button type="button" class="tab-btn" role="tab" data-tab="stock" id="tabBtnStock">stock</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="suppliers" id="tabBtnSuppliers" data-i18n="tabSuppliers">الموردين</button>
       <div class="nav-sep" aria-hidden="true"></div>
       <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
       <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
@@ -870,6 +871,58 @@
       <div class="hint" data-i18n="stockHint">حاجات الاستوك بتتسجل هنا لوحدها، ومش بتظهر في الحصر ولا في العهد ولا في تصدير الحصر.</div>
       <div class="count-line" id="stockCount"></div>
       <div id="stockListHost"></div>
+    </div>
+  </section>
+
+  <!-- ============ الموردين ============ -->
+  <section class="tab-panel" id="panelSuppliers" role="tabpanel" hidden>
+    <div class="card" id="supCard" hidden>
+      <h2 id="supFormTitle" data-i18n="supFormAdd">إضافة مورد جديد</h2>
+      <form id="supForm" novalidate autocomplete="off">
+        <div class="grid">
+          <div class="field">
+            <label for="supName"><span data-i18n="supName">اسم المورد</span> <span class="req">*</span></label>
+            <input type="text" id="supName">
+          </div>
+          <div class="field">
+            <label for="supPhone" data-i18n="supPhone">التليفون</label>
+            <input type="text" id="supPhone" dir="ltr">
+          </div>
+          <div class="field">
+            <label for="supCompany" data-i18n="supCompany">الشركة / الجهة</label>
+            <input type="text" id="supCompany">
+          </div>
+          <div class="field span2">
+            <label for="supSupplies" data-i18n="supSupplies">بيورد إيه</label>
+            <input type="text" id="supSupplies" data-i18n-ph="supSuppliesPh" placeholder="مثال: لابتوبات، طابعات، خراطيش">
+          </div>
+          <div class="field span3">
+            <label for="supNotes" data-i18n="supNotes">ملاحظات</label>
+            <textarea id="supNotes"></textarea>
+          </div>
+        </div>
+        <div class="error-msg" id="supError" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="supSubmit" data-i18n="supSubmitAdd">إضافة المورد</button>
+          <button type="button" class="btn" id="supCancel" hidden data-i18n="cancel">إلغاء</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="supListTitle">قائمة الموردين</h2>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="supAddOpen" data-i18n="supAddOpen">+ إضافة مورد</button>
+        </div>
+      </div>
+      <div class="hint" data-i18n="supHint">سجّل هنا الموردين اللي بتتعامل معاهم: الاسم، التليفون، الشركة أو الجهة، وبيوردوا إيه.</div>
+      <div class="field" style="max-width:520px">
+        <label for="supSearch" data-i18n="supSearch">بحث في الموردين</label>
+        <input type="search" id="supSearch" data-i18n-ph="supSearchPh" placeholder="ابحث بالاسم أو التليفون أو الشركة أو الأصناف...">
+      </div>
+      <div class="count-line" id="supCount"></div>
+      <div id="supListHost"></div>
     </div>
   </section>
 
@@ -1501,6 +1554,7 @@
   var KEY_S = 'it_helpdesk_solutions_v1';
   var KEY_I = 'it_helpdesk_inventory_v1';
   var KEY_ST = 'it_helpdesk_stock_v1';         /* الاستوك: مجموعة لوحدها، مش بتظهر في الحصر */
+  var KEY_SUP = 'it_helpdesk_suppliers_v1';    /* الموردين */
   var KEY_E = 'it_helpdesk_employees_v1';      /* جديد: الموظفون وعهدهم */
   var KEY_C_OLD = 'it_helpdesk_custody_v1';    /* الصيغة القديمة (تُقرأ للترحيل فقط) */
   var KEY_LISTS = 'it_helpdesk_lists_v1';      /* قيم مخصصة أضافها المستخدم للقوائم */
@@ -1611,6 +1665,7 @@
   var solutions = [];
   var inventory = [];
   var stock = [];
+  var suppliers = [];
   var employees = [];
   var customLists = {};
   var expanded = {};            /* employee id -> true */
@@ -1618,6 +1673,7 @@
   var eqFocusEmpId = null;      /* موظف جديد نوديه له بعد الرسم */
   var editingTicketId = null;
   var editingSolId = null;
+  var editingSupId = null;
   var editingInvId = null;
   var editingEmpId = null;
   var itemTargetEmpId = null;   /* الموظف اللي بنضيف/نعدّل عهده */
@@ -2158,9 +2214,31 @@
     tabInventory: ['الحصر', 'Inventory'],
     tabTickets: ['التذاكر', 'Tickets'],
     tabSolutions: ['الحلول', 'Solutions'],
+    tabSuppliers: ['الموردين', 'Suppliers'],
     tabDashboard: ['لوحة العهد', 'Custody dashboard'],
     tabInvDashboard: ['لوحة الحصر', 'Inventory dashboard'],
     tabTicketDash: ['لوحة التذاكر', 'Tickets dashboard'],
+    supName: ['اسم المورد', 'Supplier name'],
+    supPhone: ['التليفون', 'Phone'],
+    supCompany: ['الشركة / الجهة', 'Company / entity'],
+    supSupplies: ['بيورد إيه', 'Supplies'],
+    supSuppliesPh: ['مثال: لابتوبات، طابعات، خراطيش', 'e.g. laptops, printers, cartridges'],
+    supNotes: ['ملاحظات', 'Notes'],
+    supListTitle: ['قائمة الموردين', 'Suppliers'],
+    supFormAdd: ['إضافة مورد جديد', 'Add a supplier'],
+    supFormEdit: ['تعديل المورد', 'Edit supplier'],
+    supSubmitAdd: ['إضافة المورد', 'Add supplier'],
+    supSubmitSave: ['حفظ التعديل', 'Save changes'],
+    supAddOpen: ['+ إضافة مورد', '+ New supplier'],
+    supSearch: ['بحث في الموردين', 'Search suppliers'],
+    supSearchPh: ['ابحث بالاسم أو التليفون أو الشركة أو الأصناف...', 'Search by name, phone, company or supplies...'],
+    supCount: ['الموردون المعروضون: {shown} من {total}', 'Suppliers shown: {shown} of {total}'],
+    supEmptyNone: ['مفيش موردين مسجلين لسه. اضغط «+ إضافة مورد» وابدأ.', 'No suppliers yet. Click "+ New supplier" to start.'],
+    supEmptyFiltered: ['مفيش نتائج مطابقة للبحث.', 'No suppliers match the search.'],
+    supHint: ['سجّل هنا الموردين اللي بتتعامل معاهم: الاسم، التليفون، الشركة أو الجهة، وبيوردوا إيه.', 'Record the suppliers you deal with: name, phone, company or entity, and what they supply.'],
+    supSaved: ['تم حفظ المورد.', 'Supplier saved.'],
+    errSupName: ['اكتب اسم المورد الأول.', 'Enter the supplier name first.'],
+    confirmDelSup: ['تأكيد حذف المورد؟', 'Delete this supplier?'],
     navMenu: ['الأقسام', 'Sections'],
     navSections: ['الأقسام', 'Sections'],
     navClose: ['إغلاق', 'Close'],
@@ -6270,6 +6348,163 @@
     return norm([s.title, s.problem, s.steps, (s.tags || []).join(' ')].join(' '));
   }
 
+  /* ============================================================
+     الموردين
+     ============================================================ */
+  function sanitizeSupplier(s) {
+    if (!s || typeof s !== 'object') return null;
+    var name = str(s.name).trim();
+    if (!name) return null;
+    return {
+      id: str(s.id) || genId(),
+      name: name,
+      phone: str(s.phone).trim(),
+      company: str(s.company).trim(),
+      supplies: str(s.supplies).trim(),
+      notes: str(s.notes),
+      createdAt: typeof s.createdAt === 'number' ? s.createdAt : Date.now()
+    };
+  }
+
+  function supHay(s) {
+    return norm([s.name, s.phone, s.company, s.supplies, s.notes].join(' '));
+  }
+
+  function renderSuppliers() {
+    var box = $('supSearch');
+    if (!box) return;
+    var ws = words(norm(box.value).trim());
+    var list = suppliers.filter(function (s) { return !ws.length || allWordsIn(supHay(s), ws); });
+    list.sort(function (a, b) { return str(a.name).localeCompare(str(b.name), 'ar'); });
+    $('supCount').textContent = T('supCount', { shown: num(list.length), total: num(suppliers.length) });
+    var host = $('supListHost');
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', suppliers.length ? T('supEmptyFiltered') : T('supEmptyNone')));
+      return;
+    }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('supName'), T('supPhone'), T('supCompany'), T('supSupplies'), T('supNotes'), T('thActions')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    list.forEach(function (s) {
+      var tr = document.createElement('tr');
+      var tdName = document.createElement('td');
+      tdName.appendChild(el('div', 'emp-name', s.name));
+      tr.appendChild(tdName);
+      tr.appendChild(tdText(s.phone, 'nowrap', true));
+      tr.appendChild(tdText(s.company));
+      tr.appendChild(tdText(s.supplies));
+      tr.appendChild(tdText(s.notes));
+      var tdAct = document.createElement('td');
+      var acts = el('div', 'row-actions');
+      var bEdit = el('button', 'btn sm mut', T('actEdit'));
+      bEdit.type = 'button';
+      bEdit.addEventListener('click', function () { startEditSup(s.id); });
+      var bDel = el('button', 'btn sm danger mut', T('actDelete'));
+      bDel.type = 'button';
+      bDel.addEventListener('click', function () { deleteSup(s.id); });
+      acts.appendChild(bEdit);
+      acts.appendChild(bDel);
+      tdAct.appendChild(acts);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+  }
+
+  function setSupFormOpen(open) {
+    var card = $('supCard');
+    if (!card) return;
+    card.hidden = !open;
+    if ($('supAddOpen')) $('supAddOpen').hidden = !!open;
+    if (open) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
+    }
+  }
+
+  function resetSupForm() {
+    editingSupId = null;
+    $('supName').value = '';
+    $('supPhone').value = '';
+    $('supCompany').value = '';
+    $('supSupplies').value = '';
+    $('supNotes').value = '';
+    $('supError').textContent = '';
+    $('supFormTitle').textContent = T('supFormAdd');
+    $('supSubmit').textContent = T('supSubmitAdd');
+    $('supCancel').hidden = true;
+  }
+
+  function startEditSup(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var s = null;
+    for (var i = 0; i < suppliers.length; i++) if (suppliers[i].id === id) s = suppliers[i];
+    if (!s) return;
+    editingSupId = id;
+    $('supName').value = s.name || '';
+    $('supPhone').value = s.phone || '';
+    $('supCompany').value = s.company || '';
+    $('supSupplies').value = s.supplies || '';
+    $('supNotes').value = s.notes || '';
+    $('supError').textContent = '';
+    $('supFormTitle').textContent = T('supFormEdit');
+    $('supSubmit').textContent = T('supSubmitSave');
+    $('supCancel').hidden = false;
+    setSupFormOpen(true);
+    $('supName').focus();
+  }
+
+  function saveSup(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (e) e.preventDefault();
+    var name = $('supName').value.trim();
+    if (!name) { $('supError').textContent = T('errSupName'); $('supName').focus(); return; }
+    var data = {
+      name: name,
+      phone: $('supPhone').value.trim(),
+      company: $('supCompany').value.trim(),
+      supplies: $('supSupplies').value.trim(),
+      notes: $('supNotes').value.trim()
+    };
+    if (editingSupId) {
+      for (var i = 0; i < suppliers.length; i++) {
+        if (suppliers[i].id === editingSupId) {
+          data.id = suppliers[i].id;
+          data.createdAt = suppliers[i].createdAt || Date.now();
+          suppliers[i] = data;
+          break;
+        }
+      }
+    } else {
+      data.id = genId();
+      data.createdAt = Date.now();
+      suppliers.push(data);
+    }
+    writeKey(KEY_SUP, suppliers);
+    resetSupForm();
+    setSupFormOpen(false);
+    renderSuppliers();
+    flashNotice('supCount', T('supSaved'));
+  }
+
+  function deleteSup(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (!window.confirm(T('confirmDelSup'))) return;
+    suppliers = suppliers.filter(function (s) { return s.id !== id; });
+    writeKey(KEY_SUP, suppliers);
+    if (editingSupId === id) { resetSupForm(); setSupFormOpen(false); }
+    renderSuppliers();
+  }
+
   function renderSolutions() {
     var ws = words(norm($('sSearch').value).trim());
     var list = solutions.filter(function (s) { return !ws.length || allWordsIn(solHay(s), ws); });
@@ -6833,14 +7068,16 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
-    solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash'
+    solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
+    suppliers: 'panelSuppliers'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
-    solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard'
+    solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
+    suppliers: 'tabBtnSuppliers'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -6917,6 +7154,7 @@
     if (activeTab === 'tickets') renderMonthReport();
     syncInvCardPlacement();
     if (activeTab === 'stock') renderStockPanel();
+    if (activeTab === 'suppliers') renderSuppliers();
   }
 
   function renderAll() {
@@ -6924,6 +7162,7 @@
     renderSolutions();
     renderInventory();
     renderStockPanel();
+    renderSuppliers();
     renderEmployees();
     renderMonthReport();
     renderDashboard();
@@ -6935,13 +7174,14 @@
   function exportBackup() {
     var payload = {
       app: 'it_helpdesk',
-      version: 4,
+      version: 5,
       exportedAt: new Date().toISOString(),
       tickets: tickets,
       solutions: solutions,
       employees: employees,
       inventory: inventory,
       stock: stock,
+      suppliers: suppliers,
       lists: customLists
     };
     var json = JSON.stringify(payload, null, 2);
@@ -7005,7 +7245,9 @@
       if (Array.isArray(data.inventory)) inI = data.inventory.map(sanitizeInventory).filter(Boolean);
       var inSt = [];
       if (Array.isArray(data.stock)) inSt = data.stock.map(sanitizeInventory).filter(Boolean);
-      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length) {
+      var inSup = [];
+      if (Array.isArray(data.suppliers)) inSup = data.suppliers.map(sanitizeSupplier).filter(Boolean);
+      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length && !inSup.length) {
         window.alert(T('alNothing'));
         return;
       }
@@ -7016,6 +7258,7 @@
         employees = mergeEmployees(employees, inE);
         inventory = mergeById(inventory, inI);
         stock = mergeById(stock, inSt);
+        suppliers = mergeById(suppliers, inSup);
       } else {
         if (!window.confirm(T('alReplaceAll'))) return;
         tickets = inT;
@@ -7023,6 +7266,7 @@
         employees = inE;
         inventory = inI;
         stock = inSt;
+        suppliers = inSup;
       }
       if (data.lists && typeof data.lists === 'object' && !Array.isArray(data.lists)) {
         Object.keys(data.lists).forEach(function (k) {
@@ -7040,6 +7284,7 @@
       writeKey(KEY_E, employees);
       writeKey(KEY_I, inventory);
       writeKey(KEY_ST, stock);
+      writeKey(KEY_SUP, suppliers);
       sortEmployees();
       resetTicketForm();
       resetSolForm();
@@ -7063,6 +7308,7 @@
     employees = readKey(KEY_E).map(sanitizeEmployee).filter(Boolean);
     inventory = readKey(KEY_I).map(sanitizeInventory).filter(Boolean);
     stock = readKey(KEY_ST).map(sanitizeInventory).filter(Boolean);
+    suppliers = readKey(KEY_SUP).map(sanitizeSupplier).filter(Boolean);
     reconcileLinkedChildren();
     tickets = readKey(KEY_T).map(sanitizeTicket).filter(Boolean);
     solutions = readKey(KEY_S).map(sanitizeSol).filter(Boolean);
@@ -7286,6 +7532,16 @@
     $('solCancel').addEventListener('click', resetSolForm);
     $('sSearch').addEventListener('input', renderSolutions);
     $('solExport').addEventListener('click', exportSolutions);
+
+    /* الموردين */
+    $('supForm').addEventListener('submit', saveSup);
+    $('supCancel').addEventListener('click', function () { resetSupForm(); setSupFormOpen(false); });
+    $('supAddOpen').addEventListener('click', function () {
+      resetSupForm();
+      setSupFormOpen(true);
+      $('supName').focus();
+    });
+    $('supSearch').addEventListener('input', renderSuppliers);
 
     /* الاستيراد */
     $('impPick').addEventListener('click', function () { $('impFile').click(); });
@@ -7542,14 +7798,16 @@
       if (Array.isArray(data.inventory)) inI = data.inventory.map(sanitizeInventory).filter(Boolean);
       var inSt = [];
       if (Array.isArray(data.stock)) inSt = data.stock.map(sanitizeInventory).filter(Boolean);
-      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length) { frError(T('alNothing')); return; }
+      var inSup = [];
+      if (Array.isArray(data.suppliers)) inSup = data.suppliers.map(sanitizeSupplier).filter(Boolean);
+      if (!inT.length && !inS.length && !inE.length && !inI.length && !inSt.length && !inSup.length) { frError(T('alNothing')); return; }
       var lists = {};
       if (data.lists && typeof data.lists === 'object' && !Array.isArray(data.lists)) {
         Object.keys(data.lists).forEach(function (k) {
           if (Array.isArray(data.lists[k])) lists[k] = data.lists[k];
         });
       }
-      var pairs = [[KEY_T, inT], [KEY_S, inS], [KEY_E, inE], [KEY_I, inI], [KEY_ST, inSt], [KEY_LISTS, lists]];
+      var pairs = [[KEY_T, inT], [KEY_S, inS], [KEY_E, inE], [KEY_I, inI], [KEY_ST, inSt], [KEY_SUP, inSup], [KEY_LISTS, lists]];
       setBootText(T('loadingData'));
       writeMany(pairs).then(function () {
         pairs.forEach(function (p) { cloudCache[p[0]] = p[1]; });
@@ -7564,7 +7822,7 @@
   function startFreshCloud() {
     if (readOnly()) { readOnlyNotice(); return; }
     frError('');
-    var pairs = [[KEY_E, SEED_EMPLOYEES], [KEY_I, SEED_INVENTORY], [KEY_ST, []], [KEY_T, []], [KEY_S, []], [KEY_LISTS, {}]];
+    var pairs = [[KEY_E, SEED_EMPLOYEES], [KEY_I, SEED_INVENTORY], [KEY_ST, []], [KEY_T, []], [KEY_S, []], [KEY_SUP, []], [KEY_LISTS, {}]];
     setBootText(T('loadingData'));
     $('frFresh').disabled = true;
     writeMany(pairs).then(function () {
