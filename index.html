@@ -1936,8 +1936,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.46';
-  var BUILD_AT = '2026-12-27 21:40';
+  var BUILD = '2026-12-27.47';
+  var BUILD_AT = '2026-12-27 22:35';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -4577,8 +4577,22 @@
   var KEY_CPRINT_SEQ = 'it_helpdesk_cprint_seq_v1';
   var KEY_CPRINT_ARCH = 'it_helpdesk_cprint_archive_v1';
   var coOpenId = null;
-  function coPrefix(name) {
-    var t = str(name).trim().replace(/\//g, '-');
+  var CO_SHORT = {
+    'tecno air gate': 'Tecno', 'tecno': 'Tecno', 'air gate': 'Tecno',
+    'quarcom': 'Quarc', 'quarc': 'Quarc',
+    'hammr': 'Hmmr', 'hmmr': 'Hmmr',
+    'eco life': 'Eco', 'eco': 'Eco',
+    'reavera': 'Reav', 'rea': 'Reav'
+  };
+  function coShortOf(co) {
+    var s = str(co && co.short).trim();
+    if (s) return s;
+    var k = str(co && co.name).trim().toLowerCase();
+    if (CO_SHORT[k]) return CO_SHORT[k];
+    return str(co && co.name).trim() || 'Company';
+  }
+  function coPrefix(co) {
+    var t = str(coShortOf(co)).trim().replace(/\//g, '-');
     return t || 'Company';
   }
   function coSeqAll() {
@@ -4590,7 +4604,7 @@
     var year = String(new Date().getFullYear());
     var byYear = (seq[co.id] && typeof seq[co.id] === 'object') ? seq[co.id] : {};
     var n = Number(byYear[year] || 0) + 1;
-    return { year: year, n: n, label: coPrefix(co.name) + '/' + year + '/' + ('00' + n).slice(-3) };
+    return { year: year, n: n, label: coPrefix(co) + '/' + year + '/' + ('00' + n).slice(-3) };
   }
   function coBumpNo(co, year, n) {
     var seq = coSeqAll();
@@ -4804,7 +4818,9 @@
     return Array.isArray(l) ? l : [];
   }
   function coSeedDefaults() {
-    return CO_DEFAULTS.map(function (nm) { return { id: genId(), name: nm }; });
+    return CO_DEFAULTS.map(function (nm) {
+      return { id: genId(), name: nm, short: CO_SHORT[str(nm).toLowerCase()] || nm };
+    });
   }
   function coSaveList(l) { writeKey(KEY_CPRINT_CO, l); }
   function coData() {
@@ -4873,7 +4889,11 @@
         nm = str(nm).trim();
         if (!nm) return;
         var l = coList();
-        l.forEach(function (x) { if (x.id === co.id) x.name = nm; });
+        l.forEach(function (x) {
+          if (x.id !== co.id) return;
+          x.name = nm;
+          x.short = CO_SHORT[nm.toLowerCase()] || x.short || nm;
+        });
         coSaveList(l);
         renderCoGrid();
       });
@@ -4901,7 +4921,7 @@
       nm = str(nm).trim();
       if (!nm) return;
       var l = coList();
-      l.push({ id: genId(), name: nm });
+      l.push({ id: genId(), name: nm, short: CO_SHORT[nm.toLowerCase()] || nm });
       coSaveList(l);
       renderCoGrid();
     });
