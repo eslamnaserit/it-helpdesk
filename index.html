@@ -1816,8 +1816,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.22';
-  var BUILD_AT = '2026-12-27 15:23';
+  var BUILD = '2026-12-27.23';
+  var BUILD_AT = '2026-12-27 17:49';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7136,7 +7136,7 @@
   var MT_STATUS_META = {
     repaired: { cls: 'b-resolved', tk: 'mtStRepaired' },
     inprogress: { cls: 'b-progress', tk: 'mtStProgress' },
-    unrepairable: { cls: 'b-damaged', tk: 'mtStUnrepairable' }
+    unrepairable: { cls: 'b-resolved', tk: 'mtStUnrepairable' }
   };
   function mtStatusLabel(v) {
     var m = MT_STATUS_META[str(v).trim()];
