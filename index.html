@@ -1731,6 +1731,7 @@
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
   var KEY_I = 'it_helpdesk_inventory_v1';
+  var STOCK_MARK = '#stock';   /* علامة النقل للمخزن في سجل النقل */
   var KEY_ST = 'it_helpdesk_stock_v1';         /* الاستوك: مجموعة لوحدها، مش بتظهر في الحصر */
   var KEY_SUP = 'it_helpdesk_suppliers_v1';    /* الموردين */
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
@@ -2732,6 +2733,10 @@
     impDoneInvSkip: ['تم استيراد {n} أصل. اتخطى {s} صف من غير شركة (مفيش موظف مطابق ياخد منه الشركة).', 'Imported {n} assets. Skipped {s} rows with no company (no matching employee to take it from).'],
     invThCount: ['الأصول', 'Assets'],
     actTransfer: ['نقل', 'Transfer'],
+    actToStock: ['إلى المخزن', 'To stock'],
+    confirmToStock: ['هتنقل الجهاز من الموظف للمخزن؟ هيتشال من الحصر ويظهر في المخزن.', 'Move this device from the employee to stock? It leaves inventory and shows in stock.'],
+    toStockDone: ['اتنقل للمخزن ({n})', 'Moved to stock ({n})'],
+    stockFrom: ['كان مع', 'Was with'],
     trTitle: ['نقل بند', 'Transfer'],
     trSub: ['انقل البند لموظف تاني. الحالة والتواريخ بتفضل زي ما هي.', 'Move this item to another employee. Status and dates stay as they are.'],
     trItem: ['البند', 'Item'],
@@ -4009,11 +4014,15 @@
       var bTr = el('button', 'btn sm mut', '⇄ ' + T('actTransfer'));
       bTr.type = 'button';
       bTr.addEventListener('click', function (ev) { ev.stopPropagation(); openTransferModal('item', { empId: e.id, itemId: it.id }, bTr); });
+      var bSt = el('button', 'btn sm mut', '⤓ ' + T('actToStock'));
+      bSt.type = 'button';
+      bSt.addEventListener('click', function (ev) { ev.stopPropagation(); moveItemToStock(e.id, it.id); });
       var bDel = el('button', 'btn sm danger mut', T('actDelete'));
       bDel.type = 'button';
       bDel.addEventListener('click', function (ev) { ev.stopPropagation(); deleteItem(e.id, it.id); });
       acts.appendChild(bEdit);
       acts.appendChild(bTr);
+      acts.appendChild(bSt);
       acts.appendChild(bDel);
       tdAct.appendChild(acts);
       tr.appendChild(tdAct);
@@ -5376,7 +5385,8 @@
     var list = (rec && rec.transfers) ? rec.transfers : [];
     if (!list.length) return T('trNone');
     var last = list[list.length - 1];
-    return T('trLast', { from: last.from || T('invEmpNoEmp'), to: last.to, date: fmtDate(last.at) });
+    var to = last.to === STOCK_MARK ? T('tabStock') : last.to;
+    return T('trLast', { from: last.from || T('invEmpNoEmp'), to: to, date: fmtDate(last.at) });
   }
   function openTransferModal(kind, ids, opener) {
     var rec = null, fromName = '', fromId = '';
@@ -5711,6 +5721,10 @@
         bTr.type = 'button';
         bTr.addEventListener('click', function () { openTransferModal('asset', { assetId: r.id }, bTr); });
         acts.appendChild(bTr);
+        var bSt = el('button', 'btn sm mut', '⤓ ' + T('actToStock'));
+        bSt.type = 'button';
+        bSt.addEventListener('click', function () { moveInvToStock(r.id); });
+        acts.appendChild(bSt);
       }
       var bDel = el('button', 'btn sm danger mut', T('actDelete'));
       bDel.type = 'button';
@@ -5843,6 +5857,8 @@
     var rec = stockRec(id);
     if (!rec) return;
     var dl = el('dl', 'details');
+    var mv = stockMoveFrom(rec);
+    if (mv) addDetailRow(dl, T('stockFrom'), mv.from, !mv.from);
     INV_FIELDS.forEach(function (k) {
       var v = str(rec[k]).trim();
       if (k === 'tag' && !v) return;
@@ -5933,6 +5949,80 @@
       setInvFormOpen(false);
       flashNotice('stockCount', T('stockSavedNotice'));
     }
+  }
+
+  /* آخر نقل للمخزن: بيرجع {from, at} لو البند اتنقل من موظف للمخزن */
+  function stockMoveFrom(rec) {
+    var list = (rec && rec.transfers) ? rec.transfers : [];
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i] && list[i].to === STOCK_MARK) return { from: str(list[i].from).trim(), at: str(list[i].at).trim() };
+    }
+    return null;
+  }
+
+  /* نقل أصل من الحصر إلى المخزن (مع الأصول المرتبطة بيه) */
+  function moveInvToStock(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var rec = null;
+    for (var i = 0; i < inventory.length; i++) if (inventory[i].id === id) { rec = inventory[i]; break; }
+    if (!rec) return;
+    if (!window.confirm(T('confirmToStock'))) return;
+    var at = todayStr();
+    var moved = inventory.filter(function (r) { return r.id === id || r.linkedParentId === id; });
+    moved.forEach(function (r) {
+      var s = { id: genId(), createdAt: Date.now() };
+      INV_FIELDS.forEach(function (k) { s[k] = str(r[k]); });
+      s.employee = '';
+      s.jobTitle = '';
+      s.linked = false;
+      s.linkedParentId = '';
+      s.linkedField = '';
+      var from = str(r.employee).trim() || str(rec.employee).trim();
+      s.transfers = sanitizeTransfers(r.transfers || []).concat([{ from: from, to: STOCK_MARK, at: at }]);
+      stock.push(s);
+    });
+    inventory = inventory.filter(function (r) { return r.id !== id && r.linkedParentId !== id; });
+    writeKey(KEY_I, inventory);
+    writeKey(KEY_ST, stock);
+    refreshInvFilters();
+    refreshComboLists();
+    renderInventory();
+    renderInvDashboard();
+    renderStockPanel();
+    flashNotice('invCount', T('toStockDone', { n: num(moved.length) }));
+  }
+
+  /* نقل بند من عهد موظف إلى المخزن */
+  function moveItemToStock(empId, itemId) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var emp = findEmployee(empId);
+    if (!emp) return;
+    var idx = -1;
+    (emp.items || []).forEach(function (x, i) { if (x.id === itemId) idx = i; });
+    if (idx < 0) return;
+    if (!window.confirm(T('confirmToStock'))) return;
+    var it = emp.items[idx];
+    var s = { id: genId(), createdAt: Date.now() };
+    INV_FIELDS.forEach(function (k) { s[k] = ''; });
+    ['type', 'brand', 'model', 'serial', 'colour', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'notes'].forEach(function (k) {
+      s[k] = str(it[k]);
+    });
+    s.status = str(it.status) || INV_STATUS_BASE[0];
+    s.company = str(emp.company);
+    s.location = str(emp.location);
+    s.employee = '';
+    s.jobTitle = '';
+    s.linked = false;
+    s.linkedParentId = '';
+    s.linkedField = '';
+    s.transfers = sanitizeTransfers(it.transfers || []).concat([{ from: str(emp.name), to: STOCK_MARK, at: todayStr() }]);
+    stock.push(s);
+    emp.items.splice(idx, 1);
+    writeKey(KEY_E, employees);
+    writeKey(KEY_ST, stock);
+    afterEqChange();
+    renderStockPanel();
+    flashNotice('eqCount', T('toStockDone', { n: num(1) }));
   }
 
   function syncInvDemo() {
