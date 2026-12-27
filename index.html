@@ -1018,7 +1018,7 @@
           </div>
           <div class="field">
             <label for="mtDevice" data-i18n="mtDevice">الجهاز</label>
-            <select id="mtDevice"></select>
+            <input type="text" id="mtDevice" autocomplete="off">
           </div>
           <div class="field">
             <label for="mtType" data-i18n="mtType">نوع الصيانة</label>
@@ -1803,8 +1803,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.15';
-  var BUILD_AT = '2026-12-27 15:02';
+  var BUILD = '2026-12-27.16';
+  var BUILD_AT = '2026-12-27 15:03';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7193,39 +7193,15 @@
     sel.value = (cur && seen[norm(cur)]) ? cur : '';
   }
 
-  function fillMtDevices(name, value) {
-    var sel = $('mtDevice');
-    if (!sel) return;
-    var cur = str(value === undefined || value === null ? sel.value : value).trim();
-    sel.textContent = '';
-    var o0 = document.createElement('option');
-    o0.value = '';
-    o0.textContent = T('mtNoDevice');
-    sel.appendChild(o0);
-    var typeSel = $('mtDeviceType');
-    var typeFilter = typeSel ? str(typeSel.value).trim() : '';
-    var list = [];
-    if (typeFilter || !str(name).trim()) {
-      /* نوع محدد أو من غير موظف: نعرض من كل أجهزة النظام */
-      mtDeviceEntries().forEach(function (en) {
-        if (typeFilter && norm(en.type) !== norm(typeFilter)) return;
-        if (str(name).trim() && norm(en.owner) !== norm(name)) return;
-        if (!hasValue(list, en.label)) list.push(en.label);
-      });
-    } else {
-      list = mtDevicesFor(name);
-    }
-    if (cur && !hasValue(list, cur)) list.push(cur);
-    list.forEach(function (d) {
-      var o = document.createElement('option');
-      o.value = d;
-      o.textContent = d;
-      o.dir = 'auto';
-      sel.appendChild(o);
-    });
-    sel.value = cur && hasValue(list, cur) ? cur : '';
-    if (!sel.value && list.length === 1) sel.value = list[0];
+  /* خانة الجهاز نص حر؛ ولو الاسم مطابق لجهاز معروف والنوع فاضي بنحدد النوع */
+  function mtGuessDeviceType() {
+    var sel = $('mtDeviceType');
+    var name = str($('mtDevice') ? $('mtDevice').value : '').trim();
+    if (!sel || !name || str(sel.value).trim()) return;
+    var hit = mtDeviceEntries().filter(function (en) { return norm(en.label) === norm(name); })[0];
+    if (hit) fillMtDeviceTypes(hit.type);
   }
+
 
   function mtSyncEmployee() {
     var name = str($('mtEmployee').value).trim();
@@ -7239,7 +7215,11 @@
       $('mtCompany').value = str(emp.company);
       $('mtDepartment').value = str(emp.department);
     }
-    fillMtDevices(name, '');
+    var devNode = $('mtDevice');
+    if (devNode && !str(devNode.value).trim()) {
+      var devList = mtDevicesFor(name);
+      if (devList.length === 1) { devNode.value = devList[0]; mtGuessDeviceType(); }
+    }
   }
 
   /* ---------- لوحة الصيانات ---------- */
@@ -7461,7 +7441,7 @@
     if ($('mtCompanyErr')) $('mtCompanyErr').hidden = true;
     if ($('mtDepartmentErr')) $('mtDepartmentErr').hidden = true;
     fillMtDeviceTypes('');
-    fillMtDevices('', '');
+    if ($('mtDevice')) $('mtDevice').value = '';
     $('mtType').value = 'periodic';
     $('mtRequestDate').value = todayStr();
     $('mtDate').value = todayStr();
@@ -7494,7 +7474,7 @@
       var guess = mtDeviceEntries().filter(function (en) { return en.label === str(r.device).trim(); })[0];
       if (guess) fillMtDeviceTypes(guess.type);
     }
-    fillMtDevices(r.employee || '', r.device || '');
+    if ($('mtDevice')) $('mtDevice').value = r.device || '';
     $('mtType').value = r.type || 'periodic';
     $('mtRequestDate').value = str(r.requestDate);
     $('mtDate').value = r.date || todayStr();
@@ -8660,10 +8640,9 @@
     });
     $('mtEmployee').addEventListener('change', mtSyncEmployee);
     $('mtEmployee').addEventListener('input', mtSyncEmployee);
-    /* اختيار نوع الجهاز يفلتر قايمة الأجهزة */
-    $('mtDeviceType').addEventListener('change', function () {
-      fillMtDevices($('mtEmployee').value, '');
-    });
+    /* كتابة اسم جهاز معروف بتحدد النوع لوحده لو النوع فاضي */
+    $('mtDevice').addEventListener('input', mtGuessDeviceType);
+    $('mtDevice').addEventListener('change', mtGuessDeviceType);
     $('mtSearch').addEventListener('input', renderMaintenance);
     $('mdMonthSel').addEventListener('change', function () { mdSetMonth(this.value); });
     $('mdMonthPrev').addEventListener('click', function () { mdSetMonth(shiftMonthKey(mtDashMonth, -1)); });
