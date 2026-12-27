@@ -5914,7 +5914,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('thUser'), T('thDept'), T('thDevice'), T('thCategory'), T('thPriority'), T('thStatus'), T('thOpened'), T('thResolved'), T('thActions')].forEach(function (h) {
+    [T('thUser'), T('cCompany'), T('thDevice'), T('thCategory'), T('thPriority'), T('thStatus'), T('thOpened'), T('thResolved'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -5929,7 +5929,6 @@
       tdUser.appendChild(el('div', 'emp-name', str(t.user) || '—'));
       var sub = [];
       if (t.empId) sub.push(t.empId);
-      if (t.company) sub.push(t.company);
       if (sub.length) {
         var sd = el('div', 'sub-line', sub.join(' · '));
         sd.dir = 'auto';
@@ -5937,7 +5936,7 @@
       }
       tr.appendChild(tdUser);
 
-      tr.appendChild(tdText(t.dept));
+      tr.appendChild(tdText(t.company));
       tr.appendChild(tdText(t.device, 'nowrap', true));
 
       var tdCat = document.createElement('td');
