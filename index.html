@@ -400,6 +400,30 @@
   .chip .num { font-size: 22px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .chip .num.red { color: var(--red); }
 
+  /* تنبيه أحمر متحرك لصفوف التذاكر المفتوحة */
+  @keyframes openAlertPulse {
+    0%   { background-color: rgba(143, 52, 43, 0.14); }
+    50%  { background-color: rgba(143, 52, 43, 0.46); }
+    100% { background-color: rgba(143, 52, 43, 0.14); }
+  }
+  tr.row-open > td { animation: openAlertPulse 1.9s ease-in-out infinite; }
+  tr.row-open:hover > td { animation-duration: 1.2s; }
+  /* الكارت ينبض أحمر بس لما يكون فيه رقم، ولو صفر يفضل عادي */
+  @keyframes openAlertChip {
+    0%   { background-color: var(--card); border-color: var(--border); }
+    50%  { background-color: rgba(143, 52, 43, 0.40); border-color: var(--red-line); }
+    100% { background-color: var(--card); border-color: var(--border); }
+  }
+  .chip.alarm { animation: openAlertChip 1.9s ease-in-out infinite; }
+  @media print {
+    tr.row-open > td { animation: none; background-color: transparent; }
+    .chip.alarm { animation: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    tr.row-open > td { animation: none; background-color: rgba(143, 52, 43, 0.22); }
+    .chip.alarm { animation: none; background-color: rgba(143, 52, 43, 0.24); border-color: var(--red-line); }
+  }
+
   .sol-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .sol-card {
     background: var(--card-2); border: 1px solid var(--border); border-radius: var(--radius);
@@ -4250,6 +4274,7 @@
       var tbody = document.createElement('tbody');
       list.forEach(function (t) {
         var tr = document.createElement('tr');
+        if (t.status === 'open') tr.className = 'row-open';
         tr.appendChild(tdText(fmtDate(t.openedDate), 'nowrap'));
         tr.appendChild(tdText(dayNameOf(t.openedDate), 'nowrap'));
         tr.appendChild(tdText(str(t.openedTime), 'nowrap'));
@@ -5806,6 +5831,8 @@
     [].forEach.call(document.querySelectorAll('.ticket-chips .chip'), function (c) {
       c.classList.toggle('active', c.getAttribute('data-chip-status') === qs);
     });
+    var openChip = document.querySelector('.ticket-chips .chip[data-chip-status="open"]');
+    if (openChip) openChip.classList.toggle('alarm', open > 0);
   }
 
   /* الضغط على كارت الملخص يفلتر القائمة على نفس الحالة، والضغط تاني يرجع للكل */
@@ -5845,6 +5872,7 @@
     var tbody = document.createElement('tbody');
     list.forEach(function (t) {
       var tr = document.createElement('tr');
+      if (t.status === 'open') tr.className = 'row-open';
 
       var tdUser = document.createElement('td');
       tdUser.appendChild(el('div', 'emp-name', str(t.user) || '—'));
