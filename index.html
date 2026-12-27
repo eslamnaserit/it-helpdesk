@@ -1936,8 +1936,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.45';
-  var BUILD_AT = '2026-12-27 21:25';
+  var BUILD = '2026-12-27.46';
+  var BUILD_AT = '2026-12-27 21:40';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2561,6 +2561,7 @@
     profileTitle: ['حسابي', 'My account'],
     profileSub: ['بياناتك الشخصية', 'Your profile'],
     profileName: ['الاسم', 'Name'],
+    profileNameHint: ['اكتب اسمك', 'Your name'],
     profileEmail: ['البريد الإلكتروني', 'Email'],
     profileJob: ['الوظيفة / البوزيشن', 'Position'],
     profileBirth: ['تاريخ الميلاد', 'Birth date'],
@@ -5051,7 +5052,8 @@
         im.alt = T('profilePhoto');
         photoBox.appendChild(im);
       } else {
-        photoBox.textContent = (profileDisplayName() || '?').slice(0, 1).toUpperCase();
+        var seed = str(myProfile.name).trim() || ((sbUser && sbUser.email) ? sbUser.email : '?');
+        photoBox.textContent = seed.slice(0, 1).toUpperCase();
       }
     }
     paintPhoto();
@@ -5105,7 +5107,7 @@
       wrap.appendChild(f);
       return inp;
     }
-    var nameInp = fieldRow('profileName', 'pfName', myProfile.name, profileDisplayName());
+    var nameInp = fieldRow('profileName', 'pfName', myProfile.name, T('profileNameHint'));
     var jobInp = fieldRow('profileJob', 'pfJob', myProfile.jobTitle, '');
     var birthInp = fieldRow('profileBirth', 'pfBirth', myProfile.birthDate ? fmtDate(myProfile.birthDate) : '', 'DD/MM/YYYY', 'ltr');
     wrap.appendChild(el('div', 'hint', T('profileBirthHint')));
