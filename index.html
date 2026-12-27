@@ -1031,6 +1031,14 @@
             </select>
           </div>
           <div class="field">
+            <label for="mtStatus" data-i18n="mtStatusField">الحالة</label>
+            <select id="mtStatus">
+              <option value="repaired" data-i18n="mtStRepaired">تم صيانته</option>
+              <option value="inprogress" data-i18n="mtStProgress">مازال في الصيانة</option>
+              <option value="unrepairable" data-i18n="mtStUnrepairable">غير قابل للتصليح</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="mtRequestDate" data-i18n="mtReqDate">تاريخ الطلب</label>
             <input type="hidden" id="mtRequestDate">
             <div class="date-seg" data-for="mtRequestDate">
@@ -1807,8 +1815,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.19';
-  var BUILD_AT = '2026-12-27 15:09';
+  var BUILD = '2026-12-27.20';
+  var BUILD_AT = '2026-12-27 15:13';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2529,6 +2537,10 @@
     mtReqDate: ['تاريخ الطلب', 'Request date'],
     mtDate: ['تاريخ الصيانة', 'Maintenance date'],
     mtNext: ['الصيانة الجاية', 'Next maintenance'],
+    mtStatusField: ['الحالة', 'Status'],
+    mtStRepaired: ['تم صيانته', 'Repaired'],
+    mtStProgress: ['مازال في الصيانة', 'Still in maintenance'],
+    mtStUnrepairable: ['غير قابل للتصليح', 'Unrepairable'],
     mtProblem: ['المشكلة', 'Problem'],
     mtSolution: ['الحل', 'Solution'],
     mtCost: ['التكلفة', 'Cost'],
@@ -7107,6 +7119,7 @@
       device: str(r.device).trim(),
       deviceType: str(r.deviceType).trim(),
       type: tv,
+      status: MT_STATUS_META[str(r.status).trim()] ? str(r.status).trim() : '',
       requestDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.requestDate)) ? str(r.requestDate) : '',
       date: /^\d{4}-\d{2}-\d{2}$/.test(str(r.date)) ? str(r.date) : todayStr(),
       nextDate: /^\d{4}-\d{2}-\d{2}$/.test(str(r.nextDate)) ? str(r.nextDate) : '',
@@ -7119,8 +7132,23 @@
     };
   }
 
+  var MT_STATUS_META = {
+    repaired: { cls: 'b-resolved', tk: 'mtStRepaired' },
+    inprogress: { cls: 'b-progress', tk: 'mtStProgress' },
+    unrepairable: { cls: 'b-damaged', tk: 'mtStUnrepairable' }
+  };
+  function mtStatusLabel(v) {
+    var m = MT_STATUS_META[str(v).trim()];
+    return m ? T(m.tk) : '';
+  }
+  function mtStatusNode(v) {
+    var m = MT_STATUS_META[str(v).trim()];
+    if (!m) return el('span', 'muted-cell', '—');
+    return el('span', 'badge ' + m.cls, T(m.tk));
+  }
+
   function mtHay(r) {
-    return norm([r.employee, r.empId, r.company, r.department, r.device, mtTypeLabel(r.type), r.problem, r.solution, r.work, r.notes].join(' '));
+    return norm([r.employee, r.empId, r.company, r.department, r.device, mtTypeLabel(r.type), mtStatusLabel(r.status), r.problem, r.solution, r.work, r.notes].join(' '));
   }
 
   /* أجهزة الموظف: عهده + أصول الحصر المسجلة باسمه */
@@ -7390,7 +7418,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('mtReqDate'), T('mtDate'), T('cEmployee'), T('thCompany'), T('mtDevice'), T('mtProblem'), T('mtSolution'), T('mtCost'), T('thActions')].forEach(function (h) {
+    [T('mtReqDate'), T('mtDate'), T('mtStatusField'), T('cEmployee'), T('thCompany'), T('mtDevice'), T('mtProblem'), T('mtSolution'), T('mtCost'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -7400,6 +7428,10 @@
       var tr = document.createElement('tr');
       tr.appendChild(tdText(r.requestDate ? fmtDate(r.requestDate) : '', 'nowrap'));
       tr.appendChild(tdText(fmtDate(r.date), 'nowrap'));
+      var tdSt = document.createElement('td');
+      tdSt.className = 'nowrap';
+      tdSt.appendChild(mtStatusNode(r.status));
+      tr.appendChild(tdSt);
       var tdE = document.createElement('td');
       tdE.appendChild(el('div', 'emp-name', r.employee));
       if (r.empId) tdE.appendChild(el('div', 'sub-line', r.empId));
@@ -7445,6 +7477,7 @@
     fillMtDeviceTypes('');
     if ($('mtDevice')) $('mtDevice').value = '';
     $('mtType').value = 'periodic';
+    if ($('mtStatus')) $('mtStatus').value = 'inprogress';
     $('mtRequestDate').value = todayStr();
     $('mtDate').value = todayStr();
     dateSegSet('mtRequestDate', $('mtRequestDate').value);
@@ -7479,6 +7512,7 @@
     }
     if ($('mtDevice')) $('mtDevice').value = r.device || '';
     $('mtType').value = r.type || 'periodic';
+    if ($('mtStatus')) $('mtStatus').value = MT_STATUS_META[str(r.status).trim()] ? str(r.status).trim() : 'inprogress';
     $('mtRequestDate').value = str(r.requestDate);
     $('mtDate').value = r.date || todayStr();
     dateSegSet('mtRequestDate', $('mtRequestDate').value);
@@ -7525,6 +7559,7 @@
       device: str($('mtDevice').value).trim(),
       deviceType: str($('mtDeviceType') ? $('mtDeviceType').value : '').trim(),
       type: $('mtType').value,
+      status: ($('mtStatus') && MT_STATUS_META[$('mtStatus').value]) ? $('mtStatus').value : 'inprogress',
       requestDate: /^\d{4}-\d{2}-\d{2}$/.test($('mtRequestDate').value) ? $('mtRequestDate').value : '',
       date: /^\d{4}-\d{2}-\d{2}$/.test($('mtDate').value) ? $('mtDate').value : todayStr(),
       nextDate: '',
