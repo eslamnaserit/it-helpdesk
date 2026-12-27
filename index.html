@@ -796,6 +796,10 @@
             <label for="i_serial" data-i18n="iSerial">الرقم التسلسلي</label>
             <input type="text" id="i_serial" dir="ltr">
           </div>
+          <div class="field" data-f="mac">
+            <label for="i_mac" data-i18n="iMac">ماك أدريس</label>
+            <input type="text" id="i_mac" dir="ltr" autocomplete="off">
+          </div>
           <div class="field" data-f="monitor">
             <label for="i_monitor" data-i18n="iMonitor">الشاشة</label>
             <input type="text" id="i_monitor">
@@ -1767,8 +1771,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.7';
-  var BUILD_AT = '2026-12-27 13:49';
+  var BUILD = '2026-12-27.8';
+  var BUILD_AT = '2026-12-27 14:19';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -1824,7 +1828,7 @@
   var CUSTODY_SPEC_ALL = ['brand', 'model', 'serial', 'colour', 'cpu', 'ram', 'storage', 'simNumber'];
   var INV_SPEC_ALL = ['brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour'];
   var CUSTODY_ALWAYS = ['type', 'deliveryDate', 'status', 'notes'];
-  var INV_ALWAYS = ['type', 'status', 'notes', 'location', 'locationDetail', 'employee', 'company'];
+  var INV_ALWAYS = ['type', 'mac', 'status', 'notes', 'location', 'locationDetail', 'employee', 'company'];
 
   function typeKey(v) { return norm(v).replace(/[\s\-_]+/g, ''); }
   /* حقول النوع: لو النوع مش في القائمة نعرض كل حقول المجموعة (نوع مخصص) */
@@ -2740,6 +2744,7 @@
     iBrand: ['الماركة', 'Brand'],
     iModel: ['الموديل', 'Model'],
     iSerial: ['الرقم التسلسلي', 'Serial number'],
+    iMac: ['ماك أدريس', 'MAC Address'],
     iCpu: ['المعالج', 'CPU'],
     iRam: ['الرام', 'RAM'],
     iStorage: ['التخزين', 'Storage'],
@@ -4337,8 +4342,8 @@
     var k = typeKey(typeName);
     var likeComputer = (k === 'computer' || k === 'server');
     var head = likeComputer
-      ? ['type', 'serial', 'monitor', 'monitorSerial', 'keyboard', 'mouse']
-      : ['type', 'serial'];
+      ? ['type', 'serial', 'mac', 'monitor', 'monitorSerial', 'keyboard', 'mouse']
+      : ['type', 'serial', 'mac'];
     var spec = typeFieldsOf('inventory', typeName);
     var mid = [];
     for (var i = 0; i < spec.length; i++) {
@@ -5262,7 +5267,7 @@
   /* ============================================================
      الحصر (حصر الأصول)
      ============================================================ */
-  var INV_FIELDS = ['status', 'location', 'locationDetail', 'type', 'brand', 'model', 'serial', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour', 'monitor', 'monitorSerial', 'mouse', 'keyboard', 'employee', 'company', 'jobTitle', 'tag', 'notes'];
+  var INV_FIELDS = ['status', 'location', 'locationDetail', 'type', 'brand', 'model', 'serial', 'mac', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'colour', 'monitor', 'monitorSerial', 'mouse', 'keyboard', 'employee', 'company', 'jobTitle', 'tag', 'notes'];
   /* عرض الحصر: بالموظف (الافتراضي) أو كل الأصول */
   var KEY_INVVIEW = 'it_helpdesk_inv_view';
   var invView = 'employee';
@@ -5272,8 +5277,8 @@
     if (invViewSaved === 'all' || invViewSaved === 'employee') invView = invViewSaved;
   } catch (e) { /* ignore */ }
   var INV_COL_LABEL = { cpu: 'thCpu', ram: 'thRam', storage: 'thStorage', gpu: 'thGpu', inches: 'thInches', ports: 'thPorts' };
-  var INV_LABEL = { notes: 'iNotes', status: 'iStatus', location: 'iLocation', locationDetail: 'iLocationDetail', type: 'iType', brand: 'iBrand', model: 'iModel', serial: 'iSerial', cpu: 'iCpu', ram: 'iRam', storage: 'iStorage', gpu: 'iGpu', inches: 'iInches', ports: 'iPorts', colour: 'iColour', monitor: 'iMonitor', monitorSerial: 'iMonitorSerial', mouse: 'iMouse', keyboard: 'iKeyboard', employee: 'iEmployee', company: 'thCompany', jobTitle: 'iJobTitle', tag: 'iTag' };
-  var INV_INPUT = { notes: 'i_notes', status: 'i_status', location: 'i_location', locationDetail: 'i_locationDetail', type: 'i_type', brand: 'i_brand', model: 'i_model', serial: 'i_serial', cpu: 'i_cpu', ram: 'i_ram', storage: 'i_storage', gpu: 'i_gpu', inches: 'i_inches', ports: 'i_ports', colour: 'i_colour', monitor: 'i_monitor', mouse: 'i_mouse', keyboard: 'i_keyboard', monitorSerial: 'i_monitorSerial', employee: 'i_employee', company: 'i_company', jobTitle: 'i_jobTitle', tag: 'i_tag' };
+  var INV_LABEL = { notes: 'iNotes', status: 'iStatus', location: 'iLocation', locationDetail: 'iLocationDetail', type: 'iType', brand: 'iBrand', model: 'iModel', serial: 'iSerial', mac: 'iMac', cpu: 'iCpu', ram: 'iRam', storage: 'iStorage', gpu: 'iGpu', inches: 'iInches', ports: 'iPorts', colour: 'iColour', monitor: 'iMonitor', monitorSerial: 'iMonitorSerial', mouse: 'iMouse', keyboard: 'iKeyboard', employee: 'iEmployee', company: 'thCompany', jobTitle: 'iJobTitle', tag: 'iTag' };
+  var INV_INPUT = { notes: 'i_notes', status: 'i_status', location: 'i_location', locationDetail: 'i_locationDetail', type: 'i_type', brand: 'i_brand', model: 'i_model', serial: 'i_serial', mac: 'i_mac', cpu: 'i_cpu', ram: 'i_ram', storage: 'i_storage', gpu: 'i_gpu', inches: 'i_inches', ports: 'i_ports', colour: 'i_colour', monitor: 'i_monitor', mouse: 'i_mouse', keyboard: 'i_keyboard', monitorSerial: 'i_monitorSerial', employee: 'i_employee', company: 'i_company', jobTitle: 'i_jobTitle', tag: 'i_tag' };
 
   var SEED_INVENTORY = [
     { id: 'inv-demo-1', createdAt: 11, demo: true, status: 'Active', location: 'موقع تجريبي', locationDetail: 'غرفة السيرفر', type: 'Computer', brand: 'ماركة تجريبية', model: 'MODEL-X', serial: 'SN-DEMO-1001', cpu: 'معالج تجريبي', ram: '16 GB', storage: '256 GB', gpu: '', monitor: '24 بوصة', mouse: '', keyboard: '', employee: 'موظف تجريبي ١', jobTitle: 'فني دعم', tag: 'TAG-DEMO-001' },
@@ -7562,7 +7567,7 @@
   };
   var INV_LABEL_KEYS = {
     status: 'iStatus', location: 'iLocation', locationDetail: 'iLocationDetail', type: 'iType',
-    brand: 'iBrand', model: 'iModel', serial: 'iSerial', cpu: 'iCpu', ram: 'iRam', storage: 'iStorage',
+    brand: 'iBrand', model: 'iModel', serial: 'iSerial', mac: 'iMac', cpu: 'iCpu', ram: 'iRam', storage: 'iStorage',
     gpu: 'iGpu', inches: 'iInches', ports: 'iPorts', colour: 'iColour', monitor: 'iMonitor', monitorSerial: 'iMonitorSerial', mouse: 'iMouse',
     keyboard: 'iKeyboard', employee: 'iEmployee', company: 'thCompany', jobTitle: 'iJobTitle', tag: 'iTag', notes: 'iNotes'
   };
@@ -7600,6 +7605,7 @@
     company: ['company', 'organisation', 'organization', 'org', 'entity', 'الشركة', 'الشركه', 'المؤسسة', 'الجهة', 'الجهه'],
     model: ['model', 'الموديل', 'الطراز'],
     serial: ['serialnumber', 'serial', 'serialno', 'sn', 'servicetag', 'الرقمالتسلسلي', 'السيريال'],
+    mac: ['mac', 'macaddress', 'mac address', 'physicaladdress', 'hwaddress', 'الماك', 'ماكادريس', 'عنوانالماك'],
     cpu: ['cpu', 'processor', 'المعالج', 'البروسيسور'],
     ram: ['ram', 'memory', 'الرام', 'الذاكرة'],
     storage: ['ssd', 'storage', 'hdd', 'disk', 'drive', 'التخزين', 'الهارد', 'القرص'],
