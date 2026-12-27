@@ -122,6 +122,20 @@
   .nav-list .tab-btn { text-align: start; width: 100%; border-radius: 8px; border-bottom: none; margin: 0; padding: 12px 14px; }
   .nav-list .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
   .nav-sep { height: 0; border: none; border-top: 2px solid var(--accent-bright); margin: 14px 4px; box-shadow: 0 0 12px rgba(201, 243, 29, 0.7); }
+  /* على الشاشات الكبيرة: الأقسام سايدبار ثابت على اليمين في العربي والشمال في الإنجليزي */
+  @media (min-width: 1101px) {
+    .page { max-width: 1620px; padding-inline-start: 304px; }
+    .nav-bar { display: none; }
+    .nav-backdrop { display: none !important; }
+    .nav-drawer {
+      transform: none !important;
+      box-shadow: none;
+      padding-top: 24px;
+      border-inline-end: 1px solid var(--border);
+    }
+    .nav-drawer-head .btn.sm { display: none; }
+    .nav-drawer-head { margin-bottom: 14px; }
+  }
   .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
   .tab-btn {
     background: transparent; border: none; cursor: pointer;
@@ -486,6 +500,7 @@
   @media print {
     body::before { display: none; }
     .toolbar, .tabs, .tab-tools, .actions, .row-actions, .nav-bar, .nav-drawer, .nav-backdrop { display: none !important; }
+    .page { padding-inline-start: 0 !important; max-width: none !important; }
   }
 </style>
 <style>
@@ -7866,6 +7881,22 @@
   }
 
   /* ---------- قائمة الأقسام المنبثقة على الشمال ---------- */
+  function isWideNav() {
+    try { return window.matchMedia('(min-width: 1101px)').matches; }
+    catch (e) { return window.innerWidth >= 1101; }
+  }
+  /* السايدبار الثابت ظاهر دايمًا على الشاشات الكبيرة، والدرج بيتفتح ويقفل على الموبايل */
+  function syncNavMode() {
+    var d = $('navDrawer');
+    if (!d) return;
+    var b = $('navBackdrop');
+    if (isWideNav()) {
+      d.setAttribute('aria-hidden', 'false');
+      if (b) b.hidden = true;
+      return;
+    }
+    d.setAttribute('aria-hidden', String(!d.classList.contains('open')));
+  }
   function setNavOpen(open) {
     var d = $('navDrawer'), b = $('navBackdrop'), t = $('navToggle');
     if (!d) return;
@@ -7873,6 +7904,7 @@
     d.setAttribute('aria-hidden', String(!open));
     if (b) b.hidden = !open;
     if (t) t.setAttribute('aria-expanded', String(!!open));
+    syncNavMode();
   }
 
   function setTab(name) {
@@ -8108,6 +8140,8 @@
     });
 
     /* قائمة الأقسام المنبثقة */
+    syncNavMode();
+    window.addEventListener('resize', syncNavMode);
     if ($('navToggle')) $('navToggle').addEventListener('click', function () { setNavOpen(true); });
     if ($('navClose')) $('navClose').addEventListener('click', function () { setNavOpen(false); });
     if ($('navBackdrop')) $('navBackdrop').addEventListener('click', function () { setNavOpen(false); });
