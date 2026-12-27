@@ -1625,6 +1625,8 @@
       </div>
       <form id="coForm" novalidate autocomplete="off">
         <div class="grid">
+          <div class="field"><label for="co_no" data-i18n="coNo">رقم العهدة</label><input type="text" id="co_no" dir="ltr" readonly placeholder="بيتحدد وقت الطباعة"></div>
+          <div class="field"><label>&nbsp;</label><div class="hint" data-i18n="coNoHint">الرقم بيتحدد أوتوماتيك أول ما تطبع.</div></div>
           <div class="field"><label for="co_empName" data-i18n="coEmpName">اسم الموظف</label><input type="text" id="co_empName"></div>
           <div class="field"><label for="co_empId" data-i18n="coEmpId">كود الموظف</label><input type="text" id="co_empId" dir="ltr"></div>
           <div class="field"><label for="co_jobTitle" data-i18n="coJobTitle">المسمى الوظيفي</label><input type="text" id="co_jobTitle"></div>
@@ -1641,7 +1643,16 @@
       </form>
       <div class="actions">
         <button type="button" class="btn primary" id="coPrint" data-i18n="coPrint">طباعة عهده</button>
+        <button type="button" class="btn" id="coNew" data-i18n="coNew">عهد جديد</button>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="coArchive">أرشيف العهود المطبوعة</h2>
+        <div class="hint" id="coArchCount"></div>
+      </div>
+      <div id="coArchHost"></div>
     </div>
   </section>
 
@@ -1921,8 +1932,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.40';
-  var BUILD_AT = '2026-12-27 20:05';
+  var BUILD = '2026-12-27.42';
+  var BUILD_AT = '2026-12-27 20:40';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2628,6 +2639,20 @@
     coAddAsk: ['اسم الشركة الجديدة؟', 'New company name?'],
     coRename: ['تغيير اسم الشركة', 'Rename company'],
     coSetLogo: ['تحميل شعار الشركة', 'Upload company logo'],
+    coNo: ['رقم العهدة', 'Custody no.'],
+    coNoHint: ['الرقم بيتحدد أوتوماتيك أول ما تطبع.', 'Assigned automatically when you print.'],
+    coNew: ['عهد جديد', 'New custody'],
+    coNewDone: ['الفورم اتفضى — ابدأ عهد جديد.', 'Form cleared - start a new custody.'],
+    coArchive: ['أرشيف العهود المطبوعة', 'Printed custody archive'],
+    coArchCount: ['{n} عهد', '{n} records'],
+    coArchEmpty: ['مفيش عهود مطبوعة لسه.', 'No printed custody yet.'],
+    coArchWhen: ['وقت الطباعة', 'Printed at'],
+    coReprint: ['طباعة تاني', 'Reprint'],
+    coReuse: ['استخدم البيانات', 'Use this data'],
+    coReuseDone: ['البيانات اتحطت في الفورم.', 'Data loaded into the form.'],
+    coArchDelete: ['حذف', 'Delete'],
+    coArchDeleteAsk: ['تحذف السجل من الأرشيف؟', 'Delete this record from the archive?'],
+    coArchived: ['اتسجل في الأرشيف برقم {no}.', 'Saved in the archive as {no}.'],
     coLogoSaved: ['اتحفظ شعار الشركة.', 'Company logo saved.'],
     coRenameAsk: ['اسم الشركة', 'Company name'],
     coEmpName: ['اسم الموظف', 'Employee name'],
@@ -4532,10 +4557,133 @@
     brand: 'coBrand', model: 'coModel', serial: 'coSerial', cpu: 'coCpu', ram: 'coRam',
     storage: 'coStorage', date: 'coDate', notes: 'coNotes'
   };
+  var KEY_CPRINT_SEQ = 'it_helpdesk_cprint_seq_v1';
+  var KEY_CPRINT_ARCH = 'it_helpdesk_cprint_archive_v1';
   var coOpenId = null;
+  function coPrefix(name) {
+    var t = str(name).trim().replace(/\//g, '-');
+    return t || 'Company';
+  }
+  function coSeqAll() {
+    var o = readObj(KEY_CPRINT_SEQ);
+    return (o && typeof o === 'object') ? o : {};
+  }
+  function coNextNo(co) {
+    var seq = coSeqAll();
+    var year = String(new Date().getFullYear());
+    var byYear = (seq[co.id] && typeof seq[co.id] === 'object') ? seq[co.id] : {};
+    var n = Number(byYear[year] || 0) + 1;
+    return { year: year, n: n, label: coPrefix(co.name) + '/' + year + '/' + ('00' + n).slice(-3) };
+  }
+  function coBumpNo(co, year, n) {
+    var seq = coSeqAll();
+    if (!seq[co.id] || typeof seq[co.id] !== 'object') seq[co.id] = {};
+    seq[co.id][year] = n;
+    writeKey(KEY_CPRINT_SEQ, seq);
+  }
+  function coArch() {
+    var l = readKey(KEY_CPRINT_ARCH);
+    return Array.isArray(l) ? l : [];
+  }
+  function coArchAdd(co, no, d) {
+    var l = coArch();
+    var data = {};
+    CO_FIELDS.forEach(function (k) { data[k] = str(d[k] || ''); });
+    data.no = no;
+    var existing = null;
+    l.forEach(function (x) { if (!existing && x.no === no) existing = x; });
+    if (existing) {
+      existing.coId = co.id;
+      existing.coName = str(co.name);
+      existing.data = data;
+      existing.at = nowIso();
+    } else {
+      l.push({ id: genId(), coId: co.id, coName: str(co.name), no: no, at: nowIso(), data: data });
+    }
+    writeKey(KEY_CPRINT_ARCH, l);
+    renderCoArchive();
+  }
+  function renderCoArchive() {
+    var host = $('coArchHost');
+    if (!host) return;
+    host.textContent = '';
+    var list = coArch().slice().reverse();
+    var cnt = $('coArchCount');
+    if (cnt) cnt.textContent = list.length ? T('coArchCount', { n: num(list.length) }) : '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty-sm', T('coArchEmpty')));
+      return;
+    }
+    var wrap = el('div', 'table-wrap');
+    var tb = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('coNo'), T('cCompany'), T('coEmpName'), T('coArchWhen'), T('thActions')].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+    thead.appendChild(hr);
+    tb.appendChild(thead);
+    var body = document.createElement('tbody');
+    list.forEach(function (rec) {
+      var tr = document.createElement('tr');
+      tr.appendChild(tdText(rec.no, 'nowrap', true));
+      tr.appendChild(tdText(rec.coName));
+      tr.appendChild(tdText(rec.data && rec.data.empName ? rec.data.empName : '—'));
+      var when = str(rec.at || '');
+      tr.appendChild(tdText(when ? fmtDate(when.slice(0, 10)) + ' ' + when.slice(11, 16) : '', 'nowrap'));
+      var tdA = document.createElement('td');
+      var acts = el('div', 'row-actions');
+      var bP = el('button', 'btn sm', T('coReprint'));
+      bP.type = 'button';
+      bP.addEventListener('click', function () {
+        var co = null;
+        coList().forEach(function (x) { if (x.id === rec.coId) co = x; });
+        coPrintDoc({ name: rec.coName, logo: co ? co.logo : '' }, rec.data, rec.no);
+      });
+      acts.appendChild(bP);
+      var bU = el('button', 'btn sm', T('coReuse'));
+      bU.type = 'button';
+      bU.addEventListener('click', function () {
+        coOpenId = rec.coId;
+        var co = null;
+        coList().forEach(function (x) { if (x.id === rec.coId) co = x; });
+        if (!co) return;
+        var all = coData();
+        all[rec.coId] = {};
+        CO_FIELDS.forEach(function (k) { all[rec.coId][k] = str((rec.data || {})[k] || ''); });
+        all[rec.coId].no = '';
+        writeKey(KEY_CPRINT_DATA, all);
+        openCoForm(rec.coId);
+        flashNotice('coGrid', T('coReuseDone'));
+      });
+      acts.appendChild(bU);
+      var bD = el('button', 'btn sm danger', T('coArchDelete'));
+      bD.type = 'button';
+      bD.addEventListener('click', function () {
+        if (!window.confirm(T('coArchDeleteAsk'))) return;
+        var l2 = coArch().filter(function (x) { return x.id !== rec.id; });
+        writeKey(KEY_CPRINT_ARCH, l2);
+        renderCoArchive();
+      });
+      acts.appendChild(bD);
+      tdA.appendChild(acts);
+      tr.appendChild(tdA);
+      body.appendChild(tr);
+    });
+    tb.appendChild(body);
+    wrap.appendChild(tb);
+    host.appendChild(wrap);
+  }
+  function coNewRecord() {
+    if (!coOpenId) return;
+    var all = coData();
+    all[coOpenId] = {};
+    writeKey(KEY_CPRINT_DATA, all);
+    CO_FIELDS.forEach(function (k) { var inp = $('co_' + k); if (inp) inp.value = ''; });
+    var n = $('co_no'); if (n) n.value = '';
+    flashNotice('coGrid', T('coNewDone'));
+  }
   var CO_ICON = '<svg class="co-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 21v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h1.5M13.5 10H15M9 13h1.5M13.5 13H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
-  var CO_DEFAULTS = ['Tecno', 'Air Gate', 'Quarcom', 'Hammr', 'Eco Life', 'Reavera'];
+  var CO_DEFAULTS = ['Tecno Air Gate', 'Quarcom', 'Hammr', 'Eco Life', 'Reavera'];
   function coList() {
     var l = readKey(KEY_CPRINT_CO);
     return Array.isArray(l) ? l : [];
@@ -4563,6 +4711,19 @@
     if (!host) return;
     host.textContent = '';
     var list = coList();
+    /* Tecno Air Gate شركة واحدة: لو متسجلين منفصلين مننسجهم */
+    var ti = -1, ai = -1;
+    list.forEach(function (c, i) {
+      var n = str(c.name).trim().toLowerCase();
+      if (n === 'tecno') ti = i;
+      if (n === 'air gate') ai = i;
+    });
+    if (ti >= 0 && ai >= 0) {
+      list[ti].name = 'Tecno Air Gate';
+      if (!list[ti].logo && list[ai].logo) list[ti].logo = list[ai].logo;
+      list.splice(ai, 1);
+      coSaveList(list);
+    }
     /* لو مفيش شركات، أو لسه أسماء مؤقتة (شركة 1..4)، نبدأ بأسماء الشركات الحقيقية */
     var placeholders = list.length > 0 && list.every(function (c) {
       return /^(شركة|Company)\s*\d+$/.test(str(c.name).trim());
@@ -4659,6 +4820,8 @@
       var inp = $('co_' + k);
       if (inp) inp.value = (k === 'date') ? fmtDate(d[k] || '') : (d[k] || '');
     });
+    var noInp = $('co_no');
+    if (noInp) noInp.value = str(d.no || '');
     $('coFormCard').hidden = false;
     try { $('coFormCard').scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
   }
@@ -4677,6 +4840,7 @@
       coOpenId = null;
     });
     $('coPrint').addEventListener('click', function () { printCoCustody(); });
+    if ($('coNew')) $('coNew').addEventListener('click', coNewRecord);
   }
   function coEsc(t) {
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -4685,8 +4849,26 @@
     if (!coOpenId) return;
     var co = null;
     coList().forEach(function (x) { if (x.id === coOpenId) co = x; });
+    if (!co) return;
     var d = coDataFor(coOpenId);
+    var no = str(d.no || '').trim();
+    if (!no) {
+      var nx = coNextNo(co);
+      no = nx.label;
+      coBumpNo(co, nx.year, nx.n);
+      coSetField(co.id, 'no', no);
+      var noInp = $('co_no');
+      if (noInp) noInp.value = no;
+    }
+    coArchAdd(co, no, d);
+    coPrintDoc({ name: co.name, logo: co.logo }, d, no);
+    flashNotice('coGrid', T('coArchived', { no: no }));
+  }
+  function coPrintDoc(co, d, no) {
+    d = d || {};
+    no = str(no || d.no || '');
     var rows = '';
+    if (no) rows += '<tr><th>' + coEsc(T('coNo')) + '</th><td>' + coEsc(no) + '</td></tr>';
     CO_FIELDS.forEach(function (k) {
       var v = (k === 'date') ? fmtDate(d[k] || '') : str(d[k] || '');
       if (!v) return;
@@ -4700,7 +4882,7 @@
       'th{width:38%;background:#f2f2f2;font-weight:700} .sign{display:flex;justify-content:space-between;margin-top:38px;font-size:11pt}' +
       '.sign div{width:45%;border-top:1px solid #333;padding-top:6px;text-align:center}' +
       '</style></head><body>' + ((co && co.logo) ? '<div style="text-align:center;margin-bottom:8px"><img src="' + co.logo + '" style="max-height:72px"></div>' : '') +
-      '<h1>' + coEsc(T('coDocTitle')) + '</h1><div class="sub">' + coEsc((co && co.name) || '') + '</div>' +
+      '<h1>' + coEsc(T('coDocTitle')) + '</h1><div class="sub">' + coEsc((co && co.name) || '') + (no ? ' — ' + coEsc(no) : '') + '</div>' +
       '<table>' + rows + '</table>' +
       '<div class="sign"><div>' + coEsc(T('coSignEmployee')) + '</div><div>' + coEsc(T('coSignCompany')) + '</div></div>' +
       '</body></html>';
@@ -9101,7 +9283,7 @@
     if (activeTab === 'suppliers') renderSuppliers();
     if (activeTab === 'maintenance') renderMaintenance();
     if (activeTab === 'mtdash') renderMtDash();
-    if (activeTab === 'eqdash') renderCoGrid();
+    if (activeTab === 'eqdash') { renderCoGrid(); renderCoArchive(); }
   }
 
   function renderAll() {
