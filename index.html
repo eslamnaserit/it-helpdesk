@@ -313,6 +313,7 @@
 
   /* ---------- لوحة المعلومات ---------- */
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .kpis.kpis-6 { grid-template-columns: repeat(3, 1fr); }
   .kpi {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 14px 18px;
@@ -466,14 +467,14 @@
     .grid { grid-template-columns: repeat(2, 1fr); }
     .field.span3 { grid-column: 1 / -1; }
     .filters.f7, .filters.f6, .filters.f5, .filters.f4 { grid-template-columns: 1fr 1fr; }
-    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .kpis, .kpis.kpis-6 { grid-template-columns: repeat(2, 1fr); }
     .dash-grid { grid-template-columns: 1fr; }
     .sol-grid { grid-template-columns: 1fr; }
     .ticket-chips { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     .page { padding: 14px 12px 34px; }
-    .grid, .filters.f7, .filters.f6, .filters.f5, .filters.f4, .kpis { grid-template-columns: 1fr; }
+    .grid, .filters.f7, .filters.f6, .filters.f5, .filters.f4, .kpis, .kpis.kpis-6 { grid-template-columns: 1fr; }
     .field.span2 { grid-column: auto; }
     dl.details { grid-template-columns: 1fr; }
     dl.details dt { border-bottom: none; padding-bottom: 0; }
@@ -1315,7 +1316,7 @@
       <button type="button" class="btn" id="tdMonthNext" data-i18n="tdNextShort">التالي</button>
       <button type="button" class="btn" id="tdExportMonth" data-i18n="tdExport">تصدير الشهر</button>
     </div>
-    <div class="kpis">
+    <div class="kpis kpis-6">
       <div class="kpi">
         <div class="label" data-i18n="tdKpiOpened">تذاكر الشهر</div>
         <div class="value" id="tdKpiOpened">0</div>
@@ -1336,8 +1337,28 @@
         <div class="value" id="tdKpiRate">0%</div>
         <div class="sub" data-i18n="tdKpiRateSub">محلولة من إجمالي الشهر</div>
       </div>
+      <div class="kpi">
+        <div class="label" data-i18n="tdKpiAvg">متوسط زمن الحل</div>
+        <div class="value" id="tdKpiAvg">—</div>
+        <div class="sub" id="tdKpiAvgSub" data-i18n="tdKpiAvgSub">من التذاكر المحلولة في الشهر</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="tdKpiTop">أكتر عطل متكرر</div>
+        <div class="value" id="tdKpiTop">—</div>
+        <div class="sub" id="tdKpiTopSub" data-i18n="tdKpiTopSub">أكتر نوع عطل في الشهر</div>
+      </div>
     </div>
     <div class="dash-grid">
+      <div class="card">
+        <h2 data-i18n="tdByDeptTitle">متوسط الحل والأعطال حسب القسم</h2>
+        <div class="dash-sub" data-i18n="tdByDeptSub">القسم، عدد التذاكر، متوسط زمن الحل، وأكتر عطل متكرر</div>
+        <div id="tdByDept"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="tdFaultsTitle">أكتر الأعطال تكراراً</h2>
+        <div class="dash-sub" data-i18n="tdFaultsSub">عدد التذاكر لكل نوع عطل في الشهر المختار</div>
+        <div id="tdFaults"></div>
+      </div>
       <div class="card span-all">
         <h2 data-i18n="tdListTitle">تذاكر الشهر</h2>
         <div class="dash-sub" id="tdListSub"></div>
@@ -2275,6 +2296,24 @@
     tdThTime: ['وقت الفتح', 'Opened at'],
     tdThResolved: ['تاريخ ووقت الحل', 'Resolved at'],
     tdThMonth: ['الشهر', 'Month'],
+    tdKpiAvg: ['متوسط زمن الحل', 'Average resolution time'],
+    tdKpiAvgSub: ['من التذاكر المحلولة في الشهر', 'Across the month\u2019s resolved tickets'],
+    tdKpiTop: ['أكتر عطل متكرر', 'Top recurring fault'],
+    tdKpiTopSub: ['أكتر نوع عطل في الشهر', 'Most frequent category this month'],
+    tdByDeptTitle: ['متوسط الحل والأعطال حسب القسم', 'Resolution time and faults by department'],
+    tdByDeptSub: ['القسم، عدد التذاكر، متوسط زمن الحل، وأكتر عطل متكرر', 'Department, ticket count, average resolution time and top fault'],
+    tdFaultsTitle: ['أكتر الأعطال تكراراً', 'Most repeated faults'],
+    tdFaultsSub: ['عدد التذاكر لكل نوع عطل في الشهر المختار', 'Tickets per fault type in the selected month'],
+    tdThDept: ['القسم', 'Department'],
+    tdThTickets: ['تذاكر', 'Tickets'],
+    tdThAvg: ['متوسط زمن الحل', 'Avg resolution'],
+    tdThTop: ['أكتر عطل', 'Top fault'],
+    tdNoDept: ['بدون قسم', 'No department'],
+    tdKpiTopCount: ['{n} تذكرة في الشهر', '{n} tickets this month'],
+    tdKpiAvgCount: ['من {n} تذكرة محلولة', 'across {n} resolved tickets'],
+    durMin: ['{n} دقيقة', '{n} min'],
+    durHour: ['{n} ساعة', '{n} h'],
+    durDay: ['{n} يوم', '{n} d'],
     tdThOpened: ['اتفتحت', 'Opened'],
     tdThDone: ['تم حلها', 'Resolved'],
     tdThStill: ['لسه مفتوحة', 'Still open'],
@@ -4402,6 +4441,36 @@
     return Object.keys(set).sort().reverse();
   }
 
+  /* تاريخ + وقت -> milliseconds (أو null لو مش مكتمل) */
+  function dtMs(dateStr, timeStr) {
+    var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(dateStr).trim());
+    if (!dm) return null;
+    var tm = /^(\d{1,2}):(\d{2})/.exec(str(timeStr).trim());
+    var hh = tm ? parseInt(tm[1], 10) : 0;
+    var mi = tm ? parseInt(tm[2], 10) : 0;
+    var d = new Date(parseInt(dm[1], 10), parseInt(dm[2], 10) - 1, parseInt(dm[3], 10), hh, mi, 0, 0);
+    return isNaN(d.getTime()) ? null : d.getTime();
+  }
+
+  /* مدة الحل بالمللي ثانية لتذكرة محلولة */
+  function ticketDurMs(t) {
+    if (!t || t.status !== 'resolved' || !t.resolvedDate) return null;
+    var a = dtMs(t.openedDate, t.openedTime);
+    var b = dtMs(t.resolvedDate, t.resolvedTime);
+    if (a === null || b === null) return null;
+    return (b - a) >= 0 ? (b - a) : null;
+  }
+
+  /* مدة مقروءة: دقايق / ساعات / أيام */
+  function fmtDur(ms) {
+    if (ms === null || ms === undefined || isNaN(ms)) return '—';
+    var mins = Math.max(1, Math.round(ms / 60000));
+    if (mins < 60) return T('durMin', { n: num(mins) });
+    var hours = ms / 3600000;
+    if (hours < 24) return T('durHour', { n: hours.toFixed(1) });
+    return T('durDay', { n: (hours / 24).toFixed(1) });
+  }
+
   function renderTicketDashboard() {
     var sel = $('tdMonthSel');
     if (!sel) return;
@@ -4420,6 +4489,71 @@
     $('tdKpiOpen').textContent = num(stillOpen);
     $('tdKpiOpen').classList.toggle('td-red', stillOpen > 0);
     $('tdKpiRate').textContent = rate + '%';
+
+    /* متوسط زمن الحل + الأعطال المتكررة */
+    var durs = [], deptMap = {}, catMap = {};
+    list.forEach(function (t) {
+      var d = ticketDurMs(t);
+      if (d !== null) durs.push(d);
+      var dk = str(t.dept).trim() || '\u0000';
+      if (!deptMap[dk]) deptMap[dk] = { name: str(t.dept).trim(), total: 0, done: 0, durs: [], cats: {} };
+      deptMap[dk].total++;
+      if (t.status === 'resolved') deptMap[dk].done++;
+      if (d !== null) deptMap[dk].durs.push(d);
+      var ck = str(t.category) || 'أخرى';
+      deptMap[dk].cats[ck] = (deptMap[dk].cats[ck] || 0) + 1;
+      catMap[ck] = (catMap[ck] || 0) + 1;
+    });
+    var avgAll = durs.length ? durs.reduce(function (a, b) { return a + b; }, 0) / durs.length : null;
+    $('tdKpiAvg').textContent = fmtDur(avgAll);
+    $('tdKpiAvgSub').textContent = durs.length ? T('tdKpiAvgCount', { n: num(durs.length) }) : T('tdKpiAvgSub');
+
+    var topCat = null, topCount = 0;
+    Object.keys(catMap).forEach(function (k) { if (catMap[k] > topCount) { topCount = catMap[k]; topCat = k; } });
+    $('tdKpiTop').textContent = topCat ? catLabel(topCat) : '—';
+    $('tdKpiTopSub').textContent = topCat ? T('tdKpiTopCount', { n: num(topCount) }) : T('tdKpiTopSub');
+
+    /* جدول الأقسام */
+    var deptHost = $('tdByDept');
+    deptHost.textContent = '';
+    var deptRows = Object.keys(deptMap).map(function (k) { return deptMap[k]; });
+    deptRows.sort(function (a, b) { return b.total - a.total || str(a.name).localeCompare(str(b.name), LANG === 'ar' ? 'ar' : 'en'); });
+    if (!deptRows.length) {
+      deptHost.appendChild(el('div', 'empty', T('dashNone')));
+    } else {
+      var dWrap = el('div', 'table-wrap');
+      var dTable = document.createElement('table');
+      var dHead = document.createElement('thead');
+      var dHr = document.createElement('tr');
+      [T('tdThDept'), T('tdThTickets'), T('tdThDone'), T('tdThAvg'), T('tdThTop')].forEach(function (h) {
+        dHr.appendChild(el('th', null, h));
+      });
+      dHead.appendChild(dHr);
+      dTable.appendChild(dHead);
+      var dBody = document.createElement('tbody');
+      deptRows.forEach(function (g) {
+        var tr = document.createElement('tr');
+        tr.appendChild(tdText(g.name || T('tdNoDept')));
+        tr.appendChild(tdText(num(g.total), 'nowrap'));
+        tr.appendChild(tdText(num(g.done), 'nowrap'));
+        var avg = g.durs.length ? g.durs.reduce(function (a, b) { return a + b; }, 0) / g.durs.length : null;
+        tr.appendChild(tdText(fmtDur(avg), 'nowrap'));
+        var tCat = null, tCnt = 0;
+        Object.keys(g.cats).forEach(function (k) { if (g.cats[k] > tCnt) { tCnt = g.cats[k]; tCat = k; } });
+        tr.appendChild(tdText(tCat ? (catLabel(tCat) + ' (' + num(tCnt) + ')') : '—'));
+        dBody.appendChild(tr);
+      });
+      dTable.appendChild(dBody);
+      dWrap.appendChild(dTable);
+      deptHost.appendChild(dWrap);
+    }
+
+    /* الأعطال المتكررة */
+    var faults = Object.keys(catMap).map(function (k) { return { label: catLabel(k), value: catMap[k] }; });
+    faults.sort(function (a, b) { return b.value - a.value; });
+    var fHost = $('tdFaults');
+    fHost.textContent = '';
+    fHost.appendChild(barList(faults));
 
     /* قائمة تذاكر الشهر */
     $('tdListSub').textContent = T('tdListSub', { n: num(opened), month: monthLabel(ticketDashMonth) });
