@@ -349,6 +349,9 @@
     flex: 0 0 auto; white-space: nowrap; line-height: 1.6;
   }
   .doc-chip.has { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
+  .doc-chip.has-thumb { padding: 2px; border-radius: 8px; background: transparent; border-color: transparent; }
+  .doc-thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid var(--green-line); display: block; }
+  .doc-chip.has-thumb:hover .doc-thumb { border-color: var(--accent-bright); }
   .doc-chip svg { width: 13px; height: 13px; flex: 0 0 auto; }
   td.doc-cell { white-space: nowrap; }
   td.doc-cell .doc-chip { margin-inline-start: 0; }
@@ -750,6 +753,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="tickdash" id="tabBtnTicketDashboard" data-i18n="tabTicketDash">لوحة التذاكر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="mtdash" id="tabBtnMtDash" data-i18n="tabMtDash">لوحة الصيانات</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="eqdash" id="tabBtnEqDash" data-i18n="tabEqDash">لوحة العهد</button>
     </nav>
     <div class="nav-foot">
       <button type="button" class="nav-icon-btn" id="navSettingsBtn" data-i18n-title="navSettingsTitle" title="الإعدادات">
@@ -1586,6 +1590,15 @@
   </section>
 
   <!-- ============ لوحة الصيانات ============ -->
+  <section class="tab-panel" id="panelEqDash" role="tabpanel" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="tabEqDash">لوحة العهد</h2>
+      </div>
+      <div class="empty-sm" data-i18n="eqDashSoon">الصفحة دي فاضية مؤقتًا. قوللي هنحط فيها إيه وأنا أعمله.</div>
+    </div>
+  </section>
+
   <section class="tab-panel" id="panelMtDash" role="tabpanel" hidden>
     <div class="toolbar" style="margin-bottom:14px">
       <div class="field" style="max-width:240px;margin:0">
@@ -1862,8 +1875,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.33';
-  var BUILD_AT = '2026-12-27 19:02';
+  var BUILD = '2026-12-27.36';
+  var BUILD_AT = '2026-12-27 19:24';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2561,6 +2574,8 @@
     tabStock: ['مخزن', 'Stock'],
     tabMaintenance: ['الصيانة', 'Maintenance'],
     tabMtDash: ['لوحة الصيانات', 'Maintenance dashboard'],
+    tabEqDash: ['لوحة العهد', 'Custody board'],
+    eqDashSoon: ['الصفحة دي فاضية مؤقتًا. قوللي هنحط فيها إيه وأنا أعمله.', 'This page is intentionally empty for now.'],
     mdKpiMonth: ['صيانات الشهر', 'Maintenance this month'],
     mdKpiMonthSub: ['مسجلة في الشهر المختار', 'Recorded in the selected month'],
     mdKpiDevices: ['أجهزة اتصانت عليها', 'Devices serviced'],
@@ -2613,6 +2628,7 @@
     docReplace: ['استبدال المستند', 'Replace document'],
     docOpen: ['فتح', 'Open'],
     docPrint: ['طباعة', 'Print'],
+    docDownload: ['حفظ على الجهاز', 'Download'],
     docNoneHint: ['مفيش مستند موقّع محفوظ للموظف ده. ارفع صورة أو PDF للعهد الموقّع.', 'No signed document saved for this employee. Upload an image or PDF.'],
     docSaved: ['اتحفظ العهد الموقّع.', 'Signed custody saved.'],
     docDeleted: ['اتحذف العهد الموقّع.', 'Signed custody deleted.'],
@@ -4054,7 +4070,7 @@
     var table = el('table', 'emp-table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('thName'), T('thEmpId'), T('thJobTitle'), T('thCompany'), T('thDept'), T('thLocation'), T('thCount'), T('thDoc'), T('thActions')].forEach(function (h) {
+    [T('thName'), T('thEmpId'), T('thJobTitle'), T('thCompany'), T('thCount'), T('thDoc'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -4067,7 +4083,7 @@
     if (empty.length && eqFilter().type === 'all') {
       var trToggle = el('tr', 'emp-row eq-empty-toggle');
       var tdT = document.createElement('td');
-      tdT.colSpan = 9;
+      tdT.colSpan = 7;
       var tg = el('div', 'emp-name-wrap');
       tg.appendChild(el('span', 'caret', eqShowEmpty ? '▾' : '▸'));
       tg.appendChild(el('span', 'emp-name', T('eqNoItemsLine', { n: num(empty.length) })));
@@ -4110,8 +4126,6 @@
     tr.appendChild(tdText(e.empId, 'nowrap', true));
     tr.appendChild(tdText(e.jobTitle));
     tr.appendChild(tdText(e.company));
-    tr.appendChild(tdText(e.department));
-    tr.appendChild(tdText(e.location));
 
     var tdCount = document.createElement('td');
     var total = (e.items || []).length;
@@ -4284,6 +4298,23 @@
       if (!w) window.alert(T('docPopupBlocked'));
     } catch (e) { window.alert(T('docOpenFail')); }
   }
+  function downloadDocFile(d) {
+    try {
+      var url = URL.createObjectURL(dataUrlToBlob(d.data));
+      var base = str(d.name).trim() || ((d.empName ? d.empName + '-' : '') + 'custody');
+      var isPdf = /pdf/i.test(d.mime || '') || /\.pdf$/i.test(base);
+      if (!/\.[a-z0-9]{2,5}$/i.test(base)) base += isPdf ? '.pdf' : '.jpg';
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = base;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+      }, 4000);
+    } catch (e) { window.alert(T('docOpenFail')); }
+  }
   function printDocFile(d) {
     try {
       var url = URL.createObjectURL(dataUrlToBlob(d.data));
@@ -4335,11 +4366,86 @@
     };
     reader.readAsDataURL(file);
   }
+  /* ---------- مصغّرة المستند (صورة أو أول صفحة PDF) ---------- */
+  var PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+  var PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  var pdfjsQueue = null;
+  var thumbTried = {};
+  function loadPdfJs(cb) {
+    if (window.pdfjsLib) { cb(true); return; }
+    if (pdfjsQueue) { pdfjsQueue.push(cb); return; }
+    pdfjsQueue = [cb];
+    var sc = document.createElement('script');
+    sc.src = PDFJS_URL;
+    sc.onload = function () {
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; } catch (e) { /* ignore */ }
+      var q = pdfjsQueue || []; pdfjsQueue = null;
+      q.forEach(function (f) { try { f(!!window.pdfjsLib); } catch (e) { /* ignore */ } });
+    };
+    sc.onerror = function () {
+      var q = pdfjsQueue || []; pdfjsQueue = null;
+      q.forEach(function (f) { try { f(false); } catch (e) { /* ignore */ } });
+    };
+    document.head.appendChild(sc);
+  }
+  function dataUrlBytes(dataUrl) {
+    var parts = String(dataUrl).split(',');
+    var bin = atob(parts[1] || '');
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function makePdfThumb(dataUrl, cb) {
+    loadPdfJs(function (ok) {
+      if (!ok) { cb(''); return; }
+      try {
+        window.pdfjsLib.getDocument({ data: dataUrlBytes(dataUrl) }).promise.then(function (pdf) {
+          return pdf.getPage(1).then(function (page) {
+            var base = page.getViewport({ scale: 1 });
+            var scale = 160 / (base.width || 1);
+            var vp = page.getViewport({ scale: scale });
+            var cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(vp.width));
+            cv.height = Math.max(1, Math.round(vp.height));
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, cv.width, cv.height);
+            return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () {
+              cb(cv.toDataURL('image/jpeg', 0.8));
+            });
+          });
+        }).catch(function () { cb(''); });
+      } catch (e) { cb(''); }
+    });
+  }
+  function docThumbSrc(d) {
+    if (!d) return '';
+    if (/^image\//.test(d.mime)) return d.data || '';
+    return d.thumb || '';
+  }
   function docChip(e) {
     var d = docOfEmp(e.id);
-    var b = el('button', 'doc-chip' + (d ? ' has' : ''));
+    var thumb = docThumbSrc(d);
+    if (d && !thumb && !thumbTried[d.id]) {
+      thumbTried[d.id] = true;
+      makePdfThumb(d.data, function (th) {
+        if (!th) return;
+        d.thumb = th;
+        saveDocs();
+        renderEmployees();
+      });
+    }
+    var b = el('button', 'doc-chip' + (d ? ' has' : '') + (thumb ? ' has-thumb' : ''));
     b.type = 'button';
-    b.innerHTML = (d ? DOC_ICON_HAS : DOC_ICON) + '<span>' + (d ? T('docSigned') : T('docNone')) + '</span>';
+    if (thumb) {
+      var im = document.createElement('img');
+      im.className = 'doc-thumb';
+      im.src = thumb;
+      im.alt = d.name || T('docSigned');
+      b.appendChild(im);
+    } else {
+      b.innerHTML = (d ? DOC_ICON_HAS : DOC_ICON) + '<span>' + (d ? T('docSigned') : T('docNone')) + '</span>';
+    }
     b.setAttribute('title', d ? T('docSignedTitle') : T('docNoneTitle'));
     b.addEventListener('click', function (ev) {
       ev.stopPropagation();
@@ -4485,11 +4591,21 @@
         readDocFile(f, function (res) {
           loadDocs(function () {
             empDocs = (empDocs || []).filter(function (x) { return x.empId !== e.id; });
-            empDocs.push({ id: genId(), empId: e.id, empName: e.name, name: f.name || '', mime: res.mime, data: res.data, size: res.size, at: nowIso() });
+            var rec = { id: genId(), empId: e.id, empName: e.name, name: f.name || '', mime: res.mime, data: res.data, size: res.size, at: nowIso() };
+            empDocs.push(rec);
             saveDocs();
             render();
             renderEmployees();
             flashNotice('eqCount', T('docSaved'));
+            if (!/^image\//.test(res.mime)) {
+              makePdfThumb(res.data, function (th) {
+                if (!th) return;
+                rec.thumb = th;
+                saveDocs();
+                render();
+                renderEmployees();
+              });
+            }
           });
         });
       });
@@ -4531,6 +4647,10 @@
       bPrint.type = 'button';
       bPrint.addEventListener('click', function () { printDocFile(d); });
       acts.appendChild(bPrint);
+      var bDl = el('button', 'btn', T('docDownload'));
+      bDl.type = 'button';
+      bDl.addEventListener('click', function () { downloadDocFile(d); });
+      acts.appendChild(bDl);
       if (!readOnly()) {
         var bRep = el('button', 'btn', T('docReplace'));
         bRep.type = 'button';
@@ -8612,16 +8732,16 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
-    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', mtdash: 'panelMtDash'
+    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
-    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', mtdash: 'tabBtnMtDash'
+    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
