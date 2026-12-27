@@ -1775,8 +1775,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-27.9';
-  var BUILD_AT = '2026-12-27 14:33';
+  var BUILD = '2026-12-27.11';
+  var BUILD_AT = '2026-12-27 14:44';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -5773,7 +5773,8 @@
       host.appendChild(el('div', 'empty', T('stockEmpty')));
       return;
     }
-    var colDefs = invColDefsFor(list);
+    /* عرض المخزن مختصر: الحالة، الموقع، المكان، النوع الأول، ومن غير أعمدة الهاردوير */
+    var colDefs = [];
     var wrap = el('div', 'table-wrap');
     var table = document.createElement('table');
     var thead = document.createElement('thead');
@@ -6063,6 +6064,7 @@
       INV_FIELDS.forEach(function (k) { s[k] = str(r[k]); });
       s.employee = '';
       s.jobTitle = '';
+      s.status = 'Inactive';   /* أي حاجة بتتنقل للمخزن بتبقى Inactive */
       s.linked = false;
       s.linkedParentId = '';
       s.linkedField = '';
@@ -6096,7 +6098,7 @@
     ['type', 'brand', 'model', 'serial', 'colour', 'cpu', 'ram', 'storage', 'gpu', 'inches', 'ports', 'notes'].forEach(function (k) {
       s[k] = str(it[k]);
     });
-    s.status = str(it.status) || INV_STATUS_BASE[0];
+    s.status = 'Inactive';   /* أي حاجة بتتنقل للمخزن بتبقى Inactive */
     s.company = str(emp.company);
     s.location = str(emp.location);
     s.employee = '';
