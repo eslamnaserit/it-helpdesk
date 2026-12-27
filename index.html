@@ -5535,6 +5535,7 @@
         { label: T('actDetails'), onSelect: function () { openInvDetails(r.id); } },
         { label: T('actEdit'), onSelect: function () { editInv(r.id); } },
         { label: '⇄ ' + T('actTransfer'), onSelect: function () { openTransferModal('asset', { assetId: r.id }, mBtn); } },
+        { label: '⤓ ' + T('actToStock'), onSelect: function () { moveInvToStock(r.id); } },
         { label: T('actDelete'), danger: true, onSelect: function () { deleteInv(r.id); } }
       ]);
       acts.appendChild(mBtn);
