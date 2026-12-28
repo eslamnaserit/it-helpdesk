@@ -1955,8 +1955,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.76';
-  var BUILD_AT = '2026-12-28 11:22';
+  var BUILD = '2026-12-28.77';
+  var BUILD_AT = '2026-12-28 11:31';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -6507,7 +6507,7 @@
       var tbody = document.createElement('tbody');
       list.forEach(function (t) {
         var tr = document.createElement('tr');
-        if (t.status === 'open') tr.className = 'row-open';
+        if (t.status === 'open' || t.status === 'progress') tr.className = 'row-open';
         tr.appendChild(tdText(fmtDate(t.openedDate), 'nowrap'));
         tr.appendChild(tdText(dayNameOf(t.openedDate), 'nowrap'));
         tr.appendChild(tdText(str(t.openedTime), 'nowrap'));
@@ -6516,7 +6516,7 @@
         tr.appendChild(tdText(t.resolvedDate ? fmtDateTime(t.resolvedDate, t.resolvedTime) : '', 'nowrap'));
         var st = findIn(TICKET_STATUSES, t.status);
         var tdSt = document.createElement('td');
-        tdSt.appendChild(el('span', 'badge ' + (t.status === 'open' ? 'b-openred' : (st ? st.cls : 'b-low')), st ? T(st.tk) : str(t.status)));
+        tdSt.appendChild(el('span', 'badge ' + ((t.status === 'open' || t.status === 'progress') ? 'b-openred' : (st ? st.cls : 'b-low')), st ? T(st.tk) : str(t.status)));
         tr.appendChild(tdSt);
         var tdA = document.createElement('td');
         var bDet = el('button', 'btn sm', T('actDetails'));
@@ -8242,7 +8242,7 @@
     var tbody = document.createElement('tbody');
     list.forEach(function (t) {
       var tr = document.createElement('tr');
-      if (t.status === 'open') tr.className = 'row-open';
+      if (t.status === 'open' || t.status === 'progress') tr.className = 'row-open';
 
       var tdUser = document.createElement('td');
       tdUser.appendChild(el('div', 'emp-name', str(t.user) || '—'));
@@ -8272,7 +8272,7 @@
       var st = findIn(TICKET_STATUSES, t.status);
       var tdSt = document.createElement('td');
       tdSt.className = 'nowrap';
-      tdSt.appendChild(el('span', 'badge ' + (t.status === 'open' ? 'b-openred' : (st ? st.cls : 'b-low')), st ? T(st.tk) : str(t.status)));
+      tdSt.appendChild(el('span', 'badge ' + ((t.status === 'open' || t.status === 'progress') ? 'b-openred' : (st ? st.cls : 'b-low')), st ? T(st.tk) : str(t.status)));
       tr.appendChild(tdSt);
 
       tr.appendChild(tdText(fmtDateTime(t.openedDate, t.openedTime), 'nowrap'));
@@ -8491,7 +8491,7 @@
     var pr = findIn(PRIORITIES, t.priority);
     addDetailRow(dl, T('fPriority'), el('span', 'badge ' + (pr ? pr.cls : 'b-low'), pr ? T(pr.tk) : str(t.priority)), false);
     var st = findIn(TICKET_STATUSES, t.status);
-    addDetailRow(dl, T('fStatus'), el('span', 'badge ' + (t.status === 'open' ? 'b-openred' : (st ? st.cls : 'b-low')), st ? T(st.tk) : str(t.status)), false);
+    addDetailRow(dl, T('fStatus'), el('span', 'badge ' + ((t.status === 'open' || t.status === 'progress') ? 'b-openred' : (st ? st.cls : 'b-low')), st ? T(st.tk) : str(t.status)), false);
     addDetailRow(dl, T('fOpened'), fmtDateTime(t.openedDate, t.openedTime), false);
     addDetailRow(dl, T('fResolved'), fmtDateTime(t.resolvedDate, t.resolvedTime), !t.resolvedDate);
     addDetailRow(dl, T('fDesc'), str(t.description), !t.description);
