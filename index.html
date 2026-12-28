@@ -1957,8 +1957,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.78';
-  var BUILD_AT = '2026-12-28 11:36';
+  var BUILD = '2026-12-28.79';
+  var BUILD_AT = '2026-12-28 11:42';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -4995,7 +4995,12 @@
     writeKey(KEY_CPRINT_DATA, all);
     CO_FIELDS.forEach(function (k) { var inp = $('co_' + k); if (inp) inp.value = ''; });
     coRenderItems();
-    var n = $('co_no'); if (n) n.value = '';
+    var n = $('co_no');
+    if (n) {
+      var co = null;
+      coList().forEach(function (x) { if (!co && x.id === coOpenId) co = x; });
+      n.value = co ? coNextNo(co).label : '';
+    }
     flashNotice('coGrid', T('coNewDone'));
   }
   var CO_ICON = '<svg class="co-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 21v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h1.5M13.5 10H15M9 13h1.5M13.5 13H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -5293,8 +5298,10 @@
     var noInp = $('co_no');
     if (noInp) {
       var fixNo = coNoFix(co, d.no);
+      /* لو الشركة لسه مالهاش رقم محفوظ، بنوريه الرقم الجاي اللي هيتطبع (معاينة، بيتثبت وقت الطباعة) */
+      if (!fixNo) fixNo = coNextNo(co).label;
       noInp.value = fixNo;
-      if (fixNo && fixNo !== str(d.no || '')) coSetField(id, 'no', fixNo);
+      if (str(d.no || '').trim() && fixNo !== str(d.no || '')) coSetField(id, 'no', fixNo);
     }
     coRenderItems();
     $('coFormCard').hidden = false;
