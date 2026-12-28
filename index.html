@@ -1946,8 +1946,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.59';
-  var BUILD_AT = '2026-12-28 09:35';
+  var BUILD = '2026-12-28.60';
+  var BUILD_AT = '2026-12-28 09:41';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -5266,11 +5266,29 @@
       '.lead{margin-bottom:3.9mm}' +
       '.sig .hd{margin-bottom:3.5mm}' +
       '.sig .row2{margin-bottom:7.1mm}' +
-      '.sig .dots{min-height:1.15em}';
+      '.sig .dots{min-height:1.15em}' +
+      '.cohead{position:fixed;top:0;right:0;width:210mm;height:19.97mm;display:flex;align-items:center;justify-content:space-between;gap:6mm;padding:0 15mm;box-sizing:border-box;border-bottom:1.5pt solid #1b1b1b;z-index:0}' +
+      '.cohead .cologo{height:13mm;max-width:48mm;object-fit:contain}' +
+      '.cohead .coname{font-size:15pt;font-weight:700}' +
+      '.cofoot{position:fixed;bottom:0;right:0;width:210mm;height:23.1mm;display:flex;align-items:center;justify-content:center;font-size:9pt;color:#333;z-index:0}';
+    /* كل شركة تطبع ورقها هي: تكنو اير جات بورقها الرسمي، والباقي بشعاره واسمه */
+    var full = null;
+    coList().forEach(function (x) { if (!full && str(x.name).trim() === coName) full = x; });
+    var isTag = coShortOf(full || { name: coName }) === 'Tecno';
+    var logoSrc = '';
+    if (full && full.logo) logoSrc = coLogoCache[full.id] || full.logo;
+    var headHtml = isTag
+      ? '<img class="hdr" src="' + CO_LETTER.hdr + '" alt="">'
+      : '<div class="cohead">' + (logoSrc ? '<img class="cologo" src="' + logoSrc + '" alt="">' : '<span></span>') +
+        '<span class="coname">' + coEsc(coName) + '</span></div>';
+    var wmHtml = isTag ? '<img class="wm" src="' + CO_LETTER.wm + '" alt="">' : '';
+    var ftrHtml = isTag
+      ? '<img class="ftr" src="' + CO_LETTER.ftr + '" alt="">'
+      : '<div class="cofoot">' + coEsc(coName) + '</div>';
     var doc = '<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + coEsc(emp || coName) + '</title><style>' + css + '</style></head><body>' +
-      '<img class="hdr" src="' + CO_LETTER.hdr + '" alt="">' +
-      '<img class="wm" src="' + CO_LETTER.wm + '" alt="">' +
-      '<img class="ftr" src="' + CO_LETTER.ftr + '" alt="">' +
+      headHtml +
+      wmHtml +
+      ftrHtml +
       '<div class="sheet"><div class="gap"></div>' +
       '<div class="r"><span class="lb">أقر أنا /</span><span class="dots">' + coEsc(emp) + '</span></div>' +
       '<div class="r r2 b idtype"><span class="lb">' + idPart('coIdPer') + ' / ' + idPart('coIdFam') + ' / ' + idPart('coIdNat') + '</span>' +
@@ -5287,7 +5305,7 @@
       '<p class="b hd">المقر بما فيه</p>' +
       '<div class="r"><span class="lb">الاسم :</span><span class="dots" style="font-weight:400">' + coEsc(emp) + '</span></div>' +
       '<div class="r row2"><span class="lb">التاريخ :</span><span class="dots" style="font-weight:400">' + coEsc(dt) + '</span></div>' +
-      '<div class="r"><span class="lb">التوقيع :</span><span class="sigline"></span>' + (noTxt ? '<span class="cono">رقم العهدة : ' + coEsc(noTxt) + '</span>' : '') + '</div>' +
+      '<div class="r"><span class="lb">التوقيع :</span><span class="sigline"></span>' + (noTxt ? '<span class="cono" dir="ltr">رقم العهدة : ' + coEsc(noTxt) + '</span>' : '') + '</div>' +
       '</div></div>' +
       '</body></html>';
     var fr = document.createElement('iframe');
