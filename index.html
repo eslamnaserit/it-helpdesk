@@ -152,6 +152,8 @@
   .co-tile .co-name { font-weight: 700; font-size: 14px; text-align: center; word-break: break-word; }
   .co-tile .co-edit { position: absolute; top: 6px; inset-inline-start: 6px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 4px; }
   .co-tile .co-edit:hover { color: var(--accent); }
+  .co-tile .co-prefix { position: absolute; top: 6px; inset-inline-start: 26px; background: transparent; border: 1px solid var(--line, #333); border-radius: 6px; color: var(--muted); cursor: pointer; font-size: 10px; padding: 1px 5px; line-height: 1.5; letter-spacing: .3px; }
+  .co-tile .co-prefix:hover { color: var(--accent); border-color: var(--accent); }
   .co-tile .co-box {
     width: 74px; height: 74px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
     overflow: hidden; background: transparent; border: none;
@@ -1946,8 +1948,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.62';
-  var BUILD_AT = '2026-12-28 09:52';
+  var BUILD = '2026-12-28.64';
+  var BUILD_AT = '2026-12-28 09:58';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2682,6 +2684,8 @@
     coArchived: ['اتسجل في الأرشيف برقم {no}.', 'Saved in the archive as {no}.'],
     coLogoSaved: ['اتحفظ شعار الشركة.', 'Company logo saved.'],
     coRenameAsk: ['اسم الشركة', 'Company name'],
+    coPrefix: ['بادئة رقم العهدة (إنجليزي)', 'Custody number prefix (English)'],
+    coPrefixAsk: ['البادئة الإنجليزية لرقم العهدة (مثال: Reav)', 'English prefix for the custody number (e.g. Reav)'],
     coEmpName: ['اسم الموظف', 'Employee name'],
     coIdType: ['نوع البطاقة', 'ID type'],
     coIdNo: ['رقم البطاقة', 'ID number'],
@@ -4618,9 +4622,43 @@
     if (CO_SHORT[k]) return CO_SHORT[k];
     return str(co && co.name).trim() || 'Company';
   }
+  var CO_PREFIX_RE = [
+    [/تكنو|tecno|air\s*gate/i, 'Tecno'],
+    [/كوارك|كواركوم|quarcom|quarc/i, 'Quarc'],
+    [/هامر|همر|hammr|hmmr/i, 'Hmmr'],
+    [/ايكو|إيكو|eco/i, 'Eco'],
+    [/ريفير|ريفي|reaver/i, 'Reav']
+  ];
+  function coPlain(s) {
+    return str(s).replace(/\u0640/g, '').replace(/[\u064B-\u0652]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627');
+  }
+  function coPrefixOf(co) {
+    var p = str(co && co.prefix).trim().replace(/[\/\\]/g, '-');
+    if (p) return p;
+    var nm = coPlain(co && co.name);
+    var sh = coPlain(co && co.short);
+    var k = str(co && co.name).trim().toLowerCase();
+    if (CO_SHORT[k]) return CO_SHORT[k];
+    for (var i = 0; i < CO_PREFIX_RE.length; i++) {
+      if (CO_PREFIX_RE[i][0].test(nm) || CO_PREFIX_RE[i][0].test(sh)) return CO_PREFIX_RE[i][1];
+    }
+    if (sh && !/[\u0600-\u06FF]/.test(sh)) return sh.trim().replace(/[\/\\]/g, '-');
+    return 'CO';
+  }
   function coPrefix(co) {
-    var t = str(coShortOf(co)).trim().replace(/\//g, '-');
-    return t || 'Company';
+    return coPrefixOf(co) || 'CO';
+  }
+  /* كل شركة لازم يكون ليها بادئة إنجليزي محفوظة، ومش بنرجع لاسم الشركة العربي */
+  function coEnsurePrefix() {
+    var l = coList();
+    var ch = false;
+    l.forEach(function (x) {
+      if (str(x.prefix).trim()) return;
+      x.prefix = coPrefixOf(x);
+      ch = true;
+    });
+    if (ch) coSaveList(l);
+    return l;
   }
   function coSeqAll() {
     var o = readObj(KEY_CPRINT_SEQ);
@@ -4878,7 +4916,7 @@
   }
   function coSeedDefaults() {
     return CO_DEFAULTS.map(function (nm) {
-      return { id: genId(), name: nm, short: CO_SHORT[str(nm).toLowerCase()] || nm };
+      return { id: genId(), name: nm, short: CO_SHORT[str(nm).toLowerCase()] || nm, prefix: CO_SHORT[str(nm).toLowerCase()] || 'CO' };
     });
   }
   function coSaveList(l) { writeKey(KEY_CPRINT_CO, l); }
@@ -4984,7 +5022,7 @@
     var host = $('coGrid');
     if (!host) return;
     host.textContent = '';
-    var list = coList();
+    var list = coEnsurePrefix();
     /* Tecno Air Gate شركة واحدة: لو متسجلين منفصلين مننسجهم */
     var ti = -1, ai = -1;
     list.forEach(function (c, i) {
@@ -5049,6 +5087,23 @@
         renderCoGrid();
       });
       b.appendChild(ed);
+      var pf = el('span', 'co-prefix', coPrefixOf(co));
+      pf.setAttribute('role', 'button');
+      pf.setAttribute('tabindex', '0');
+      pf.setAttribute('data-i18n-title', 'coPrefix');
+      pf.title = T('coPrefix');
+      pf.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var v = window.prompt(T('coPrefixAsk'), coPrefixOf(co));
+        if (v === null) return;
+        v = str(v).trim().replace(/[\/\\]/g, '-');
+        if (!v) return;
+        var l2 = coList();
+        l2.forEach(function (x) { if (x.id === co.id) x.prefix = v; });
+        coSaveList(l2);
+        renderCoGrid();
+      });
+      b.appendChild(pf);
       var lb = el('span', 'co-logo-btn', '🖼');
       lb.setAttribute('role', 'button');
       lb.setAttribute('tabindex', '0');
@@ -5072,7 +5127,9 @@
       nm = str(nm).trim();
       if (!nm) return;
       var l = coList();
-      l.push({ id: genId(), name: nm, short: CO_SHORT[nm.toLowerCase()] || nm });
+      var pr = window.prompt(T('coPrefixAsk'), CO_SHORT[nm.toLowerCase()] || '');
+      pr = str(pr === null ? '' : pr).trim().replace(/[\/\\]/g, '-');
+      l.push({ id: genId(), name: nm, short: CO_SHORT[nm.toLowerCase()] || nm, prefix: pr || CO_SHORT[nm.toLowerCase()] || 'CO' });
       coSaveList(l);
       renderCoGrid();
     });
@@ -5242,8 +5299,8 @@
     var noTxt = str(no || '').trim();
     /* كل شركة تطبع ورقها هي: تكنو بورقها الرسمي، وريفيرا بخلفيتها الأصلية، والباقي بشعاره واسمه */
     var full = null;
-    coList().forEach(function (x) { if (!full && str(x.name).trim() === coName) full = x; });
-    var isTag = coShortOf(full || { name: coName }) === 'Tecno';
+    coEnsurePrefix().forEach(function (x) { if (!full && str(x.name).trim() === coName) full = x; });
+    var isTag = coPrefixOf(full || { name: coName }) === 'Tecno' || coShortOf(full || { name: coName }) === 'Tecno';
     var bgLetter = null;
     for (var bi = 0; bi < CO_PAGE_BG.length; bi++) {
       var it = CO_PAGE_BG[bi];
