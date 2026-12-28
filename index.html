@@ -1946,8 +1946,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.57';
-  var BUILD_AT = '2026-12-28 09:29';
+  var BUILD = '2026-12-28.58';
+  var BUILD_AT = '2026-12-28 09:34';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -4639,23 +4639,52 @@
     return Array.isArray(l) ? l : [];
   }
   function coArchAdd(co, no, d) {
-    var l = coArch();
     var data = {};
     CO_FIELDS.forEach(function (k) { data[k] = str(d[k] || ''); });
     data.items = coItemRows(d);
     data.no = no;
-    var existing = null;
-    l.forEach(function (x) { if (!existing && x.no === no) existing = x; });
-    if (existing) {
-      existing.coId = co.id;
-      existing.coName = str(co.name);
-      existing.data = data;
-      existing.at = nowIso();
-    } else {
-      l.push({ id: genId(), coId: co.id, coName: str(co.name), no: no, at: nowIso(), data: data });
+    function apply(base) {
+      var out = Array.isArray(base) ? base.slice() : [];
+      var existing = null;
+      out.forEach(function (x) { if (!existing && x && x.no === no) existing = x; });
+      if (existing) {
+        existing.coId = co.id;
+        existing.coName = str(co.name);
+        existing.data = data;
+        existing.at = nowIso();
+      } else {
+        out.push({ id: genId(), coId: co.id, coName: str(co.name), no: no, at: nowIso(), data: data });
+      }
+      writeKey(KEY_CPRINT_ARCH, out);
+      renderCoArchive();
     }
-    writeKey(KEY_CPRINT_ARCH, l);
-    renderCoArchive();
+    /* الأرشيف لازم يضم كل العهد المطبوعة. بنقرأ نسخة السحابة الأول ونضيف عليها،
+       عشان ما نكتبش قايمة ناقصة من جهاز لسه ما حمّلش البيانات (وده اللي كان بيمسح السجلات القديمة). */
+    var settled = false;
+    function fallback() { if (settled) return; settled = true; apply(coArch()); }
+    if (sb && sbUser) {
+      sb.from(TABLE).select('key,value').eq('key', KEY_CPRINT_ARCH).then(function (res) {
+        if (settled) return;
+        settled = true;
+        var row = res && res.data ? res.data[0] : null;
+        var cloud = row && Array.isArray(row.value) ? row.value : [];
+        var base = cloud.slice();
+        var newest = 0;
+        cloud.forEach(function (x) { var t = Date.parse(str(x && x.at)) || 0; if (t > newest) newest = t; });
+        coArch().forEach(function (r) {
+          if (!r || !r.no) return;
+          var has = false;
+          base.forEach(function (x) { if (x && x.no === r.no) has = true; });
+          if (has) return;
+          var t = Date.parse(str(r.at)) || 0;
+          if (!cloud.length || t > newest) base.push(r);
+        });
+        apply(base);
+      }).catch(fallback);
+      setTimeout(fallback, 5000);
+    } else {
+      fallback();
+    }
   }
   function renderCoArchive() {
     var host = $('coArchHost');
