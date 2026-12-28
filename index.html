@@ -2091,8 +2091,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.87';
-  var BUILD_AT = '2026-12-28 12:29';
+  var BUILD = '2026-12-28.88';
+  var BUILD_AT = '2026-12-28 12:36';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2101,6 +2101,8 @@
   var KEY_ST = 'it_helpdesk_stock_v1';         /* الاستوك: مجموعة لوحدها، مش بتظهر في الحصر */
   var KEY_SUP = 'it_helpdesk_suppliers_v1';    /* الموردين */
   var KEY_PUR = 'it_helpdesk_purchases_v1';    /* المشتريات (عهد المصروفات) */
+  var KEY_PUR_CO = 'it_helpdesk_purcompanies_v1'; /* شركات لوحة المشتريات */
+  var PUR_CO_DEFAULTS = ['ايكو لايف', 'تكنو اير جات', 'ريفيرا', 'كواركوم الهندسية', 'هامر للاعمال المدنية'];
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
   var KEY_E = 'it_helpdesk_employees_v1';      /* جديد: الموظفون وعهدهم */
@@ -2823,6 +2825,10 @@
     purGridHint: ['اختار الشركة عشان تشوف عهد المصروفات بتاعتها.', 'Pick a company to see its expense vouchers.'],
     purBack: ['رجوع للشركات', 'Back to companies'],
     purCoCount: ['{n} عهدة — إجمالي {total}', '{n} vouchers — total {total}'],
+    purCoAddTitle: ['إضافة شركة', 'Add company'],
+    purCoAddSub: ['تضيف كارت شركة جديد للوحة المشتريات', 'Adds a new company card to purchases'],
+    purCoName: ['اسم الشركة', 'Company name'],
+    purCoAdd: ['إضافة', 'Add'],
     purOrderWadi: ['ودي', 'In person'],
     purOrderWhats: ['واتساب', 'WhatsApp'],
     purOrderMail: ['ميل رسمي', 'Official email'],
@@ -8979,13 +8985,61 @@
   function purRemainingOf(rec) {
     return Math.round((Number(rec.advAmount) - purTotalOf(rec)) * 100) / 100;
   }
+  function purCoStore() {
+    var o = readObj(KEY_PUR_CO);
+    return (o && Array.isArray(o.names)) ? o : null;
+  }
+  function purCoSeed() {
+    var o = purCoStore();
+    if (o) return o;
+    var made = { names: PUR_CO_DEFAULTS.slice() };
+    writeKey(KEY_PUR_CO, made);
+    return made;
+  }
   function purCompanies() {
-    var vals = [];
-    try { coList().forEach(function (c) { vals.push(c.name); }); } catch (e) { /* ignore */ }
-    employees.forEach(function (e) { vals.push(e.company); });
-    inventory.forEach(function (r) { vals.push(r.company); });
-    purchases.forEach(function (p) { vals.push(p.company); });
-    return companyList(vals);
+    var st = purCoSeed();
+    var out = st.names.map(function (n) { return str(n).trim(); }).filter(Boolean);
+    purchases.forEach(function (p) {
+      var nm = str(p.company).trim();
+      if (nm && !hasValue(out, nm)) out.push(nm);
+    });
+    return out;
+  }
+  function purAddCompany(name, done) {
+    var nm = str(name).trim();
+    if (!nm) return;
+    var st = purCoSeed();
+    if (!hasValue(st.names, nm)) {
+      st.names.push(nm);
+      writeKey(KEY_PUR_CO, st);
+    }
+    renderPurGrid();
+    if (done) done(nm);
+  }
+  function purCompanyDialog() {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var wrap = el('div', 'prof-wrap');
+    var f = el('div', 'field');
+    var lab = document.createElement('label');
+    lab.textContent = T('purCoName');
+    lab.setAttribute('for', 'purNewCoInp');
+    f.appendChild(lab);
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.id = 'purNewCoInp';
+    f.appendChild(inp);
+    wrap.appendChild(f);
+    var btn = el('button', 'btn primary', T('purCoAdd'));
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      var nm = str(inp.value).trim();
+      if (!nm) { inp.focus(); return; }
+      closeRec();
+      purAddCompany(nm, function (name) { openPurCo(name); });
+    });
+    wrap.appendChild(btn);
+    openRec(T('tabPurchases'), T('purCoAddTitle'), wrap, null);
+    setTimeout(function () { try { inp.focus(); } catch (e) { /* ignore */ } }, 60);
   }
   function renderPurGrid() {
     var host = $('purGrid');
@@ -9002,6 +9056,12 @@
       tile.addEventListener('click', function () { openPurCo(nm); });
       host.appendChild(tile);
     });
+    var addTile = el('button', 'co-tile co-add');
+    addTile.type = 'button';
+    addTile.appendChild(el('div', 'co-name', T('purCoAddTitle')));
+    addTile.appendChild(el('div', 'co-sub', T('purCoAddSub')));
+    addTile.addEventListener('click', purCompanyDialog);
+    host.appendChild(addTile);
   }
   function openPurCo(name) {
     purCo = name;
@@ -10674,6 +10734,7 @@
     stock = readKey(KEY_ST).map(sanitizeInventory).filter(Boolean);
     suppliers = readKey(KEY_SUP).map(sanitizeSupplier).filter(Boolean);
     purchases = readKey(KEY_PUR).map(sanitizePurchase).filter(Boolean);
+    try { purCoSeed(); } catch (e) { /* ignore */ }
     maintenance = readKey(KEY_MT).map(sanitizeMaint).filter(Boolean);
     reconcileLinkedChildren();
     tickets = readKey(KEY_T).map(sanitizeTicket).filter(Boolean);
