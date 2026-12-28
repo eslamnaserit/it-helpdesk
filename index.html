@@ -708,6 +708,13 @@
   .date-seg input:disabled { opacity: .45; cursor: not-allowed; }
   .demo-btn { border: 1px dashed var(--accent); background: transparent; color: var(--accent); }
   .demo-btn:hover { background: var(--accent-soft); }
+  .net-bar { position: sticky; top: 0; z-index: 70; display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #f4b400; color: #1b1b1b; font-weight: 700; padding: 10px 16px; font-size: 14px; text-align: center;
+    border-bottom: 2px solid #8a6400; }
+  .net-bar[hidden] { display: none; }
+  .net-bar .nb-ico { font-size: 16px; }
+  .net-bar.ok { background: var(--green); border-bottom-color: #1d6b2f; color: #08210d; }
+  body.has-netbar .demo-bar { top: 0; }
   .demo-bar { position: sticky; top: 0; z-index: 60; background: var(--accent-soft); color: var(--text-strong);
     border-bottom: 1px solid var(--accent); padding: 9px 14px; font-size: 13.5px; text-align: center; }
   body.demo-mode #eqAddEmp, body.demo-mode #eqImport, body.demo-mode #eqDemoBtn,
@@ -2114,8 +2121,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.99';
-  var BUILD_AT = '2026-12-28 17:40';
+  var BUILD = '2026-12-28.100';
+  var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2349,6 +2356,8 @@
   var lastSyncState = 'idle';
   function setSyncState(s) {
     lastSyncState = s;
+    if (s === 'offline') setNetDown(true);
+    else if (s === 'saved' && navigator.onLine !== false) setNetDown(false);
     var n = $('syncState');
     if (!n) return;
     n.className = 'sync-state' + (s === 'saved' ? ' on' : (s === 'error' ? ' err' : ''));
@@ -2800,7 +2809,9 @@
     syncError: ['آخر حفظ فشل', 'Last save failed'],
     saveFailed: ['تعذّر الحفظ في السحابة: {m}', 'Could not save to the cloud: {m}'],
     netOffline: ['لا يوجد اتصال بالإنترنت: التعديلات التي تجريها لن تُحفظ في السحابة حتى يعود الاتصال.', 'No internet connection: changes you make will not reach the cloud until the connection is back.'],
-    netBack: ['رجع الاتصال بالسحابة.', 'Cloud connection is back.'],
+    netBack: ['عاد الاتصال بالسحابة.', 'Cloud connection is back.'],
+    netBarOff: ['لا يوجد اتصال بالإنترنت — لن تُحفظ التعديلات حتى يعود الاتصال', 'No internet connection — changes will not be saved until the connection returns'],
+    netBarOn: ['عاد الاتصال بالإنترنت', 'Internet connection is back'],
     btnLocalImport: ['استيراد بيانات الجهاز', 'Import device data'],
     mergeLocalConfirm: ['سيتم دمج بيانات محفوظة على هذا الجهاز مع السحابة:\n{t} تذكرة، {s} حل، {e} موظف، {i} أصل.\n\nمتابعة؟', 'Data saved on this device will be merged into the cloud:\n{t} tickets, {s} solutions, {e} employees, {i} assets.\n\nContinue?'],
     mergeLocalDone: ['تم دمج بيانات الجهاز مع السحابة.', 'Device data merged into the cloud.'],
@@ -11349,6 +11360,54 @@
     });
   }
 
+  /* ---------------- تنبيه انقطاع الإنترنت ---------------- */
+  var netDown = false, netBarEl = null, netBackTimer = null;
+  function netBarPaint(back) {
+    if (!netBarEl) return;
+    var off = netDown;
+    if (!off && !back) { netBarEl.hidden = true; document.body.classList.remove('has-netbar'); return; }
+    netBarEl.hidden = false;
+    document.body.classList.add('has-netbar');
+    netBarEl.className = 'net-bar' + (off ? '' : ' ok');
+    netBarEl.textContent = '';
+    var ico = document.createElement('span');
+    ico.className = 'nb-ico';
+    ico.textContent = off ? '⚠' : '✓';
+    var tx = document.createElement('span');
+    tx.textContent = off ? T('netBarOff') : T('netBarOn');
+    netBarEl.appendChild(ico);
+    netBarEl.appendChild(tx);
+  }
+  function setNetDown(on) {
+    var was = netDown;
+    netDown = !!on;
+    if (netDown) {
+      if (netBackTimer) { clearTimeout(netBackTimer); netBackTimer = null; }
+      netBarPaint(false);
+    } else if (was) {
+      netBarPaint(true);
+      if (netBackTimer) clearTimeout(netBackTimer);
+      netBackTimer = setTimeout(function () { netBackTimer = null; netBarPaint(false); }, 3500);
+    } else {
+      netBarPaint(false);
+    }
+  }
+  function initNetBar() {
+    if (netBarEl || !document.body) return;
+    netBarEl = document.createElement('div');
+    netBarEl.id = 'netBar';
+    netBarEl.className = 'net-bar';
+    netBarEl.setAttribute('role', 'status');
+    netBarEl.setAttribute('aria-live', 'polite');
+    netBarEl.hidden = true;
+    document.body.insertBefore(netBarEl, document.body.firstChild);
+    var paint = function () { setNetDown(navigator.onLine === false); };
+    window.addEventListener('online', function () { setNetDown(false); });
+    window.addEventListener('offline', function () { setNetDown(true); });
+    window.setInterval(paint, 5000);
+    paint();
+  }
+
   function bindAuthUi() {
     $('loginForm').addEventListener('submit', function (e) { e.preventDefault(); doSignIn(); });
     $('loginReset').addEventListener('click', doReset);
@@ -11360,6 +11419,7 @@
       applyStaticLang();
     });
     $('bootRetry').addEventListener('click', function () { location.reload(); });
+    initNetBar();
     $('netRetry').addEventListener('click', retryWrites);
     $('frLocal').addEventListener('click', importLocalToCloud);
     $('frFile').addEventListener('click', function () { $('frFileInput').click(); });
