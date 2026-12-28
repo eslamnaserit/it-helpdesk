@@ -166,6 +166,8 @@
   .co-tile.co-add .co-plus { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1; }
   .co-items-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 0 6px; }
   .co-items-head h3 { margin: 0; font-size: 15px; color: var(--text-strong); }
+  .co-addrow { display: block; width: 100%; margin-top: 8px; padding: 7px 10px; border: 1px dashed var(--border); border-radius: 10px; background: var(--card-2); color: var(--accent); font-family: inherit; font-size: 19px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+  .co-addrow:hover { background: var(--accent-soft); border-color: var(--accent); }
   .co-items-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .co-items-table th, .co-items-table td { border: 1px solid var(--border); padding: 4px 6px; }
   .co-items-table th { background: var(--accent-soft); color: var(--text-strong); font-weight: 700; white-space: nowrap; }
@@ -1656,10 +1658,10 @@
         </div>
         <div class="co-items-head">
           <h3 data-i18n="coItems">الأصناف المستلمة</h3>
-          <div class="toolbar"><button type="button" class="btn sm" id="coItemAdd" data-i18n="coItemAdd">+ سطر</button></div>
         </div>
         <div class="hint" data-i18n="coItemsHint">ضيف سطر لكل جهاز أو صنف مستلم. الخانة اللي تسيبها فاضية تفضل فاضية في الطباعة.</div>
         <div id="coItemsHost"></div>
+        <button type="button" class="co-addrow" id="coItemAdd" data-i18n="coItemAdd" data-i18n-title="coItemAddTitle" title="إضافة سطر جديد">+</button>
       </form>
       <div class="actions">
         <button type="button" class="btn primary" id="coPrint" data-i18n="coPrint">طباعة عهده</button>
@@ -1955,8 +1957,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.77';
-  var BUILD_AT = '2026-12-28 11:31';
+  var BUILD = '2026-12-28.78';
+  var BUILD_AT = '2026-12-28 11:36';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2706,7 +2708,8 @@
     coItemQty: ['الكمية', 'Qty'],
     coItemSn: ['SN', 'SN'],
     coItemNotes: ['ملاحظات', 'Notes'],
-    coItemAdd: ['+ سطر', '+ Row'],
+    coItemAdd: ['+', '+'],
+    coItemAddTitle: ['إضافة سطر جديد', 'Add a new row'],
     coItemDel: ['حذف السطر', 'Delete row'],
     coItemsHint: ['ضيف سطر لكل جهاز أو صنف مستلم. الخانة اللي تسيبها فاضية تفضل فاضية في الطباعة.', 'Add a row per device or item received. Empty cells print empty.'],
     coFoot: ['تذييل الصفحة (العنوان والتليفون والإيميل)', 'Page footer (address, phone, email)'],
