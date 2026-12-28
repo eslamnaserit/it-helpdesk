@@ -670,6 +670,11 @@
 <script src="supabase-config.js?v=20261223"></script>
 <style>
   .pur-owed { color: #ff6b6b !important; font-weight: 700; }
+  .pur-debt { display: flex; align-items: baseline; gap: 12px; margin: 4px 0 16px; padding: 12px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); width: fit-content; }
+  .pur-debt-lab { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .pur-debt-val { font-size: 24px; font-weight: 800; letter-spacing: .5px; }
+  .pur-debt-val.owed { color: #ff6b6b; }
+  .pur-debt-val.zero { color: var(--muted); }
   .pur-owed-none { color: var(--muted); }
   .pur-items { margin: 10px 0 4px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--card); }
   .pur-items-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
@@ -1234,6 +1239,10 @@
           <button type="button" class="btn" id="purBack" data-i18n="purBack">رجوع للشركات</button>
           <button type="button" class="btn primary" id="purAddOpen" data-i18n="purAddNew">+ عهدة جديدة</button>
         </div>
+      </div>
+      <div class="pur-debt" id="purDebtBox">
+        <span class="pur-debt-lab" data-i18n="purDebtLabel">المديونية</span>
+        <span class="pur-debt-val zero" id="purDebtVal">0</span>
       </div>
       <div class="field" style="max-width:520px">
         <label for="purSearch" data-i18n="purSearch">بحث في المشتريات</label>
@@ -2093,8 +2102,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.91';
-  var BUILD_AT = '2026-12-28 12:50';
+  var BUILD = '2026-12-28.92';
+  var BUILD_AT = '2026-12-28 12:54';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2828,6 +2837,7 @@
     purBack: ['رجوع للشركات', 'Back to companies'],
     purCoCount: ['{n} عهدة — إجمالي {total}', '{n} vouchers — total {total}'],
     purOwed: ['عليك {v} تسدهم', 'You owe {v}'],
+    purDebtLabel: ['المديونية', 'Outstanding'],
     purOwedNone: ['مفيش مستحقات', 'Nothing owed'],
     purCoAddTitle: ['إضافة شركة', 'Add company'],
     purCoAddSub: ['تضيف كارت شركة جديد للوحة المشتريات', 'Adds a new company card to purchases'],
@@ -9366,6 +9376,14 @@
       return da < db ? 1 : -1;
     });
     var all = purchases.filter(function (p) { return !purCo || str(p.company) === purCo; });
+    var debt = 0;
+    all.forEach(function (p) { debt += purRemainingOf(p); });
+    debt = Math.round(debt * 100) / 100;
+    if ($('purDebtVal')) {
+      var dv = $('purDebtVal');
+      dv.textContent = fmtMoney(-debt);
+      dv.className = 'pur-debt-val ' + (debt > 0 ? 'owed' : 'zero');
+    }
     if ($('purCount')) $('purCount').textContent = T('purCount', { shown: num(list.length), total: num(all.length) });
     var host = $('purListHost');
     host.textContent = '';
