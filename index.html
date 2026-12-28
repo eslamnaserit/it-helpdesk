@@ -2093,8 +2093,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.90';
-  var BUILD_AT = '2026-12-28 12:45';
+  var BUILD = '2026-12-28.91';
+  var BUILD_AT = '2026-12-28 12:50';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -9108,10 +9108,7 @@
       var nm = co.name;
       var rows = purchases.filter(function (p) { return str(p.company) === nm; });
       var owed = 0;
-      rows.forEach(function (p) {
-        var rem = purRemainingOf(p);
-        if (rem < 0) owed += -rem;
-      });
+      rows.forEach(function (p) { owed += purRemainingOf(p); });
       owed = Math.round(owed * 100) / 100;
       var tile = el('button', 'co-tile');
       tile.type = 'button';
