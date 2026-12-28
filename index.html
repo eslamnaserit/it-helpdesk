@@ -670,6 +670,11 @@
 <script src="supabase-config.js?v=20261223"></script>
 <style>
   .pur-owed { color: #ff6b6b !important; font-weight: 700; }
+  .pur-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+  .pur-grid3 .field { margin: 0; }
+  .pur-locked { background: rgba(255,255,255,.04); color: var(--text-strong); font-weight: 700; cursor: default; }
+  .pur-locked.neg { color: #ff6b6b; }
+  @media (max-width: 860px) { .pur-grid3 { grid-template-columns: 1fr; } }
   .pur-debt { display: flex; align-items: baseline; gap: 12px; margin: 4px 0 16px; padding: 12px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); width: fit-content; }
   .pur-debt-lab { font-size: 14px; color: var(--muted); font-weight: 600; }
   .pur-debt-val { font-size: 24px; font-weight: 800; letter-spacing: .5px; }
@@ -1255,19 +1260,8 @@
     <div class="card" id="purCard" hidden>
       <h2 id="purFormTitle" data-i18n="purFormAdd">عهدة مصروف جديدة</h2>
       <form id="purForm" novalidate autocomplete="off">
-        <div class="grid">
-          <div class="field">
-            <label for="purCompany" data-i18n="purCompany">الشركة</label>
-            <input type="text" id="purCompany" readonly>
-          </div>
-          <div class="field">
-            <label for="purDept" data-i18n="purDept">القسم</label>
-            <input type="text" id="purDept" data-combo="cdepartment">
-          </div>
-          <div class="field">
-            <label for="purPurpose"><span data-i18n="purPurpose">المطلوب</span> <span class="req">*</span></label>
-            <input type="text" id="purPurpose" data-i18n-ph="purPurposePh" placeholder="مثال: صيانة لاب بلال">
-          </div>
+        <input type="hidden" id="purDept">
+        <div class="pur-grid3">
           <div class="field">
             <label for="purWorkDate" data-i18n="purWorkDate">تاريخ العمل</label>
             <input type="hidden" id="purWorkDate">
@@ -1278,6 +1272,14 @@
               <span class="dsep">/</span>
               <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
             </div>
+          </div>
+          <div class="field">
+            <label for="purCompany" data-i18n="purCompany">الشركة</label>
+            <input type="text" id="purCompany" readonly>
+          </div>
+          <div class="field">
+            <label for="purPurpose"><span data-i18n="purPurpose">المطلوب</span> <span class="req">*</span></label>
+            <input type="text" id="purPurpose" data-i18n-ph="purPurposePh" placeholder="مثال: صيانة لاب بلال">
           </div>
           <div class="field">
             <label for="purAdvDate" data-i18n="purAdvDate">تاريخ صرف العهدة</label>
@@ -1291,6 +1293,14 @@
             </div>
           </div>
           <div class="field">
+            <label for="purAdvAmount"><span data-i18n="purAdvAmount">مبلغ العهدة المصروف</span> <span class="req">*</span></label>
+            <input type="text" id="purAdvAmount" inputmode="decimal" dir="ltr">
+          </div>
+          <div class="field">
+            <label for="purInvoiceInp" data-i18n="purInvoice">إجمالي الفاتورة</label>
+            <input type="text" id="purInvoiceInp" class="pur-locked" dir="ltr" readonly tabindex="-1">
+          </div>
+          <div class="field">
             <label for="purBuyDate" data-i18n="purBuyDate">تاريخ الشراء</label>
             <input type="hidden" id="purBuyDate">
             <div class="date-seg" data-for="purBuyDate">
@@ -1302,16 +1312,16 @@
             </div>
           </div>
           <div class="field">
-            <label for="purAdvAmount"><span data-i18n="purAdvAmount">مبلغ العهدة المصروف</span> <span class="req">*</span></label>
-            <input type="text" id="purAdvAmount" inputmode="decimal" dir="ltr">
-          </div>
-          <div class="field">
             <label for="purOrder" data-i18n="purOrder">الطلب</label>
             <select id="purOrder">
               <option value="wadi" data-i18n="purOrderWadi">ودي</option>
               <option value="whatsapp" data-i18n="purOrderWhats">واتساب</option>
               <option value="email" data-i18n="purOrderMail">ميل رسمي</option>
             </select>
+          </div>
+          <div class="field">
+            <label for="purRemainInp" data-i18n="purRemaining">الباقي</label>
+            <input type="text" id="purRemainInp" class="pur-locked" dir="ltr" readonly tabindex="-1">
           </div>
         </div>
 
@@ -1323,8 +1333,6 @@
           <div id="purItemsHost"></div>
           <div class="pur-totals">
             <div><span data-i18n="purTotal">الإجمالي</span><b id="purTotal">0</b></div>
-            <div><span data-i18n="purInvoice">إجمالي الفاتورة</span><b id="purInvoice">0</b></div>
-            <div><span data-i18n="purRemaining">الباقي</span><b id="purRemaining">0</b></div>
           </div>
         </div>
 
@@ -2102,8 +2110,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.92';
-  var BUILD_AT = '2026-12-28 12:54';
+  var BUILD = '2026-12-28.93';
+  var BUILD_AT = '2026-12-28 13:10';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -9194,11 +9202,12 @@
     var adv = parseMoney($('purAdvAmount') ? $('purAdvAmount').value : 0);
     var rem = Math.round((adv - t) * 100) / 100;
     if ($('purTotal')) $('purTotal').textContent = fmtMoney(t);
-    if ($('purInvoice')) $('purInvoice').textContent = fmtMoney(t);
-    var rn = $('purRemaining');
+    var inv = $('purInvoiceInp');
+    if (inv) inv.value = fmtMoney(t);
+    var rn = $('purRemainInp');
     if (rn) {
-      rn.textContent = fmtMoney(rem);
-      rn.className = rem < 0 ? 'neg' : '';
+      rn.value = fmtMoney(rem);
+      rn.className = 'pur-locked' + (rem < 0 ? ' neg' : '');
     }
     return { total: t, adv: adv, remaining: rem };
   }
