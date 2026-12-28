@@ -265,6 +265,9 @@
 
   /* ---------- جداول ---------- */
   .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+  /* لوحة بتمرير داخلي: أقصى 10 صفوف ظاهرة، والهيدر يفضل ثابت فوق */
+  .table-wrap.s10 { overflow-y: auto; overscroll-behavior: contain; }
+  .table-wrap.s10 thead th { position: sticky; top: 0; z-index: 5; }
   /* عمود الإجراءات ثابت على الشمال في العربي وعلى اليمين في الإنجليزي، عشان الزراير تبان من غير سحب الجدول */
   .table-wrap th:last-child, .table-wrap td:last-child {
     position: sticky; left: 0; z-index: 2; background: var(--card);
@@ -1947,8 +1950,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.53';
-  var BUILD_AT = '2026-12-28 09:12';
+  var BUILD = '2026-12-28.54';
+  var BUILD_AT = '2026-12-28 09:18';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -10576,7 +10579,56 @@
     if (!document.hidden) checkForUpdate();
   });
 
+  /* ---------- لوحات القوايم: أقصى 10 صفوف ظاهرة والتمرير جوه الجدول ---------- */
+  var S10_HOSTS = ['ticketListHost', 'invListHost', 'eqListHost', 'stockListHost', 'mtListHost', 'coArchHost'];
+  var S10_MAX = 10;
+  function s10Fit(host) {
+    var wrap = host.querySelector('.table-wrap');
+    if (!wrap) return;
+    wrap.classList.add('s10');
+    var table = wrap.querySelector('table');
+    var tbody = table && table.tBodies ? table.tBodies[0] : null;
+    if (!tbody) return;
+    var rows = tbody.rows;
+    var h = table.tHead ? table.tHead.getBoundingClientRect().height : 0;
+    var shown = 0;
+    for (var i = 0; i < rows.length && shown < S10_MAX; i++) {
+      var rh = rows[i].getBoundingClientRect().height;
+      if (rh > 0) { h += rh; shown++; }
+    }
+    if (shown < S10_MAX) { wrap.style.maxHeight = ''; return; }
+    var px = Math.ceil(h + 2);
+    var avail = window.innerHeight - wrap.getBoundingClientRect().top - 24;
+    if (avail > 120 && avail < px) px = Math.floor(avail);
+    wrap.style.maxHeight = px + 'px';
+  }
+  function s10All() {
+    for (var i = 0; i < S10_HOSTS.length; i++) {
+      var host = $(S10_HOSTS[i]);
+      if (host) s10Fit(host);
+    }
+  }
+  function s10Soon() {
+    s10All();
+    setTimeout(s10All, 250);
+    setTimeout(s10All, 800);
+    setTimeout(s10All, 1600);
+  }
+  function s10Watch() {
+    for (var i = 0; i < S10_HOSTS.length; i++) {
+      var host = $(S10_HOSTS[i]);
+      if (!host) continue;
+      if (typeof MutationObserver !== 'undefined') new MutationObserver(s10Soon).observe(host, { childList: true });
+    }
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.tab-btn') : null;
+      if (b) s10Soon();
+    }, true);
+    window.addEventListener('resize', s10Soon);
+    s10Soon();
+  }
   boot();
+  s10Watch();
 })();
 </script>
 </body>
