@@ -686,6 +686,7 @@
   .pur-items { margin: 10px 0 4px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--card); }
   .pur-items-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
   .pur-items-head h3 { margin: 0; font-size: 14.5px; color: var(--text-strong); }
+  .pur-additem { display: block; width: 100%; margin: 2px 0 4px; text-align: center; font-weight: 800; font-size: 16px; }
   .pur-item-row { display: grid; grid-template-columns: 130px 1fr 1fr 40px; gap: 8px; margin-bottom: 8px; align-items: center; }
   .pur-item-row input { width: 100%; }
   .pur-totals { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
@@ -1331,9 +1332,9 @@
         <div class="pur-items">
           <div class="pur-items-head">
             <h3 data-i18n="purItems">بنود المصروف</h3>
-            <button type="button" class="btn" id="purAddItem" data-i18n="purAddItem">+ بند</button>
           </div>
           <div id="purItemsHost"></div>
+          <button type="button" class="btn pur-additem" id="purAddItem" data-i18n="purAddItem">+</button>
           <div class="pur-totals">
             <div><span data-i18n="purTotal">الإجمالي</span><b id="purTotal">0</b></div>
           </div>
@@ -2113,8 +2114,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.96';
-  var BUILD_AT = '2026-12-28 14:00';
+  var BUILD = '2026-12-28.97';
+  var BUILD_AT = '2026-12-28 14:04';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2863,7 +2864,7 @@
     purOrderWhats: ['واتساب', 'WhatsApp'],
     purOrderMail: ['ميل رسمي', 'Official email'],
     purItems: ['بنود المصروف', 'Expense lines'],
-    purAddItem: ['+ بند', '+ Line'],
+    purAddItem: ['+', '+'],
     purItemAmount: ['المبلغ', 'Amount'],
     purItemName: ['اسم المصروف', 'Expense'],
     purItemNotes: ['ملاحظات', 'Notes'],
@@ -9214,7 +9215,7 @@
     var rn = $('purRemainInp');
     if (rn) {
       rn.value = fmtMoney(rem);
-      rn.className = 'pur-locked' + (rem < 0 ? ' neg' : '');
+      rn.className = 'pur-locked';
     }
     return { total: t, adv: adv, remaining: rem };
   }
@@ -9437,7 +9438,7 @@
       var tdR = document.createElement('td');
       tdR.className = 'nowrap';
       var rem = purRemainingOf(p);
-      tdR.appendChild(el('span', rem < 0 ? 'badge b-damaged' : '', fmtMoney(rem)));
+      tdR.appendChild(el('span', '', fmtMoney(rem)));
       tr.appendChild(tdR);
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
