@@ -154,7 +154,7 @@
   .co-tile .co-edit:hover { color: var(--accent); }
   .co-tile .co-box {
     width: 74px; height: 74px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
-    border-radius: 10px; overflow: hidden; background: var(--bg); border: 1px solid var(--border);
+    overflow: hidden; background: transparent; border: none;
   }
   .co-tile .co-box .co-logo { width: 100%; height: 100%; object-fit: contain; display: block; }
   .co-tile .co-box .co-ico { width: 36px; height: 36px; }
@@ -1947,8 +1947,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.49';
-  var BUILD_AT = '2026-12-28 08:42';
+  var BUILD = '2026-12-28.50';
+  var BUILD_AT = '2026-12-28 08:47';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -5039,6 +5039,36 @@
     });
     host.appendChild(add);
   }
+  function coCleanLogo(src, cb) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) { cb(src); return; }
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var g = c.getContext('2d');
+        g.drawImage(img, 0, 0);
+        var d = g.getImageData(0, 0, w, h);
+        var px = d.data, n = px.length, i, hasAlpha = false;
+        for (i = 3; i < n; i += 4) { if (px[i] < 250) { hasAlpha = true; break; } }
+        if (!hasAlpha) {
+          for (i = 0; i < n; i += 4) {
+            var r = px[i], gg = px[i + 1], b = px[i + 2];
+            var mn = Math.min(r, gg, b);
+            if (mn > 236) px[i + 3] = 0;
+            else if (mn > 210) px[i + 3] = Math.round(255 * (236 - mn) / 26);
+          }
+          g.putImageData(d, 0, 0);
+          cb(c.toDataURL('image/png'));
+          return;
+        }
+        cb(src);
+      } catch (e) { cb(src); }
+    };
+    img.onerror = function () { cb(src); };
+    img.src = src;
+  }
   function pickCoLogo(id) {
     var inp = document.createElement('input');
     inp.type = 'file';
@@ -5047,11 +5077,13 @@
       var f = inp.files && inp.files[0];
       if (!f) return;
       readDocFile(f, function (res) {
-        var l = coList();
-        l.forEach(function (x) { if (x.id === id) x.logo = res.data; });
-        coSaveList(l);
-        renderCoGrid();
-        flashNotice('coGrid', T('coLogoSaved'));
+        coCleanLogo(res.data, function (clean) {
+          var l = coList();
+          l.forEach(function (x) { if (x.id === id) x.logo = clean; });
+          coSaveList(l);
+          renderCoGrid();
+          flashNotice('coGrid', T('coLogoSaved'));
+        });
       }, 320);
     });
     inp.click();
