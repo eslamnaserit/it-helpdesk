@@ -249,6 +249,15 @@
   .btn.gold { color: var(--gold); border-color: rgba(216, 180, 90, .5); background: var(--gold-soft); }
   .btn.gold:hover { background: #2e2715; border-color: var(--gold); }
   .btn.sm { padding: 4px 11px; font-size: 13px; }
+  .eq-nocust { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px; background: var(--card-2); }
+  .eq-nocust-txt { font-size: 13px; color: var(--muted); }
+  .nocust-pick { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow: auto; }
+  .nocust-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: start; width: 100%; }
+  .nocust-row { display: flex; gap: 8px; align-items: stretch; }
+  .nocust-row .nocust-item { flex: 1 1 auto; }
+  .nocust-edit { white-space: nowrap; }
+  .nocust-name { font-weight: 700; }
+  .nocust-meta { font-size: 12px; color: var(--muted); }
   .btn:focus-visible, .tab-btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 1px; }
 
   .tab-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -1948,8 +1957,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.72';
-  var BUILD_AT = '2026-12-28 10:55';
+  var BUILD = '2026-12-28.74';
+  var BUILD_AT = '2026-12-28 11:26';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3067,6 +3076,13 @@
     invAddAssetShort: ['+ أصل', '+ Asset'],
     actEditEmp: ['تعديل الموظف', 'Edit employee'],
     eqNoItemsLine: ['موظفين بدون عهد ({n})', 'Employees with no custody items ({n})'],
+    eqExportNoItems: ['مفيش موظفين عندهم عهد في الفلتر الحالي — التصدير بيطلع الموظفين اللي عندهم عهد بس.', 'No employees with custody items match the current filters — the export only includes employees who have custody items.'],
+    eqNoCustLine: ['موظفين مالهمش عهد: {n} — مش ظاهرين في القايمة', 'Employees with no custody: {n} — not shown in the list'],
+    eqNoCustBtn: ['إضافة عهد لموظف مالوش عهد', 'Add custody for an employee with none'],
+    eqNoCustTitle: ['إضافة عهد لموظف', 'Add custody for an employee'],
+    eqNoCustSub: ['{n} موظف مالهمش عهد — اختار واحد', '{n} employees with no custody — pick one'],
+    eqNoCustOnly: ['مفيش موظفين عندهم عهد في الفلتر الحالي.', 'No employees with custody match the current filters.'],
+    eqNoCustEdit: ['بياناته', 'Details'],
     errInvCompany: ['الشركة مطلوبة: اكتب الشركة قبل الحفظ.', 'Company is required: enter it before saving.'],
     impDoneInvSkip: ['تم استيراد {n} أصل. اتخطى {s} صف من غير شركة (مفيش موظف مطابق ياخد منه الشركة).', 'Imported {n} assets. Skipped {s} rows with no company (no matching employee to take it from).'],
     invThCount: ['الأصول', 'Assets'],
@@ -4183,18 +4199,68 @@
   }
 
   /* ---------- عرض جدول الموظفين ---------- */
+  /* سطر تحت القايمة: عدد الموظفين اللي مالهمش عهد + زر يفتح اختيار موظف لإضافة عهد له */
+  function appendNoCustLine(host, empty) {
+    if (!empty.length) return;
+    var box = el('div', 'eq-nocust');
+    box.appendChild(el('span', 'eq-nocust-txt', T('eqNoCustLine', { n: num(empty.length) })));
+    var btn = el('button', 'btn sm primary', T('eqNoCustBtn'));
+    btn.type = 'button';
+    btn.addEventListener('click', function () { openNoCustPicker(empty, btn); });
+    box.appendChild(btn);
+    host.appendChild(box);
+  }
+
+  function openNoCustPicker(list, opener) {
+    var box = el('div', 'nocust-pick');
+    var sorted = list.slice().sort(function (a, b) {
+      return str(a.emp.name).localeCompare(str(b.emp.name), 'ar');
+    });
+    sorted.forEach(function (r) {
+      var e = r.emp;
+      var row = el('div', 'nocust-row');
+      var b = el('button', 'btn nocust-item');
+      b.type = 'button';
+      b.appendChild(el('span', 'nocust-name', str(e.name) || '—'));
+      var meta = [str(e.jobTitle), str(e.company)].filter(function (x) { return x.trim(); }).join(' — ');
+      if (meta) b.appendChild(el('span', 'nocust-meta', meta));
+      b.addEventListener('click', function () {
+        closeRec();
+        openItemModal(e.id, null, opener);
+      });
+      row.appendChild(b);
+      var eb = el('button', 'btn sm nocust-edit', T('eqNoCustEdit'));
+      eb.type = 'button';
+      eb.addEventListener('click', function () {
+        closeRec();
+        openEmpModal(e.id, opener);
+      });
+      row.appendChild(eb);
+      box.appendChild(row);
+    });
+    openRec(T('eqNoCustSub', { n: num(sorted.length) }), T('eqNoCustTitle'), box, opener);
+  }
+
   function renderEmployees() {
     var rows = computeEqRows();
+    var filled = rows.filter(function (r) { return r.items.length > 0; });
+    var empty = rows.filter(function (r) { return r.items.length === 0; });
     var shownItems = 0;
-    rows.forEach(function (r) { shownItems += r.items.length; });
-    $('eqCount').textContent = T('eqCount', { shown: rows.length, total: employees.length, items: shownItems });
+    filled.forEach(function (r) { shownItems += r.items.length; });
+    $('eqCount').textContent = T('eqCount', { shown: filled.length, total: employees.length, items: shownItems });
 
     var host = $('eqListHost');
     host.textContent = '';
     syncEqDemo();
 
-    if (!rows.length) {
+    if (!filled.length && !empty.length) {
       host.appendChild(el('div', 'empty', employees.length ? T('eqEmptyFiltered') : T('eqEmptyNone')));
+      return;
+    }
+
+    if (!filled.length) {
+      host.appendChild(el('div', 'empty', T('eqNoCustOnly')));
+      appendNoCustLine(host, empty);
       return;
     }
 
@@ -4209,28 +4275,11 @@
     table.appendChild(thead);
 
     var tbody = document.createElement('tbody');
-    var filled = rows.filter(function (r) { return r.items.length > 0; });
-    var empty = rows.filter(function (r) { return r.items.length === 0; });
     filled.forEach(function (row) { buildEmpRowEl(row, tbody); });
-    if (empty.length && eqFilter().type === 'all') {
-      var trToggle = el('tr', 'emp-row eq-empty-toggle');
-      var tdT = document.createElement('td');
-      tdT.colSpan = 7;
-      var tg = el('div', 'emp-name-wrap');
-      tg.appendChild(el('span', 'caret', eqShowEmpty ? '▾' : '▸'));
-      tg.appendChild(el('span', 'emp-name', T('eqNoItemsLine', { n: num(empty.length) })));
-      tdT.appendChild(tg);
-      trToggle.appendChild(tdT);
-      trToggle.addEventListener('click', function () {
-        eqShowEmpty = !eqShowEmpty;
-        renderEmployees();
-      });
-      tbody.appendChild(trToggle);
-      if (eqShowEmpty) empty.forEach(function (row) { buildEmpRowEl(row, tbody); });
-    }
     table.appendChild(tbody);
     wrap.appendChild(table);
     host.appendChild(wrap);
+    appendNoCustLine(host, empty);
     if (eqFocusEmpId) {
       var target = host.querySelector('tr.emp-row[data-id="' + eqFocusEmpId + '"]');
       if (target) { try { target.scrollIntoView({ block: 'center' }); } catch (err) { /* ignore */ } }
@@ -6135,7 +6184,9 @@
   }
 
   /* ---------- تصدير العهد ---------- */
-  function exportEquipment(rowsIn, nameKey, sheetKey) {
+  function exportEquipment(rowsIn, nameKey, sheetKey, opts) {
+    /* opts.skipEmpty: استبعاد الموظفين اللي مالهمش أي عهدة (تصدير شاشة عهد الموظفين) */
+    var skipEmpty = !!(opts && opts.skipEmpty);
     var rows = Array.isArray(rowsIn) ? rowsIn : computeEqRows();
     var headers = [T('thName'), T('thEmpId'), T('thCompany'), T('thJobTitle'), T('thDept'), T('thLocation')]
       .concat(ITEM_FIELDS.map(function (k) { return T(ITEM_LABEL[k]); }));
@@ -6144,6 +6195,7 @@
       var e = row.emp;
       var base = [e.name, e.empId, e.company, e.jobTitle, e.department, e.location];
       if (!row.items.length) {
+        if (skipEmpty) return;
         out.push(base.concat(ITEM_FIELDS.map(function () { return ''; })));
         return;
       }
@@ -6151,6 +6203,7 @@
         out.push(base.concat(ITEM_FIELDS.map(function (k) { return k === 'deliveryDate' ? fmtDate(it[k]) : str(it[k]); })));
       });
     });
+    if (skipEmpty && !out.length) { window.alert(T('eqExportNoItems')); return; }
     exportXlsx(nameKey || 'fileEquipment', sheetKey || 'sheetEquipment', headers, out);
   }
 
@@ -10107,7 +10160,7 @@
     /* العهد */
     $('eqAddEmp').addEventListener('click', function () { openEmpModal(null, this); });
     $('eqImport').addEventListener('click', function () { openImp('equipment', this); });
-    $('eqExport').addEventListener('click', function () { exportEquipment(); });
+    $('eqExport').addEventListener('click', function () { exportEquipment(null, null, null, { skipEmpty: true }); });
     /* لوحة العهد: فلاتر + تصدير الكل / المفلتر */
     ['dashCompany', 'dashDept'].forEach(function (id) {
       var n = $(id);
