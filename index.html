@@ -1947,8 +1947,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.50';
-  var BUILD_AT = '2026-12-28 08:47';
+  var BUILD = '2026-12-28.51';
+  var BUILD_AT = '2026-12-28 08:52';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -4981,9 +4981,15 @@
       if (co.logo) {
         var lg = document.createElement('img');
         lg.className = 'co-logo';
-        lg.src = co.logo;
+        lg.src = coLogoCache[co.id] || co.logo;
         lg.alt = co.name || '';
         box.appendChild(lg);
+        if (!coLogoCache[co.id]) {
+          coCleanLogo(co.logo, function (clean) {
+            coLogoCache[co.id] = clean || co.logo;
+            if (clean && clean !== co.logo) renderCoGrid();
+          });
+        }
       } else {
         box.innerHTML = CO_ICON;
       }
@@ -5039,6 +5045,7 @@
     });
     host.appendChild(add);
   }
+  var coLogoCache = {};
   function coCleanLogo(src, cb) {
     var img = new Image();
     img.onload = function () {
@@ -5078,6 +5085,7 @@
       if (!f) return;
       readDocFile(f, function (res) {
         coCleanLogo(res.data, function (clean) {
+          coLogoCache[id] = clean || res.data;
           var l = coList();
           l.forEach(function (x) { if (x.id === id) x.logo = clean; });
           coSaveList(l);
