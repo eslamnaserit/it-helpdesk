@@ -444,6 +444,7 @@
   /* ---------- لوحة المعلومات ---------- */
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
   .kpis.kpis-6 { grid-template-columns: repeat(3, 1fr); }
+  .kpis.kpis-5 { grid-template-columns: repeat(5, 1fr); }
   .kpi {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 14px 18px;
@@ -597,14 +598,14 @@
     .grid { grid-template-columns: repeat(2, 1fr); }
     .field.span3 { grid-column: 1 / -1; }
     .filters.f7, .filters.f6, .filters.f5, .filters.f4 { grid-template-columns: 1fr 1fr; }
-    .kpis, .kpis.kpis-6 { grid-template-columns: repeat(2, 1fr); }
+    .kpis, .kpis.kpis-6, .kpis.kpis-5 { grid-template-columns: repeat(2, 1fr); }
     .dash-grid { grid-template-columns: 1fr; }
     .sol-grid { grid-template-columns: 1fr; }
     .ticket-chips { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     .page { padding: 14px 12px 34px; }
-    .grid, .filters.f7, .filters.f6, .filters.f5, .filters.f4, .kpis, .kpis.kpis-6 { grid-template-columns: 1fr; }
+    .grid, .filters.f7, .filters.f6, .filters.f5, .filters.f4, .kpis, .kpis.kpis-6, .kpis.kpis-5 { grid-template-columns: 1fr; }
     .field.span2 { grid-column: auto; }
     dl.details { grid-template-columns: 1fr; }
     dl.details dt { border-bottom: none; padding-bottom: 0; }
@@ -1622,14 +1623,14 @@
         <div id="tdFaults"></div>
       </div>
       <div class="card span-all">
-        <h2 data-i18n="tdListTitle">تذاكر الشهر</h2>
-        <div class="dash-sub" id="tdListSub"></div>
-        <div id="tdList"></div>
-      </div>
-      <div class="card span-all">
         <h2 data-i18n="tdMonthsTitle">عدد التذاكر لكل شهر</h2>
         <div class="dash-sub" data-i18n="tdMonthsSub">دوس على أي شهر تشوف تذاكره</div>
         <div id="tdMonths"></div>
+      </div>
+      <div class="card span-all">
+        <h2 data-i18n="tdListTitle">تذاكر الشهر</h2>
+        <div class="dash-sub" id="tdListSub"></div>
+        <div id="tdList"></div>
       </div>
     </div>
   </section>
@@ -1691,7 +1692,7 @@
       <button type="button" class="btn" id="mdMonthPrev" data-i18n="tdPrevShort">السابق</button>
       <button type="button" class="btn" id="mdMonthNext" data-i18n="tdNextShort">التالي</button>
     </div>
-    <div class="kpis">
+    <div class="kpis kpis-5">
       <div class="kpi">
         <div class="label" data-i18n="mdKpiMonth">صيانات الشهر</div>
         <div class="value" id="mdKpiMonth">0</div>
@@ -1711,6 +1712,11 @@
         <div class="label" data-i18n="mdKpiUpcoming">صيانات جاية</div>
         <div class="value" id="mdKpiUpcoming">0</div>
         <div class="sub" data-i18n="mdKpiUpcomingSub">مستحقة خلال 30 يوم</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="mdKpiSpent">المبلغ المصروف في الشهر</div>
+        <div class="value" id="mdKpiSpent">0</div>
+        <div class="sub" id="mdKpiSpentSub" data-i18n="mdKpiSpentSub">مجموع خانة التكلفة للصيانات في الشهر</div>
       </div>
     </div>
     <div class="dash-grid">
@@ -1958,8 +1964,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.82';
-  var BUILD_AT = '2026-12-28 12:00';
+  var BUILD = '2026-12-28.83';
+  var BUILD_AT = '2026-12-28 12:05';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2727,6 +2733,9 @@
     mdKpiEmpsSub: ['موظفين اتعملتلهم صيانة', 'Employees with maintenance'],
     mdKpiUpcoming: ['صيانات جاية', 'Due soon'],
     mdKpiUpcomingSub: ['مستحقة خلال 30 يوم', 'Due within 30 days'],
+    mdKpiSpent: ['المبلغ المصروف في الشهر', 'Amount spent this month'],
+    mdKpiSpentSub: ['مجموع خانة التكلفة للصيانات في الشهر', 'Total of the cost field for this month\'s maintenance'],
+    mdKpiSpentCount: ['محسوب من {n} صيانة مكتوب فيها تكلفة', 'From {n} records with a cost'],
     mdByTypeTitle: ['الصيانات حسب النوع', 'Maintenance by type'],
     mdByTypeSub: ['عدد الصيانات لكل نوع في الشهر المختار', 'Records per type in the selected month'],
     mdTopDevicesTitle: ['أكتر الأجهزة صيانة', 'Most serviced devices'],
@@ -8931,6 +8940,31 @@
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
 
+  /* قراءة مبلغ مكتوب بالإيد: بيتجاهل أي حروف أو عملة، ويفهم الفاصلة كآلاف */
+  function parseMoney(v) {
+    var s = str(v);
+    if (!s) return 0;
+    s = s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    s = s.replace(/[^\d.,-]/g, '');
+    if (!s) return 0;
+    if (s.indexOf(',') >= 0 && s.indexOf('.') < 0) {
+      var parts = s.split(',');
+      if (parts.length > 1 && parts[parts.length - 1].length === 3 && parts[0].length <= 3) s = parts.join('');
+      else s = parts.join('.');
+    } else {
+      s = s.replace(/,/g, '');
+    }
+    var n = parseFloat(s);
+    return isFinite(n) ? n : 0;
+  }
+  function fmtMoney(n) {
+    var neg = n < 0;
+    n = Math.abs(Math.round(n * 100) / 100);
+    var parts = String(n).split('.');
+    var ip = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + ip + (parts[1] ? '.' + parts[1] : '');
+  }
+
   function renderMtDash() {
     var sel = $('mdMonthSel');
     if (!sel) return;
@@ -8965,6 +8999,17 @@
     var due30 = upcoming.filter(function (r) { return str(r.nextDate) <= in30; });
     var due60 = upcoming.filter(function (r) { return str(r.nextDate) <= in60; });
     due60.sort(function (a, b) { return str(a.nextDate) < str(b.nextDate) ? -1 : (str(a.nextDate) > str(b.nextDate) ? 1 : 0); });
+
+    /* المبلغ المصروف: بنجمع خانة التكلفة للسجلات اللي في الشهر */
+    var spent = 0, spentN = 0;
+    rows.forEach(function (r) {
+      var v = parseMoney(r.cost);
+      if (v) { spent += v; spentN++; }
+    });
+    var spentEl = $('mdKpiSpent');
+    if (spentEl) spentEl.textContent = spent ? fmtMoney(spent) : '0';
+    var spentSub = $('mdKpiSpentSub');
+    if (spentSub) spentSub.textContent = spentN ? T('mdKpiSpentCount', { n: num(spentN) }) : T('mdKpiSpentSub');
 
     $('mdKpiMonth').textContent = num(rows.length);
     $('mdKpiDevices').textContent = num(Object.keys(devSet).length);
