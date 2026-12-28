@@ -669,6 +669,15 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=20261223"></script>
 <style>
+  .pur-items { margin: 10px 0 4px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--card); }
+  .pur-items-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .pur-items-head h3 { margin: 0; font-size: 14.5px; color: var(--text-strong); }
+  .pur-item-row { display: grid; grid-template-columns: 130px 1fr 1fr 40px; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .pur-item-row input { width: 100%; }
+  .pur-totals { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .pur-totals > div { flex: 1 1 30%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--accent-soft); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; }
+  .pur-totals b { font-size: 15px; color: var(--text-strong); }
+  .pur-totals b.neg { color: #ff6b6b; }
   .date-seg { display: flex; align-items: center; gap: 4px; direction: ltr; justify-content: flex-start; }
   html[dir="rtl"] .date-seg { justify-content: flex-end; }
   .date-seg input {
@@ -798,6 +807,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="stock" id="tabBtnStock" data-i18n="tabStock">مخزن</button>
       <button type="button" class="tab-btn" role="tab" data-tab="suppliers" id="tabBtnSuppliers" data-i18n="tabSuppliers">الموردين</button>
       <button type="button" class="tab-btn" role="tab" data-tab="maintenance" id="tabBtnMaintenance" data-i18n="tabMaintenance">الصيانة</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="purchases" id="tabBtnPurchases" data-i18n="tabPurchases">المشتريات</button>
       <div class="nav-sep" aria-hidden="true"></div>
       <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
       <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
@@ -1202,6 +1212,117 @@
       </div>
       <div class="count-line" id="mtCount"></div>
       <div id="mtListHost"></div>
+    </div>
+  </section>
+
+  <!-- ============ المشتريات (عهد المصروفات) ============ -->
+  <section class="tab-panel" id="panelPurchases" role="tabpanel" hidden>
+    <div class="card" id="purGridCard">
+      <div class="card-head">
+        <h2 data-i18n="tabPurchases">المشتريات</h2>
+      </div>
+      <div class="hint" data-i18n="purGridHint">اختار الشركة عشان تشوف عهد المصروفات بتاعتها.</div>
+      <div class="co-grid" id="purGrid"></div>
+    </div>
+
+    <div class="card" id="purCoView" hidden>
+      <div class="card-head">
+        <h2 id="purCoTitle">المشتريات</h2>
+        <div class="toolbar">
+          <button type="button" class="btn" id="purBack" data-i18n="purBack">رجوع للشركات</button>
+          <button type="button" class="btn primary" id="purAddOpen" data-i18n="purAddNew">+ عهدة جديدة</button>
+        </div>
+      </div>
+      <div class="field" style="max-width:520px">
+        <label for="purSearch" data-i18n="purSearch">بحث في المشتريات</label>
+        <input type="search" id="purSearch" data-i18n-ph="purSearchPh" placeholder="ابحث بالقسم أو المطلوب أو البنود...">
+      </div>
+      <div class="count-line" id="purCount"></div>
+      <div id="purListHost"></div>
+    </div>
+
+    <div class="card" id="purCard" hidden>
+      <h2 id="purFormTitle" data-i18n="purFormAdd">عهدة مصروف جديدة</h2>
+      <form id="purForm" novalidate autocomplete="off">
+        <div class="grid">
+          <div class="field">
+            <label for="purCompany" data-i18n="purCompany">الشركة</label>
+            <input type="text" id="purCompany" readonly>
+          </div>
+          <div class="field">
+            <label for="purDept" data-i18n="purDept">القسم</label>
+            <input type="text" id="purDept" data-combo="cdepartment">
+          </div>
+          <div class="field">
+            <label for="purPurpose"><span data-i18n="purPurpose">المطلوب</span> <span class="req">*</span></label>
+            <input type="text" id="purPurpose" data-i18n-ph="purPurposePh" placeholder="مثال: صيانة لاب بلال">
+          </div>
+          <div class="field">
+            <label for="purWorkDate" data-i18n="purWorkDate">تاريخ العمل</label>
+            <input type="hidden" id="purWorkDate">
+            <div class="date-seg" data-for="purWorkDate">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
+          </div>
+          <div class="field">
+            <label for="purAdvDate" data-i18n="purAdvDate">تاريخ صرف العهدة</label>
+            <input type="hidden" id="purAdvDate">
+            <div class="date-seg" data-for="purAdvDate">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
+          </div>
+          <div class="field">
+            <label for="purBuyDate" data-i18n="purBuyDate">تاريخ الشراء</label>
+            <input type="hidden" id="purBuyDate">
+            <div class="date-seg" data-for="purBuyDate">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
+          </div>
+          <div class="field">
+            <label for="purAdvAmount"><span data-i18n="purAdvAmount">مبلغ العهدة المصروف</span> <span class="req">*</span></label>
+            <input type="text" id="purAdvAmount" inputmode="decimal" dir="ltr">
+          </div>
+          <div class="field">
+            <label for="purOrder" data-i18n="purOrder">الطلب</label>
+            <select id="purOrder">
+              <option value="wadi" data-i18n="purOrderWadi">ودي</option>
+              <option value="whatsapp" data-i18n="purOrderWhats">واتساب</option>
+              <option value="email" data-i18n="purOrderMail">ميل رسمي</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pur-items">
+          <div class="pur-items-head">
+            <h3 data-i18n="purItems">بنود المصروف</h3>
+            <button type="button" class="btn" id="purAddItem" data-i18n="purAddItem">+ بند</button>
+          </div>
+          <div id="purItemsHost"></div>
+          <div class="pur-totals">
+            <div><span data-i18n="purTotal">الإجمالي</span><b id="purTotal">0</b></div>
+            <div><span data-i18n="purInvoice">إجمالي الفاتورة</span><b id="purInvoice">0</b></div>
+            <div><span data-i18n="purRemaining">الباقي</span><b id="purRemaining">0</b></div>
+          </div>
+        </div>
+
+        <div class="error-msg" id="purError" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="purSubmit" data-i18n="purSubmitAdd">حفظ العهدة</button>
+          <button type="button" class="btn" id="purCancel" hidden data-i18n="cancel">إلغاء</button>
+        </div>
+      </form>
     </div>
   </section>
 
@@ -1970,8 +2091,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.86';
-  var BUILD_AT = '2026-12-28 12:26';
+  var BUILD = '2026-12-28.87';
+  var BUILD_AT = '2026-12-28 12:29';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -1979,6 +2100,7 @@
   var STOCK_MARK = '#stock';   /* علامة النقل للمخزن في سجل النقل */
   var KEY_ST = 'it_helpdesk_stock_v1';         /* الاستوك: مجموعة لوحدها، مش بتظهر في الحصر */
   var KEY_SUP = 'it_helpdesk_suppliers_v1';    /* الموردين */
+  var KEY_PUR = 'it_helpdesk_purchases_v1';    /* المشتريات (عهد المصروفات) */
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
   var KEY_E = 'it_helpdesk_employees_v1';      /* جديد: الموظفون وعهدهم */
@@ -2093,6 +2215,7 @@
   var inventory = [];
   var stock = [];
   var suppliers = [];
+  var purchases = [];
   var maintenance = [];
   var employees = [];
   var customLists = {};
@@ -2170,6 +2293,7 @@
     if (!sb || !sbUser) return;
     setSyncState('saving');
     writeChain = writeChain.then(function () {
+      try {
       return sb.from(TABLE).upsert({
         user_id: sbUser.id,
         key: key,
@@ -2185,6 +2309,11 @@
         setSyncState('error');
         notifyNet(T('saveFailed', { m: (e && e.message) ? e.message : '' }), true);
       });
+      } catch (e) {
+        dirtyKeys[key] = true;
+        setSyncState('error');
+        notifyNet(T('saveFailed', { m: (e && e.message) ? e.message : '' }), true);
+      }
     });
   }
   function retryWrites() {
@@ -2674,6 +2803,52 @@
     tabSuppliers: ['الموردين', 'Suppliers'],
     tabStock: ['مخزن', 'Stock'],
     tabMaintenance: ['الصيانة', 'Maintenance'],
+    tabPurchases: ['المشتريات', 'Purchases'],
+    purFormAdd: ['عهدة مصروف جديدة', 'New expense voucher'],
+    purFormEdit: ['تعديل عهدة المصروف', 'Edit expense voucher'],
+    purSubmitAdd: ['حفظ العهدة', 'Save voucher'],
+    purSubmitSave: ['حفظ التعديل', 'Save changes'],
+    purListTitle: ['عهد المصروفات', 'Expense vouchers'],
+    purAddNew: ['+ عهدة جديدة', '+ New voucher'],
+    purHint: ['كل عهدة مصروف: الشركة والقسم، المطلوب، مبلغ العهدة اللي اتصرف، وبنود المصروف. الإجمالي = مجموع البنود، وإجمالي الفاتورة = الإجمالي، والباقي = مبلغ العهدة − إجمالي الفاتورة.', 'Each expense voucher: company and department, what it was for, the cash advanced, and the expense lines. Total = sum of lines, invoice total = total, and the remaining = advance − invoice total.'],
+    purCompany: ['الشركة', 'Company'],
+    purDept: ['القسم', 'Department'],
+    purPurpose: ['المطلوب', 'For'],
+    purPurposePh: ['مثال: صيانة لاب بلال', 'e.g. laptop repair'],
+    purWorkDate: ['تاريخ العمل', 'Work date'],
+    purAdvDate: ['تاريخ صرف العهدة', 'Advance paid on'],
+    purBuyDate: ['تاريخ الشراء', 'Purchase date'],
+    purAdvAmount: ['مبلغ العهدة المصروف', 'Advance amount'],
+    purOrder: ['الطلب', 'Order'],
+    purGridHint: ['اختار الشركة عشان تشوف عهد المصروفات بتاعتها.', 'Pick a company to see its expense vouchers.'],
+    purBack: ['رجوع للشركات', 'Back to companies'],
+    purCoCount: ['{n} عهدة — إجمالي {total}', '{n} vouchers — total {total}'],
+    purOrderWadi: ['ودي', 'In person'],
+    purOrderWhats: ['واتساب', 'WhatsApp'],
+    purOrderMail: ['ميل رسمي', 'Official email'],
+    purItems: ['بنود المصروف', 'Expense lines'],
+    purAddItem: ['+ بند', '+ Line'],
+    purItemAmount: ['المبلغ', 'Amount'],
+    purItemName: ['اسم المصروف', 'Expense'],
+    purItemNotes: ['ملاحظات', 'Notes'],
+    purTotal: ['الإجمالي', 'Total'],
+    purInvoice: ['إجمالي الفاتورة', 'Invoice total'],
+    purRemaining: ['الباقي', 'Remaining'],
+    purSearch: ['بحث في المشتريات', 'Search purchases'],
+    purSearchPh: ['ابحث بالشركة أو القسم أو المطلوب...', 'Search by company, department or purpose...'],
+    purCount: ['{shown} من {total} عهدة', '{shown} of {total} vouchers'],
+    purEmptyNone: ['مفيش عهد مصروفات مسجلة لسه.', 'No expense vouchers yet.'],
+    purEmptyFiltered: ['مفيش نتايج مطابقة للبحث.', 'No matches for this search.'],
+    purSaved: ['تم حفظ العهدة', 'Voucher saved'],
+    purDelAsk: ['تحذف عهدة المصروف دي؟', 'Delete this expense voucher?'],
+    purErrPurpose: ['اكتب المطلوب.', 'Enter what it was for.'],
+    purErrAmount: ['اكتب مبلغ العهدة المصروف.', 'Enter the advance amount.'],
+    purErrItems: ['ضيف بند مصروف واحد على الأقل.', 'Add at least one expense line.'],
+    purThDate: ['التاريخ', 'Date'],
+    purThPurpose: ['المطلوب', 'For'],
+    purThAdv: ['مبلغ العهدة', 'Advance'],
+    purThInvoice: ['إجمالي الفاتورة', 'Invoice'],
+    purThRemaining: ['الباقي', 'Remaining'],
     tabMtDash: ['لوحة الصيانات', 'Maintenance dashboard'],
     tabEqDash: ['طباعة عهد الشركات', 'Company custody printing'],
     eqDashSoon: ['الصفحة دي فاضية مؤقتًا. قوللي هنحط فيها إيه وأنا أعمله.', 'This page is intentionally empty for now.'],
@@ -3497,6 +3672,9 @@
   }
   function dataValues(key) {
     var out = [];
+    if (key === 'ccompany' || key === 'icompany' || key === 'tcompany') {
+      try { coList().forEach(function (c) { out.push(c.name); }); } catch (e) { /* ignore */ }
+    }
     var itemField = { ctype: 'type', cbrand: 'brand', cstatus: 'status' }[key];
     if (itemField) {
       employees.forEach(function (e) {
@@ -8766,6 +8944,316 @@
   }
 
   /* ============================================================
+     المشتريات (عهد المصروفات) — لوحة لكل شركة
+     ============================================================ */
+  var editingPurId = null;
+  var purItems = [];
+  var purCo = '';
+
+  function sanitizePurchase(p) {
+    if (!p || typeof p !== 'object') return null;
+    var purpose = str(p.purpose).trim();
+    var items = Array.isArray(p.items) ? p.items : [];
+    if (!purpose && !items.length) return null;
+    return {
+      id: str(p.id) || genId(),
+      company: str(p.company).trim(),
+      dept: str(p.dept).trim(),
+      purpose: purpose,
+      workDate: str(p.workDate).trim(),
+      advDate: str(p.advDate).trim(),
+      buyDate: str(p.buyDate).trim(),
+      advAmount: Number(p.advAmount) || 0,
+      order: str(p.order).trim(),
+      items: items.map(function (it) {
+        return { amount: Number(it && it.amount) || 0, name: str(it && it.name).trim(), notes: str(it && it.notes).trim() };
+      }),
+      createdAt: Number(p.createdAt) || Date.now()
+    };
+  }
+  function purTotalOf(rec) {
+    var t = 0;
+    (rec.items || []).forEach(function (it) { t += Number(it.amount) || 0; });
+    return Math.round(t * 100) / 100;
+  }
+  function purRemainingOf(rec) {
+    return Math.round((Number(rec.advAmount) - purTotalOf(rec)) * 100) / 100;
+  }
+  function purCompanies() {
+    var vals = [];
+    try { coList().forEach(function (c) { vals.push(c.name); }); } catch (e) { /* ignore */ }
+    employees.forEach(function (e) { vals.push(e.company); });
+    inventory.forEach(function (r) { vals.push(r.company); });
+    purchases.forEach(function (p) { vals.push(p.company); });
+    return companyList(vals);
+  }
+  function renderPurGrid() {
+    var host = $('purGrid');
+    if (!host) return;
+    host.textContent = '';
+    purCompanies().forEach(function (nm) {
+      var rows = purchases.filter(function (p) { return str(p.company) === nm; });
+      var total = 0;
+      rows.forEach(function (p) { total += purTotalOf(p); });
+      var tile = el('button', 'co-tile');
+      tile.type = 'button';
+      tile.appendChild(el('div', 'co-name', nm));
+      tile.appendChild(el('div', 'co-sub', T('purCoCount', { n: num(rows.length), total: fmtMoney(total) })));
+      tile.addEventListener('click', function () { openPurCo(nm); });
+      host.appendChild(tile);
+    });
+  }
+  function openPurCo(name) {
+    purCo = name;
+    if ($('purGridCard')) $('purGridCard').hidden = true;
+    if ($('purCoView')) $('purCoView').hidden = false;
+    if ($('purCoTitle')) $('purCoTitle').textContent = T('tabPurchases') + ' — ' + name;
+    if ($('purSearch')) $('purSearch').value = '';
+    renderPurchases();
+  }
+  function purBackToGrid() {
+    purCo = '';
+    resetPurForm();
+    setPurFormOpen(false);
+    if ($('purCoView')) $('purCoView').hidden = true;
+    if ($('purGridCard')) $('purGridCard').hidden = false;
+    renderPurGrid();
+  }
+  function purRecalc() {
+    var t = 0;
+    purItems.forEach(function (it) { t += parseMoney(it.amount); });
+    t = Math.round(t * 100) / 100;
+    var adv = parseMoney($('purAdvAmount') ? $('purAdvAmount').value : 0);
+    var rem = Math.round((adv - t) * 100) / 100;
+    if ($('purTotal')) $('purTotal').textContent = fmtMoney(t);
+    if ($('purInvoice')) $('purInvoice').textContent = fmtMoney(t);
+    var rn = $('purRemaining');
+    if (rn) {
+      rn.textContent = fmtMoney(rem);
+      rn.className = rem < 0 ? 'neg' : '';
+    }
+    return { total: t, adv: adv, remaining: rem };
+  }
+  function purRenderItems() {
+    var host = $('purItemsHost');
+    if (!host) return;
+    host.textContent = '';
+    purItems.forEach(function (it, idx) {
+      var row = el('div', 'pur-item-row');
+      var a = document.createElement('input');
+      a.type = 'text';
+      a.dir = 'ltr';
+      a.inputMode = 'decimal';
+      a.placeholder = T('purItemAmount');
+      a.value = it.amount === '' || it.amount === null || it.amount === undefined ? '' : String(it.amount);
+      a.addEventListener('input', function () { purItems[idx].amount = a.value; purRecalc(); });
+      var n = document.createElement('input');
+      n.type = 'text';
+      n.placeholder = T('purItemName');
+      n.value = it.name || '';
+      n.addEventListener('input', function () { purItems[idx].name = n.value; });
+      var nt = document.createElement('input');
+      nt.type = 'text';
+      nt.placeholder = T('purItemNotes');
+      nt.value = it.notes || '';
+      nt.addEventListener('input', function () { purItems[idx].notes = nt.value; });
+      var del = el('button', 'btn', '✕');
+      del.type = 'button';
+      del.title = T('actDelete');
+      del.addEventListener('click', function () {
+        purItems.splice(idx, 1);
+        if (!purItems.length) purItems.push({ amount: '', name: '', notes: '' });
+        purRenderItems();
+        purRecalc();
+      });
+      row.appendChild(a);
+      row.appendChild(n);
+      row.appendChild(nt);
+      row.appendChild(del);
+      host.appendChild(row);
+    });
+  }
+  function setPurFormOpen(open) {
+    var card = $('purCard');
+    if (!card) return;
+    card.hidden = !open;
+    if ($('purAddOpen')) $('purAddOpen').hidden = !!open;
+    if (open) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
+    }
+  }
+  function resetPurForm() {
+    editingPurId = null;
+    ['purDept', 'purPurpose', 'purAdvAmount'].forEach(function (id) {
+      if ($(id)) $(id).value = '';
+    });
+    if ($('purCompany')) $('purCompany').value = purCo || '';
+    if ($('purOrder')) $('purOrder').value = 'wadi';
+    ['purWorkDate', 'purAdvDate', 'purBuyDate'].forEach(function (id) {
+      if ($(id)) $(id).value = '';
+      dateSegSet(id, '');
+    });
+    purItems = [{ amount: '', name: '', notes: '' }];
+    purRenderItems();
+    purRecalc();
+    if ($('purError')) $('purError').textContent = '';
+    if ($('purFormTitle')) $('purFormTitle').textContent = T('purFormAdd');
+    if ($('purSubmit')) $('purSubmit').textContent = T('purSubmitAdd');
+    if ($('purCancel')) $('purCancel').hidden = true;
+  }
+  function startEditPur(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var rec = null;
+    for (var i = 0; i < purchases.length; i++) if (purchases[i].id === id) rec = purchases[i];
+    if (!rec) return;
+    editingPurId = id;
+    purCo = str(rec.company) || purCo;
+    if ($('purCompany')) $('purCompany').value = purCo;
+    $('purDept').value = rec.dept || '';
+    $('purPurpose').value = rec.purpose || '';
+    $('purAdvAmount').value = rec.advAmount ? String(rec.advAmount) : '';
+    $('purOrder').value = rec.order === 'whatsapp' || rec.order === 'email' ? rec.order : 'wadi';
+    $('purWorkDate').value = rec.workDate || '';
+    dateSegSet('purWorkDate', rec.workDate || '');
+    $('purAdvDate').value = rec.advDate || '';
+    dateSegSet('purAdvDate', rec.advDate || '');
+    $('purBuyDate').value = rec.buyDate || '';
+    dateSegSet('purBuyDate', rec.buyDate || '');
+    purItems = (rec.items || []).map(function (it) { return { amount: String(it.amount || ''), name: it.name || '', notes: it.notes || '' }; });
+    if (!purItems.length) purItems = [{ amount: '', name: '', notes: '' }];
+    purRenderItems();
+    purRecalc();
+    $('purError').textContent = '';
+    $('purFormTitle').textContent = T('purFormEdit');
+    $('purSubmit').textContent = T('purSubmitSave');
+    $('purCancel').hidden = false;
+    setPurFormOpen(true);
+    $('purPurpose').focus();
+  }
+  function savePur(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (e) e.preventDefault();
+    var purpose = str($('purPurpose').value).trim();
+    if (!purpose) { $('purError').textContent = T('purErrPurpose'); $('purPurpose').focus(); return; }
+    var adv = parseMoney($('purAdvAmount').value);
+    if (!adv) { $('purError').textContent = T('purErrAmount'); $('purAdvAmount').focus(); return; }
+    var items = purItems.map(function (it) {
+      return { amount: parseMoney(it.amount), name: str(it.name).trim(), notes: str(it.notes).trim() };
+    }).filter(function (it) { return it.amount || it.name; });
+    if (!items.length) { $('purError').textContent = T('purErrItems'); return; }
+    var data = {
+      id: editingPurId || genId(),
+      company: purCo || str($('purCompany').value).trim(),
+      dept: str($('purDept').value).trim(),
+      purpose: purpose,
+      workDate: str($('purWorkDate').value).trim(),
+      advDate: str($('purAdvDate').value).trim(),
+      buyDate: str($('purBuyDate').value).trim(),
+      advAmount: adv,
+      order: str($('purOrder').value) === 'whatsapp' ? 'whatsapp' : (str($('purOrder').value) === 'email' ? 'email' : 'wadi'),
+      items: items,
+      createdAt: Date.now()
+    };
+    if (editingPurId) {
+      for (var i = 0; i < purchases.length; i++) {
+        if (purchases[i].id === editingPurId) { data.createdAt = purchases[i].createdAt || Date.now(); purchases[i] = data; break; }
+      }
+    } else {
+      purchases.push(data);
+    }
+    writeKey(KEY_PUR, purchases);
+    resetPurForm();
+    setPurFormOpen(false);
+    renderPurchases();
+    flashNotice('purCount', T('purSaved'));
+  }
+  function deletePur(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (!window.confirm(T('purDelAsk'))) return;
+    purchases = purchases.filter(function (x) { return x.id !== id; });
+    writeKey(KEY_PUR, purchases);
+    if (editingPurId === id) { resetPurForm(); setPurFormOpen(false); }
+    renderPurchases();
+  }
+  function purHay(p) {
+    var bits = [p.company, p.dept, p.purpose, p.order];
+    (p.items || []).forEach(function (it) { bits.push(it.name, it.notes); });
+    return norm(bits.join(' '));
+  }
+  function renderPurchasesTab() {
+    if (!purCo) {
+      if ($('purGridCard')) $('purGridCard').hidden = false;
+      if ($('purCoView')) $('purCoView').hidden = true;
+      if ($('purCard')) $('purCard').hidden = true;
+      renderPurGrid();
+      return;
+    }
+    if ($('purGridCard')) $('purGridCard').hidden = true;
+    if ($('purCoView')) $('purCoView').hidden = false;
+    if ($('purCoTitle')) $('purCoTitle').textContent = T('tabPurchases') + ' — ' + purCo;
+    if ($('purCompany')) $('purCompany').value = purCo;
+    renderPurchases();
+  }
+  function renderPurchases() {
+    var box = $('purSearch');
+    if (!box) return;
+    var ws = words(norm(box.value).trim());
+    var list = purchases.filter(function (p) {
+      if (purCo && str(p.company) !== purCo) return false;
+      return !ws.length || allWordsIn(purHay(p), ws);
+    });
+    list.sort(function (a, b) {
+      var da = str(a.workDate || a.advDate), db = str(b.workDate || b.advDate);
+      if (da === db) return (b.createdAt || 0) - (a.createdAt || 0);
+      return da < db ? 1 : -1;
+    });
+    var all = purchases.filter(function (p) { return !purCo || str(p.company) === purCo; });
+    if ($('purCount')) $('purCount').textContent = T('purCount', { shown: num(list.length), total: num(all.length) });
+    var host = $('purListHost');
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', all.length ? T('purEmptyFiltered') : T('purEmptyNone')));
+      return;
+    }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('purThDate'), T('purDept'), T('purThPurpose'), T('purOrder'), T('purThAdv'), T('purThInvoice'), T('purThRemaining'), T('thActions')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    list.forEach(function (p) {
+      var tr = document.createElement('tr');
+      tr.appendChild(tdText(fmtDate(p.workDate || p.advDate), 'nowrap'));
+      tr.appendChild(tdText(p.dept));
+      tr.appendChild(tdText(p.purpose));
+      tr.appendChild(tdText(p.order === 'whatsapp' ? T('purOrderWhats') : (p.order === 'email' ? T('purOrderMail') : T('purOrderWadi')), 'nowrap'));
+      tr.appendChild(tdText(fmtMoney(Number(p.advAmount) || 0), 'nowrap'));
+      tr.appendChild(tdText(fmtMoney(purTotalOf(p)), 'nowrap'));
+      var tdR = document.createElement('td');
+      tdR.className = 'nowrap';
+      var rem = purRemainingOf(p);
+      tdR.appendChild(el('span', rem < 0 ? 'badge b-damaged' : '', fmtMoney(rem)));
+      tr.appendChild(tdR);
+      var tdAct = document.createElement('td');
+      var acts = el('div', 'row-actions');
+      acts.appendChild(actMenuBtn([
+        { label: T('actEdit'), onSelect: function () { startEditPur(p.id); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deletePur(p.id); } }
+      ]));
+      tdAct.appendChild(acts);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+  }
+
+  /* ============================================================
      الصيانة
      ============================================================ */
   var MT_TYPES = [
@@ -9899,16 +10387,16 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
-    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
+    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
-    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
+    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -10004,6 +10492,7 @@
     if (activeTab === 'stock') renderStockPanel();
     if (activeTab === 'suppliers') renderSuppliers();
     if (activeTab === 'maintenance') renderMaintenance();
+    if (activeTab === 'purchases') renderPurchasesTab();
     if (activeTab === 'mtdash') renderMtDash();
     if (activeTab === 'eqdash') { renderCoGrid(); renderCoArchive(); }
   }
@@ -10015,6 +10504,7 @@
     renderStockPanel();
     renderSuppliers();
     renderMaintenance();
+    renderPurchasesTab();
     renderMtDash();
     renderEmployees();
     renderMonthReport();
@@ -10183,6 +10673,7 @@
     inventory = readKey(KEY_I).map(sanitizeInventory).filter(Boolean);
     stock = readKey(KEY_ST).map(sanitizeInventory).filter(Boolean);
     suppliers = readKey(KEY_SUP).map(sanitizeSupplier).filter(Boolean);
+    purchases = readKey(KEY_PUR).map(sanitizePurchase).filter(Boolean);
     maintenance = readKey(KEY_MT).map(sanitizeMaint).filter(Boolean);
     reconcileLinkedChildren();
     tickets = readKey(KEY_T).map(sanitizeTicket).filter(Boolean);
@@ -10424,6 +10915,21 @@
     $('solExport').addEventListener('click', exportSolutions);
 
     /* الموردين */
+    $('purForm').addEventListener('submit', savePur);
+    $('purAddOpen').addEventListener('click', function () {
+      if (readOnly()) { readOnlyNotice(); return; }
+      resetPurForm();
+      setPurFormOpen(true);
+      $('purPurpose').focus();
+    });
+    $('purBack').addEventListener('click', purBackToGrid);
+    $('purCancel').addEventListener('click', function () { resetPurForm(); setPurFormOpen(false); });
+    $('purAddItem').addEventListener('click', function () {
+      purItems.push({ amount: '', name: '', notes: '' });
+      purRenderItems();
+    });
+    $('purSearch').addEventListener('input', renderPurchases);
+    $('purAdvAmount').addEventListener('input', purRecalc);
     $('supForm').addEventListener('submit', saveSup);
     $('supCancel').addEventListener('click', function () { resetSupForm(); setSupFormOpen(false); });
     $('supAddOpen').addEventListener('click', function () {
