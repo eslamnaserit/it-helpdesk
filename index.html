@@ -2091,8 +2091,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.88';
-  var BUILD_AT = '2026-12-28 12:36';
+  var BUILD = '2026-12-28.89';
+  var BUILD_AT = '2026-12-28 12:42';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2828,6 +2828,9 @@
     purCoAddTitle: ['إضافة شركة', 'Add company'],
     purCoAddSub: ['تضيف كارت شركة جديد للوحة المشتريات', 'Adds a new company card to purchases'],
     purCoName: ['اسم الشركة', 'Company name'],
+    purCoRename: ['تعديل اسم الشركة', 'Rename company'],
+    purCoRenameAsk: ['اسم الشركة الجديد', 'New company name'],
+    purCoLogo: ['صورة / شعار الشركة', 'Company logo'],
     purCoAdd: ['إضافة', 'Add'],
     purOrderWadi: ['ودي', 'In person'],
     purOrderWhats: ['واتساب', 'WhatsApp'],
@@ -8987,21 +8990,33 @@
   }
   function purCoStore() {
     var o = readObj(KEY_PUR_CO);
-    return (o && Array.isArray(o.names)) ? o : null;
+    if (!o) return null;
+    if (Array.isArray(o.items)) return o;
+    if (Array.isArray(o.names)) {
+      o.items = o.names.map(function (n) { return { id: genId(), name: str(n).trim(), logo: '' }; });
+      delete o.names;
+      return o;
+    }
+    return null;
   }
   function purCoSeed() {
     var o = purCoStore();
     if (o) return o;
-    var made = { names: PUR_CO_DEFAULTS.slice() };
+    var made = { items: PUR_CO_DEFAULTS.map(function (n) { return { id: genId(), name: n, logo: '' }; }) };
     writeKey(KEY_PUR_CO, made);
     return made;
   }
+  function purCoSave(st) { writeKey(KEY_PUR_CO, st); }
   function purCompanies() {
     var st = purCoSeed();
-    var out = st.names.map(function (n) { return str(n).trim(); }).filter(Boolean);
+    var out = [];
+    st.items.forEach(function (it) {
+      var nm = str(it.name).trim();
+      if (nm) out.push({ id: it.id, name: nm, logo: it.logo || '' });
+    });
     purchases.forEach(function (p) {
       var nm = str(p.company).trim();
-      if (nm && !hasValue(out, nm)) out.push(nm);
+      if (nm && !out.some(function (x) { return x.name === nm; })) out.push({ id: '', name: nm, logo: '' });
     });
     return out;
   }
@@ -9009,12 +9024,52 @@
     var nm = str(name).trim();
     if (!nm) return;
     var st = purCoSeed();
-    if (!hasValue(st.names, nm)) {
-      st.names.push(nm);
-      writeKey(KEY_PUR_CO, st);
+    if (!st.items.some(function (x) { return str(x.name) === nm; })) {
+      st.items.push({ id: genId(), name: nm, logo: '' });
+      purCoSave(st);
     }
     renderPurGrid();
     if (done) done(nm);
+  }
+  function purRenameCompany(oldName, newName, logo) {
+    var nm = str(newName).trim();
+    if (!nm) return;
+    var st = purCoSeed();
+    var hit = null;
+    st.items.forEach(function (x) { if (str(x.name) === oldName) hit = x; });
+    if (!hit) { hit = { id: genId(), name: oldName, logo: '' }; st.items.push(hit); }
+    hit.name = nm;
+    if (logo !== undefined) hit.logo = logo;
+    purCoSave(st);
+    if (oldName !== nm) {
+      var changed = false;
+      purchases.forEach(function (p) { if (str(p.company) === oldName) { p.company = nm; changed = true; } });
+      if (changed) writeKey(KEY_PUR, purchases);
+      if (purCo === oldName) purCo = nm;
+    }
+    renderPurGrid();
+    if (purCo) { if ($('purCoTitle')) $('purCoTitle').textContent = T('tabPurchases') + ' — ' + purCo; renderPurchases(); }
+  }
+  function purCompanyLogo(name) {
+    var st = purCoSeed();
+    var hit = null;
+    st.items.forEach(function (x) { if (str(x.name) === name) hit = x; });
+    if (!hit) { hit = { id: genId(), name: name, logo: '' }; st.items.push(hit); }
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      readDocFile(f, function (res) {
+        if (typeof coCleanLogo === 'function') {
+          coCleanLogo(res.data, function (clean) { purRenameCompany(name, name, clean || res.data); });
+        } else {
+          purRenameCompany(name, name, res.data);
+        }
+      });
+    });
+    inp.click();
   }
   function purCompanyDialog() {
     if (readOnly()) { readOnlyNotice(); return; }
@@ -9045,14 +9100,48 @@
     var host = $('purGrid');
     if (!host) return;
     host.textContent = '';
-    purCompanies().forEach(function (nm) {
+    purCompanies().forEach(function (co) {
+      var nm = co.name;
       var rows = purchases.filter(function (p) { return str(p.company) === nm; });
       var total = 0;
       rows.forEach(function (p) { total += purTotalOf(p); });
       var tile = el('button', 'co-tile');
       tile.type = 'button';
+      var box = el('div', 'co-box');
+      if (co.logo) {
+        var lg = document.createElement('img');
+        lg.className = 'co-logo';
+        lg.src = co.logo;
+        lg.alt = nm;
+        box.appendChild(lg);
+      } else if (typeof CO_ICON === 'string') {
+        box.innerHTML = CO_ICON;
+      }
+      tile.appendChild(box);
       tile.appendChild(el('div', 'co-name', nm));
       tile.appendChild(el('div', 'co-sub', T('purCoCount', { n: num(rows.length), total: fmtMoney(total) })));
+      var ed = el('span', 'co-edit', '✎');
+      ed.setAttribute('role', 'button');
+      ed.setAttribute('tabindex', '0');
+      ed.title = T('purCoRename');
+      ed.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (readOnly()) { readOnlyNotice(); return; }
+        var nn = window.prompt(T('purCoRenameAsk'), nm);
+        if (nn === null) return;
+        purRenameCompany(nm, nn);
+      });
+      tile.appendChild(ed);
+      var lb = el('span', 'co-logo-btn', '🖼');
+      lb.setAttribute('role', 'button');
+      lb.setAttribute('tabindex', '0');
+      lb.title = T('purCoLogo');
+      lb.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (readOnly()) { readOnlyNotice(); return; }
+        purCompanyLogo(nm);
+      });
+      tile.appendChild(lb);
       tile.addEventListener('click', function () { openPurCo(nm); });
       host.appendChild(tile);
     });
