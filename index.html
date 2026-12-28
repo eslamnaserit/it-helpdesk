@@ -1958,8 +1958,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.81';
-  var BUILD_AT = '2026-12-28 11:52';
+  var BUILD = '2026-12-28.82';
+  var BUILD_AT = '2026-12-28 12:00';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -6503,6 +6503,14 @@
     $('tdListSub').textContent = T('tdListSub', { n: num(opened), month: monthLabel(ticketDashMonth) });
     var host = $('tdList');
     host.textContent = '';
+    /* الأحدث الأول في جدول تذاكر الشهر */
+    var newest = list.slice().sort(function (a, b) {
+      var ka = str(a.openedDate) + ' ' + str(a.openedTime);
+      var kb = str(b.openedDate) + ' ' + str(b.openedTime);
+      if (ka < kb) return 1;
+      if (ka > kb) return -1;
+      return str(a.user).localeCompare(str(b.user), LANG === 'ar' ? 'ar' : 'en');
+    });
     if (!list.length) {
       host.appendChild(el('div', 'empty', T('dashNone')));
     } else {
@@ -6516,7 +6524,7 @@
       thead.appendChild(hr);
       table.appendChild(thead);
       var tbody = document.createElement('tbody');
-      list.forEach(function (t) {
+      newest.forEach(function (t) {
         var tr = document.createElement('tr');
         if (t.status === 'open' || t.status === 'progress') tr.className = 'row-open';
         tr.appendChild(tdText(fmtDate(t.openedDate), 'nowrap'));
@@ -10829,7 +10837,7 @@
   });
 
   /* ---------- لوحات القوايم: أقصى 10 صفوف ظاهرة والتمرير جوه الجدول ---------- */
-  var S10_HOSTS = ['ticketListHost', 'monthList', 'invListHost', 'eqListHost', 'stockListHost', 'mtListHost', 'coArchHost'];
+  var S10_HOSTS = ['ticketListHost', 'monthList', 'tdList', 'invListHost', 'eqListHost', 'stockListHost', 'mtListHost', 'coArchHost'];
   var S10_MAX = 10;
   function s10Fit(host) {
     var wrap = host.querySelector('.table-wrap');
