@@ -1295,6 +1295,7 @@
           <div class="field">
             <label for="purAdvAmount"><span data-i18n="purAdvAmount">مبلغ العهدة المصروف</span> <span class="req">*</span></label>
             <input type="text" id="purAdvAmount" inputmode="decimal" dir="ltr">
+            <div class="hint" data-i18n="purAdvZeroHint">لو كتبت 0، تتحسب عهدة تكميلية بتتخصم من عهدة الشركة اللي قبلها.</div>
           </div>
           <div class="field">
             <label for="purInvoiceInp" data-i18n="purInvoice">إجمالي الفاتورة</label>
@@ -2110,8 +2111,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.94';
-  var BUILD_AT = '2026-12-28 13:12';
+  var BUILD = '2026-12-28.95';
+  var BUILD_AT = '2026-12-28 13:50';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2840,6 +2841,7 @@
     purAdvDate: ['تاريخ صرف العهدة', 'Advance paid on'],
     purBuyDate: ['تاريخ الشراء', 'Purchase date'],
     purAdvAmount: ['مبلغ العهدة المصروف', 'Advance amount'],
+    purAdvZeroHint: ['لو كتبت 0، تتحسب عهدة تكميلية بتتخصم من عهدة الشركة اللي قبلها.', 'Enter 0 for a supplementary voucher that deducts from the company\'s earlier one.'],
     purOrder: ['الطلب', 'Order'],
     purGridHint: ['اختار الشركة عشان تشوف عهد المصروفات بتاعتها.', 'Pick a company to see its expense vouchers.'],
     purBack: ['رجوع للشركات', 'Back to companies'],
@@ -9312,8 +9314,9 @@
     if (e) e.preventDefault();
     var purpose = str($('purPurpose').value).trim();
     if (!purpose) { $('purError').textContent = T('purErrPurpose'); $('purPurpose').focus(); return; }
-    var adv = parseMoney($('purAdvAmount').value);
-    if (!adv) { $('purError').textContent = T('purErrAmount'); $('purAdvAmount').focus(); return; }
+    var advRaw = str($('purAdvAmount').value).trim();
+    if (!/[\d\u0660-\u0669]/.test(advRaw)) { $('purError').textContent = T('purErrAmount'); $('purAdvAmount').focus(); return; }
+    var adv = parseMoney(advRaw);
     var items = purItems.map(function (it) {
       return { amount: parseMoney(it.amount), name: str(it.name).trim(), notes: str(it.notes).trim() };
     }).filter(function (it) { return it.amount || it.name; });
