@@ -1643,10 +1643,6 @@
         <div class="grid">
           <div class="field"><label for="co_no" data-i18n="coNo">رقم العهدة</label><input type="text" id="co_no" dir="ltr" readonly placeholder="بيتحدد وقت الطباعة"></div>
           <div class="field"><label>&nbsp;</label><div class="hint" data-i18n="coNoHint">الرقم بيتحدد أوتوماتيك أول ما تطبع.</div></div>
-          <div class="field"><label for="co_empName" data-i18n="coEmpName">اسم الموظف</label><input type="text" id="co_empName"></div>
-          <div class="field"><label for="co_idType" data-i18n="coIdType">نوع البطاقة</label><select id="co_idType"><option value="بطاقة شخصية" data-i18n="coIdPer">بطاقة شخصية</option><option value="عائلية" data-i18n="coIdFam">عائلية</option><option value="رقم قومي" data-i18n="coIdNat">رقم قومي</option></select></div>
-          <div class="field"><label for="co_idNo" data-i18n="coIdNo">رقم البطاقة</label><input type="text" id="co_idNo" dir="ltr"></div>
-          <div class="field"><label for="co_jobTitle" data-i18n="coJobTitle">المسمى الوظيفي</label><input type="text" id="co_jobTitle"></div>
           <div class="field"><label for="co_date" data-i18n="coDate">التاريخ</label><input type="text" id="co_date" placeholder="DD/MM/YYYY" dir="ltr"></div>
         </div>
         <div class="co-items-head">
@@ -1950,8 +1946,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.54';
-  var BUILD_AT = '2026-12-28 09:18';
+  var BUILD = '2026-12-28.55';
+  var BUILD_AT = '2026-12-28 09:22';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -5164,6 +5160,8 @@
     coList().forEach(function (x) { if (x.id === coOpenId) co = x; });
     if (!co) return;
     var d = coDataFor(coOpenId);
+    /* بيانات الموظف بقت بتتكتب بالإيد على الورقة، فبتطلع فاضية في الطباعة */
+    ['empName', 'idType', 'idNo', 'jobTitle'].forEach(function (k) { d[k] = ''; });
     var no = str(d.no || '').trim();
     if (!no) {
       var nx = coNextNo(co);
