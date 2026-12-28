@@ -1948,8 +1948,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.69';
-  var BUILD_AT = '2026-12-28 10:26';
+  var BUILD = '2026-12-28.70';
+  var BUILD_AT = '2026-12-28 10:35';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -4648,6 +4648,17 @@
   function coPrefix(co) {
     return coPrefixOf(co) || 'CO';
   }
+  /* رقم العهدة بياخد بادئة الشركة الحالية دايمًا، حتى لو السجل القديم متسجل ببادئة عربي */
+  function coNoFix(co, no) {
+    var t = str(no).trim();
+    if (!t) return '';
+    var p = coPrefix(co);
+    var parts = t.split('/');
+    if (parts.length < 3) return t;
+    if (str(parts[0]).trim() === p) return t;
+    parts[0] = p;
+    return parts.join('/');
+  }
   /* كل شركة لازم يكون ليها بادئة إنجليزي محفوظة، ومش بنرجع لاسم الشركة العربي */
   function coEnsurePrefix() {
     var l = coList();
@@ -4655,6 +4666,7 @@
     l.forEach(function (x) {
       var cur = str(x.prefix).trim();
       if (cur && /^tecno$/i.test(cur)) { x.prefix = 'Techno'; ch = true; return; }
+      if (cur && /[\u0600-\u06FF]/.test(cur)) { x.prefix = ''; cur = ''; }
       if (cur) return;
       x.prefix = coPrefixOf(x);
       ch = true;
@@ -4682,6 +4694,30 @@
   function coArch() {
     var l = readKey(KEY_CPRINT_ARCH);
     return Array.isArray(l) ? l : [];
+  }
+  /* ترحيل أرقام الأرشيف القديمة (بادئة عربي) لبادئة الشركة الإنجليزي */
+  function coArchFixNos() {
+    var l = coArch();
+    if (!l.length) return l;
+    var cos = coEnsurePrefix();
+    var ch = false;
+    l.forEach(function (r) {
+      if (!r) return;
+      var co = null;
+      for (var i = 0; i < cos.length; i++) {
+        if (cos[i].id === r.coId) { co = cos[i]; break; }
+      }
+      if (!co) {
+        for (var j = 0; j < cos.length; j++) {
+          if (str(cos[j].name).trim() === str(r.coName).trim()) { co = cos[j]; break; }
+        }
+      }
+      if (!co) return;
+      var fixed = coNoFix(co, r.no);
+      if (fixed && fixed !== str(r.no)) { r.no = fixed; ch = true; }
+    });
+    if (ch) writeKey(KEY_CPRINT_ARCH, l);
+    return l;
   }
   function coArchAdd(co, no, d) {
     var data = {};
@@ -4732,6 +4768,7 @@
     }
   }
   function renderCoArchive() {
+    coArchFixNos();
     var host = $('coArchHost');
     if (!host) return;
     host.textContent = '';
@@ -4773,8 +4810,8 @@
       bP.type = 'button';
       bP.addEventListener('click', function () {
         var co = null;
-        coList().forEach(function (x) { if (x.id === rec.coId) co = x; });
-        coPrintDoc({ name: rec.coName }, rec.data, rec.no);
+        coEnsurePrefix().forEach(function (x) { if (x.id === rec.coId) co = x; });
+        coPrintDoc(co || { name: rec.coName }, rec.data, coNoFix(co || { name: rec.coName }, rec.no));
       });
       acts.appendChild(bP);
       var bU = el('button', 'btn sm', T('coReuse'));
@@ -5309,6 +5346,7 @@
     var full = null;
     coEnsurePrefix().forEach(function (x) { if (!full && str(x.name).trim() === coName) full = x; });
     var isTag = /^techno$/i.test(coPrefixOf(full || { name: coName })) || /^techno$/i.test(coShortOf(full || { name: coName }));
+    noTxt = coNoFix(full || { name: coName }, noTxt);
     var bgLetter = null;
     for (var bi = 0; bi < CO_PAGE_BG.length; bi++) {
       var it = CO_PAGE_BG[bi];
