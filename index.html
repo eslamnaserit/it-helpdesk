@@ -279,6 +279,7 @@
   /* ---------- جداول ---------- */
   .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
   /* لوحة بتمرير داخلي: أقصى 10 صفوف ظاهرة، والهيدر يفضل ثابت فوق */
+  .sol-grid.s-scroll { overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
   .table-wrap.s10 { overflow-y: auto; overscroll-behavior: contain; }
   .table-wrap.s10 thead th { position: sticky; top: 0; z-index: 5; }
   /* عمود الإجراءات ثابت على الشمال في العربي وعلى اليمين في الإنجليزي، عشان الزراير تبان من غير سحب الجدول */
@@ -1957,8 +1958,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.80';
-  var BUILD_AT = '2026-12-28 11:47';
+  var BUILD = '2026-12-28.81';
+  var BUILD_AT = '2026-12-28 11:52';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -9283,6 +9284,7 @@
       grid.appendChild(card);
     });
     host.appendChild(grid);
+    setTimeout(solFit, 0);
   }
 
   function resetSolForm() {
@@ -10849,11 +10851,37 @@
     if (avail > 120 && avail < px) px = Math.floor(avail);
     wrap.style.maxHeight = px + 'px';
   }
+  /* الحلول المحفوظة: كروت مش جدول — بنسيب 3 صفوف ظاهرة والباقي بتمرير جوه القايمة */
+  function solFit() {
+    var host = $('solListHost');
+    if (!host) return;
+    var grid = host.querySelector('.sol-grid');
+    if (!grid) return;
+    grid.style.maxHeight = '';
+    grid.classList.remove('s-scroll');
+    var cards = grid.children;
+    if (!cards.length) return;
+    var tops = [];
+    for (var i = 0; i < cards.length; i++) {
+      var t = cards[i].offsetTop;
+      if (tops.indexOf(t) < 0) tops.push(t);
+    }
+    tops.sort(function (a, b) { return a - b; });
+    if (tops.length <= 3) return;
+    var gap = 14;
+    var h = tops[3] - tops[0] - gap;
+    var avail = window.innerHeight - grid.getBoundingClientRect().top - 24;
+    if (avail > 200 && avail < h) h = avail;
+    if (h < 180) return;
+    grid.style.maxHeight = Math.floor(h) + 'px';
+    grid.classList.add('s-scroll');
+  }
   function s10All() {
     for (var i = 0; i < S10_HOSTS.length; i++) {
       var host = $(S10_HOSTS[i]);
       if (host) s10Fit(host);
     }
+    solFit();
   }
   function s10Soon() {
     s10All();
