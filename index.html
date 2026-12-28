@@ -130,6 +130,7 @@
   }
   .nav-icon-btn:hover { filter: brightness(1.15); }
   .nav-icon-btn svg { width: 19px; height: 19px; flex: 0 0 auto; }
+  .nav-icon-btn .nav-avatar { width: 19px; height: 19px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; border: 1px solid rgba(255,255,255,.7); background: #fff; }
   /* بروفايل المستخدم والإعدادات */
   .prof-wrap { display: flex; flex-direction: column; gap: 12px; }
   .prof-wrap .btn { width: 100%; }
@@ -809,7 +810,7 @@
         <span data-i18n="navSettings">الإعدادات</span>
       </button>
       <button type="button" class="nav-icon-btn" id="navUserBtn" data-i18n-title="navProfileTitle" title="حسابي">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 17c.7-3.3 3.3-5.2 6.4-5.2s5.7 1.9 6.4 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <svg id="navUserIcon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 17c.7-3.3 3.3-5.2 6.4-5.2s5.7 1.9 6.4 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><img id="navUserAvatar" class="nav-avatar" alt="" hidden>
         <span data-i18n="navProfile">حسابي</span>
       </button>
     </div>
@@ -1964,8 +1965,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.83';
-  var BUILD_AT = '2026-12-28 12:05';
+  var BUILD = '2026-12-28.84';
+  var BUILD_AT = '2026-12-28 12:12';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -5547,6 +5548,21 @@
     chip.textContent = em;
     chip.setAttribute('title', em);
   }
+  function paintNavAvatar() {
+    var ic = $('navUserIcon');
+    var av = $('navUserAvatar');
+    if (!ic || !av) return;
+    var src = (myProfile && myProfile.photo) ? str(myProfile.photo) : '';
+    if (src) {
+      av.src = src;
+      av.hidden = false;
+      ic.style.display = 'none';
+    } else {
+      av.removeAttribute('src');
+      av.hidden = true;
+      ic.style.display = '';
+    }
+  }
   function openProfile() {
     loadProfile();
     var wrap = el('div', 'prof-wrap');
@@ -5580,6 +5596,7 @@
           saveProfile();
           paintPhoto();
           renderProfileChip();
+          paintNavAvatar();
         });
       });
       inp.click();
@@ -5631,6 +5648,7 @@
       myProfile.birthDate = iso || '';
       saveProfile();
       renderProfileChip();
+      paintNavAvatar();
       flashNotice('whoAmI', T('profileSaved'));
       closeRec();
     });
@@ -10160,6 +10178,7 @@
     showScreen('app');
     loadProfile();
     renderProfileChip();
+    paintNavAvatar();
     var vb = $('viewerBadge');
     if (vb) vb.hidden = !VIEWER_MODE;
     bindSignOut();
