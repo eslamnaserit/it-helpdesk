@@ -819,7 +819,6 @@
         <h2 data-i18n="eqListTitle">عهد الموظفين</h2>
         <div class="toolbar">
           <button type="button" class="btn primary" id="eqAddEmp" data-i18n="eqAddEmp">إضافة موظف</button>
-          <button type="button" class="btn" id="eqImport" data-i18n="importBtn">استيراد CSV / TSV</button>
           <button type="button" class="btn gold" id="eqExport" data-i18n="btnExportXlsx">تصدير Excel</button>
           <button type="button" class="btn danger" id="eqDemoBtn" hidden></button>
         </div>
@@ -970,7 +969,6 @@
             <button type="button" class="btn sm" id="invViewAll" data-i18n="invViewAll">كل الأصول</button>
           </div>
           <button type="button" class="btn primary" id="invAddOpen" data-i18n="invAddOpen">+ إضافة أصل جديد</button>
-          <button type="button" class="btn" id="invImport" data-i18n="importBtn">استيراد CSV / TSV</button>
           <button type="button" class="btn gold" id="invExport" data-i18n="btnExportXlsx">تصدير Excel</button>
           <button type="button" class="btn danger" id="invDemoBtn" hidden></button>
         </div>
@@ -1957,8 +1955,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.74';
-  var BUILD_AT = '2026-12-28 11:26';
+  var BUILD = '2026-12-28.76';
+  var BUILD_AT = '2026-12-28 11:22';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -10159,7 +10157,6 @@
 
     /* العهد */
     $('eqAddEmp').addEventListener('click', function () { openEmpModal(null, this); });
-    $('eqImport').addEventListener('click', function () { openImp('equipment', this); });
     $('eqExport').addEventListener('click', function () { exportEquipment(null, null, null, { skipEmpty: true }); });
     /* لوحة العهد: فلاتر + تصدير الكل / المفلتر */
     ['dashCompany', 'dashDept'].forEach(function (id) {
@@ -10275,7 +10272,6 @@
     $('iqEmployee').addEventListener('change', renderInventory);
     $('invViewEmp').addEventListener('click', function () { setInvView('employee'); });
     $('invViewAll').addEventListener('click', function () { setInvView('all'); });
-    $('invImport').addEventListener('click', function () { openImp('inventory', this); });
     $('invExport').addEventListener('click', exportInventory);
     if ($('invAddOpen')) $('invAddOpen').addEventListener('click', function () { setInvFormOpen(true); });
     if ($('stockAddOpen')) $('stockAddOpen').addEventListener('click', function () { setInvFormOpen(true); });
