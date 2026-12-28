@@ -670,6 +670,7 @@
 <script src="supabase-config.js?v=20261223"></script>
 <style>
   .pur-owed { color: #ff6b6b !important; font-weight: 700; }
+  .pur-credit { color: var(--green) !important; font-weight: 700; }
   .pur-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
   .pur-grid3 .field { margin: 0; }
   .pur-locked { background: rgba(255,255,255,.04); color: var(--text-strong); font-weight: 700; cursor: default; }
@@ -679,6 +680,7 @@
   .pur-debt-lab { font-size: 14px; color: var(--muted); font-weight: 600; }
   .pur-debt-val { font-size: 24px; font-weight: 800; letter-spacing: .5px; }
   .pur-debt-val.owed { color: #ff6b6b; }
+  .pur-debt-val.credit { color: var(--green); }
   .pur-debt-val.zero { color: var(--muted); }
   .pur-owed-none { color: var(--muted); }
   .pur-items { margin: 10px 0 4px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--card); }
@@ -2111,8 +2113,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.95';
-  var BUILD_AT = '2026-12-28 13:50';
+  var BUILD = '2026-12-28.96';
+  var BUILD_AT = '2026-12-28 14:00';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2849,6 +2851,7 @@
     purOwed: ['عليك {v} تسدهم', 'You owe {v}'],
     purDebtLabel: ['المديونية', 'Outstanding'],
     purOwedNone: ['مفيش مستحقات', 'Nothing owed'],
+    purOwedYou: ['ليك فلوس خدها {v}', 'You are owed {v}'],
     purCoAddTitle: ['إضافة شركة', 'Add company'],
     purCoAddSub: ['تضيف كارت شركة جديد للوحة المشتريات', 'Adds a new company card to purchases'],
     purCoName: ['اسم الشركة', 'Company name'],
@@ -9146,6 +9149,8 @@
       tile.appendChild(el('div', 'co-name', nm));
       if (owed > 0) {
         tile.appendChild(el('div', 'co-sub pur-owed', T('purOwed', { v: fmtMoney(-owed) })));
+      } else if (owed < 0) {
+        tile.appendChild(el('div', 'co-sub pur-credit', T('purOwedYou', { v: fmtMoney(-owed) })));
       } else {
         tile.appendChild(el('div', 'co-sub pur-owed-none', T('purOwedNone')));
       }
@@ -9393,8 +9398,16 @@
     debt = Math.round(debt * 100) / 100;
     if ($('purDebtVal')) {
       var dv = $('purDebtVal');
-      dv.textContent = fmtMoney(-debt);
-      dv.className = 'pur-debt-val ' + (debt > 0 ? 'owed' : 'zero');
+      if (debt > 0) {
+        dv.textContent = fmtMoney(-debt);
+        dv.className = 'pur-debt-val owed';
+      } else if (debt < 0) {
+        dv.textContent = T('purOwedYou', { v: fmtMoney(-debt) });
+        dv.className = 'pur-debt-val credit';
+      } else {
+        dv.textContent = fmtMoney(0);
+        dv.className = 'pur-debt-val zero';
+      }
     }
     if ($('purCount')) $('purCount').textContent = T('purCount', { shown: num(list.length), total: num(all.length) });
     var host = $('purListHost');
