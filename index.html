@@ -1946,8 +1946,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.56';
-  var BUILD_AT = '2026-12-28 09:26';
+  var BUILD = '2026-12-28.57';
+  var BUILD_AT = '2026-12-28 09:29';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -4830,7 +4830,7 @@
     var all = coData();
     all[coOpenId] = {};
     writeKey(KEY_CPRINT_DATA, all);
-    CO_FIELDS.forEach(function (k) { var inp = $('co_' + k); if (inp) inp.value = (k === 'date') ? coTodayDmy() : ''; });
+    CO_FIELDS.forEach(function (k) { var inp = $('co_' + k); if (inp) inp.value = ''; });
     coRenderItems();
     var n = $('co_no'); if (n) n.value = '';
     flashNotice('coGrid', T('coNewDone'));
@@ -5095,11 +5095,6 @@
     });
     inp.click();
   }
-  function coTodayDmy() {
-    var n = new Date();
-    function p2(x) { return x < 10 ? ('0' + x) : String(x); }
-    return p2(n.getDate()) + '/' + p2(n.getMonth() + 1) + '/' + n.getFullYear();
-  }
   function openCoForm(id) {
     var co = null;
     coList().forEach(function (x) { if (x.id === id) co = x; });
@@ -5110,8 +5105,8 @@
     CO_FIELDS.forEach(function (k) {
       var inp = $('co_' + k);
       if (!inp) return;
-      /* التاريخ بيتفتح دايماً على تاريخ النهاردة، ومش بياخد تاريخ محفوظ ولا تاريخ من ملف الوورد */
-      inp.value = (k === 'date') ? coTodayDmy() : (d[k] || '');
+      /* التاريخ بيتكتب بالإيد: الخانة بتفتح فاضية ومفيش أي تاريخ بيتحط لوحده */
+      inp.value = (k === 'date') ? '' : (d[k] || '');
     });
     var noInp = $('co_no');
     if (noInp) noInp.value = str(d.no || '');
