@@ -746,7 +746,7 @@
 <div class="auth-wrap" id="loginScreen" hidden>
   <form class="auth-card" id="loginForm" novalidate>
     <h1 data-i18n="appTitle">ESLAM IT</h1>
-    <p class="auth-sub" data-i18n="loginSub">سجّل الدخول عشان بياناتك تبقى في السحابة وتظهر على أي جهاز.</p>
+    <p class="auth-sub" data-i18n="loginSub">سجّل الدخول لتبقى بياناتك في السحابة وتظهر على أي جهاز.</p>
     <label class="auth-label" for="loginEmail" data-i18n="loginEmail">الإيميل</label>
     <input class="auth-input" id="loginEmail" type="email" autocomplete="username" dir="ltr" spellcheck="false">
     <label class="auth-label" for="loginPass" data-i18n="loginPass">كلمة السر</label>
@@ -764,12 +764,12 @@
   <div class="auth-card">
     <h1 data-i18n="appTitle">ESLAM IT</h1>
     <p class="auth-sub" data-i18n="frTitle">السحابة فاضية. اختار إزاي تبدأ:</p>
-    <button class="btn primary auth-btn" id="frLocal" data-i18n="frLocal" hidden>استورد بيانات الجهاز ده</button>
+    <button class="btn primary auth-btn" id="frLocal" data-i18n="frLocal" hidden>استورد بيانات هذا الجهاز</button>
     <button class="btn auth-btn" id="frFile" data-i18n="frFile">استورد من ملف نسخة احتياطية</button>
     <input type="file" id="frFileInput" accept=".json,application/json" hidden>
     <button class="btn auth-btn" id="frFresh" data-i18n="frFresh">ابدأ من جديد</button>
     <div class="auth-err" id="frError" role="alert"></div>
-    <div class="auth-note" data-i18n="frNote">الاستيراد بيتم داخل المتصفح بالكامل، والملف بيروح لمشروعك انت بس.</div>
+    <div class="auth-note" data-i18n="frNote">يتم الاستيراد داخل المتصفح بالكامل، والملف يذهب إلى مشروعك أنت فقط.</div>
   </div>
 </div>
 
@@ -858,7 +858,7 @@
           <button type="button" class="btn danger" id="eqDemoBtn" hidden></button>
         </div>
       </div>
-      <div class="hint" style="margin-bottom:12px" data-i18n="eqHint">اضغط على أي موظف لتفتح عهده وتضيف أو تعدّل من داخل سجله.</div>
+      <div class="hint" style="margin-bottom:12px" data-i18n="eqHint">اضغط على أي موظف لعرض عهده وإضافة أو تعديل بياناته من داخل سجله.</div>
 
       <div class="filters f6">
         <div class="field">
@@ -891,7 +891,7 @@
       <div class="card-head">
         <h2 id="invFormTitle" data-i18n="invFormAdd">إضافة أصل جديد</h2>
         <div class="toolbar">
-          <button type="button" class="btn sm" id="invFormClose" data-i18n-title="invFormCloseTitle" title="إغلاق الفورم">✕</button>
+          <button type="button" class="btn sm" id="invFormClose" data-i18n-title="invFormCloseTitle" title="إغلاق النموذج">✕</button>
         </div>
       </div>
       <div class="notice" id="invNotice" hidden></div>
@@ -1050,7 +1050,7 @@
           <button type="button" class="btn gold" id="stockExport" data-i18n="btnExportXlsx">تصدير Excel</button>
         </div>
       </div>
-      <div class="hint" data-i18n="stockHint">حاجات الاستوك بتتسجل هنا لوحدها، ومش بتظهر في الحصر ولا في العهد ولا في تصدير الحصر.</div>
+      <div class="hint" data-i18n="stockHint">تُسجَّل قطع الاستوك هنا بشكل منفصل، ولا تظهر في الحصر ولا في العهد ولا في تصدير الحصر.</div>
       <div class="count-line" id="stockCount"></div>
       <div id="stockListHost"></div>
     </div>
@@ -1075,7 +1075,7 @@
             <input type="text" id="supCompany">
           </div>
           <div class="field span2">
-            <label for="supSupplies" data-i18n="supSupplies">بيورد إيه</label>
+            <label for="supSupplies" data-i18n="supSupplies">ماذا يورد</label>
             <input type="text" id="supSupplies" data-i18n-ph="supSuppliesPh" placeholder="مثال: لابتوبات، طابعات، خراطيش">
           </div>
           <div class="field">
@@ -1106,7 +1106,7 @@
           <button type="button" class="btn primary" id="supAddOpen" data-i18n="supAddOpen">+ إضافة مورد</button>
         </div>
       </div>
-      <div class="hint" data-i18n="supHint">سجّل هنا الموردين اللي بتتعامل معاهم: الاسم، التليفون، الشركة أو الجهة، وبيوردوا إيه.</div>
+      <div class="hint" data-i18n="supHint">سجّل هنا الموردين الذين تتعامل معهم: الاسم، التليفون، الشركة أو الجهة، وما يوردونه.</div>
       <div class="field" style="max-width:520px">
         <label for="supSearch" data-i18n="supSearch">بحث في الموردين</label>
         <input type="search" id="supSearch" data-i18n-ph="supSearchPh" placeholder="ابحث بالاسم أو التليفون أو الشركة أو الأصناف...">
@@ -1220,7 +1220,7 @@
           <button type="button" class="btn primary" id="mtAddOpen" data-i18n="mtAddOpen">+ تسجيل صيانة</button>
         </div>
       </div>
-      <div class="hint" data-i18n="mtHint">اختار الموظف الأول، هتظهرلك أجهزته من العهد والحصر، وتسجل عليها الصيانة.</div>
+      <div class="hint" data-i18n="mtHint">اختر الموظف أولاً، ستظهر أجهزته من العهد والحصر، ويمكنك تسجيل الصيانة عليها.</div>
       <div class="field" style="max-width:520px">
         <label for="mtSearch" data-i18n="mtSearch">بحث في سجل الصيانة</label>
         <input type="search" id="mtSearch" data-i18n-ph="mtSearchPh" placeholder="ابحث بالموظف أو الجهاز أو المشكلة وحلها...">
@@ -1236,7 +1236,7 @@
       <div class="card-head">
         <h2 data-i18n="tabPurchases">المشتريات</h2>
       </div>
-      <div class="hint" data-i18n="purGridHint">اختار الشركة عشان تشوف عهد المصروفات بتاعتها.</div>
+      <div class="hint" data-i18n="purGridHint">اختر الشركة لعرض عهد المصروفات الخاصة بها.</div>
       <div class="co-grid" id="purGrid"></div>
     </div>
 
@@ -1282,7 +1282,7 @@
           </div>
           <div class="field">
             <label for="purPurpose"><span data-i18n="purPurpose">المطلوب</span> <span class="req">*</span></label>
-            <input type="text" id="purPurpose" data-i18n-ph="purPurposePh" placeholder="مثال: صيانة لاب بلال">
+            <input type="text" id="purPurpose" data-i18n-ph="purPurposePh" placeholder="مثال: صيانة لابتوب بلال">
           </div>
           <div class="field">
             <label for="purAdvDate" data-i18n="purAdvDate">تاريخ صرف العهدة</label>
@@ -1298,7 +1298,7 @@
           <div class="field">
             <label for="purAdvAmount"><span data-i18n="purAdvAmount">مبلغ العهدة المصروف</span> <span class="req">*</span></label>
             <input type="text" id="purAdvAmount" inputmode="decimal" dir="ltr">
-            <div class="hint" data-i18n="purAdvZeroHint">لو كتبت 0، تتحسب عهدة تكميلية بتتخصم من عهدة الشركة اللي قبلها.</div>
+            <div class="hint" data-i18n="purAdvZeroHint">إذا كتبت 0، تُحسب عهدة تكميلية تُخصم من عهدة الشركة السابقة.</div>
           </div>
           <div class="field">
             <label for="purInvoiceInp" data-i18n="purInvoice">إجمالي الفاتورة</label>
@@ -1656,7 +1656,7 @@
       <div class="kpi">
         <div class="label" data-i18n="invDashEmps">عدد الموظفين</div>
         <div class="value" id="invDashEmps">0</div>
-        <div class="sub" data-i18n="invDashEmpsSub">موظفين عليهم أصول</div>
+        <div class="sub" data-i18n="invDashEmpsSub">موظفون لديهم أصول</div>
       </div>
     </div>
     <div class="dash-grid">
@@ -1741,7 +1741,7 @@
         <div class="sub" data-i18n="tdKpiResolvedSub">من تذاكر الشهر</div>
       </div>
       <div class="kpi">
-        <div class="label" data-i18n="tdKpiOpen">لسه مفتوحة</div>
+        <div class="label" data-i18n="tdKpiOpen">ما زالت مفتوحة</div>
         <div class="value" id="tdKpiOpen">0</div>
         <div class="sub" data-i18n="tdKpiOpenSub">من تذاكر الشهر</div>
       </div>
@@ -1756,25 +1756,25 @@
         <div class="sub" id="tdKpiAvgSub" data-i18n="tdKpiAvgSub">من التذاكر المحلولة في الشهر</div>
       </div>
       <div class="kpi">
-        <div class="label" data-i18n="tdKpiTop">أكتر عطل متكرر</div>
+        <div class="label" data-i18n="tdKpiTop">العطل الأكثر تكراراً</div>
         <div class="value" id="tdKpiTop">—</div>
-        <div class="sub" id="tdKpiTopSub" data-i18n="tdKpiTopSub">أكتر نوع عطل في الشهر</div>
+        <div class="sub" id="tdKpiTopSub" data-i18n="tdKpiTopSub">نوع العطل الأكثر تكراراً في الشهر</div>
       </div>
     </div>
     <div class="dash-grid">
       <div class="card">
         <h2 data-i18n="tdByDeptTitle">متوسط الحل والأعطال حسب القسم</h2>
-        <div class="dash-sub" data-i18n="tdByDeptSub">القسم، عدد التذاكر، متوسط زمن الحل، وأكتر عطل متكرر</div>
+        <div class="dash-sub" data-i18n="tdByDeptSub">القسم، عدد التذاكر، متوسط زمن الحل، وأكثر عطل تكراراً</div>
         <div id="tdByDept"></div>
       </div>
       <div class="card">
-        <h2 data-i18n="tdFaultsTitle">أكتر الأعطال تكراراً</h2>
+        <h2 data-i18n="tdFaultsTitle">الأعطال الأكثر تكراراً</h2>
         <div class="dash-sub" data-i18n="tdFaultsSub">عدد التذاكر لكل نوع عطل في الشهر المختار</div>
         <div id="tdFaults"></div>
       </div>
       <div class="card span-all">
         <h2 data-i18n="tdMonthsTitle">عدد التذاكر لكل شهر</h2>
-        <div class="dash-sub" data-i18n="tdMonthsSub">دوس على أي شهر تشوف تذاكره</div>
+        <div class="dash-sub" data-i18n="tdMonthsSub">اضغط على أي شهر لعرض تذاكره</div>
         <div id="tdMonths"></div>
       </div>
       <div class="card span-all">
@@ -1790,7 +1790,7 @@
     <div class="card">
       <div class="card-head">
         <h2 data-i18n="tabEqDash">طباعة عهد الشركات</h2>
-        <div class="hint" data-i18n="coHint">دوس على شركة تكتب بيانات الجهاز وتطبع عهدها.</div>
+        <div class="hint" data-i18n="coHint">اضغط على شركة لكتابة بيانات الجهاز وطباعة عهدها.</div>
       </div>
       <div class="co-grid" id="coGrid"></div>
     </div>
@@ -1799,19 +1799,19 @@
       <div class="card-head">
         <h2 id="coFormTitle">—</h2>
         <div class="toolbar">
-          <button type="button" class="btn sm" id="coFormClose" data-i18n-title="invFormCloseTitle" title="إغلاق الفورم">✕</button>
+          <button type="button" class="btn sm" id="coFormClose" data-i18n-title="invFormCloseTitle" title="إغلاق النموذج">✕</button>
         </div>
       </div>
       <form id="coForm" novalidate autocomplete="off">
         <div class="grid">
-          <div class="field"><label for="co_no" data-i18n="coNo">رقم العهدة</label><input type="text" id="co_no" dir="ltr" readonly placeholder="بيتحدد وقت الطباعة"></div>
-          <div class="field"><label>&nbsp;</label><div class="hint" data-i18n="coNoHint">الرقم بيتحدد أوتوماتيك أول ما تطبع.</div></div>
+          <div class="field"><label for="co_no" data-i18n="coNo">رقم العهدة</label><input type="text" id="co_no" dir="ltr" readonly placeholder="يتم تحديده وقت الطباعة"></div>
+          <div class="field"><label>&nbsp;</label><div class="hint" data-i18n="coNoHint">يتم تحديد الرقم تلقائياً عند الطباعة.</div></div>
           <div class="field"><label for="co_date" data-i18n="coDate">التاريخ</label><input type="text" id="co_date" placeholder="DD/MM/YYYY" dir="ltr"></div>
         </div>
         <div class="co-items-head">
           <h3 data-i18n="coItems">الأصناف المستلمة</h3>
         </div>
-        <div class="hint" data-i18n="coItemsHint">ضيف سطر لكل جهاز أو صنف مستلم. الخانة اللي تسيبها فاضية تفضل فاضية في الطباعة.</div>
+        <div class="hint" data-i18n="coItemsHint">أضف سطراً لكل جهاز أو صنف مستلم. الخانة التي تتركها فارغة تبقى فارغة في الطباعة.</div>
         <div id="coItemsHost"></div>
         <button type="button" class="co-addrow" id="coItemAdd" data-i18n="coItemAdd" data-i18n-title="coItemAddTitle" title="إضافة سطر جديد">+</button>
       </form>
@@ -1849,14 +1849,14 @@
         <div class="sub" data-i18n="mdKpiMonthSub">مسجلة في الشهر المختار</div>
       </div>
       <div class="kpi">
-        <div class="label" data-i18n="mdKpiDevices">أجهزة اتصانت عليها</div>
+        <div class="label" data-i18n="mdKpiDevices">أجهزة تم إجراء صيانة لها</div>
         <div class="value" id="mdKpiDevices">0</div>
         <div class="sub" data-i18n="mdKpiDevicesSub">أجهزة مختلفة في الشهر</div>
       </div>
       <div class="kpi">
-        <div class="label" data-i18n="mdKpiEmps">موظفين</div>
+        <div class="label" data-i18n="mdKpiEmps">موظفون</div>
         <div class="value" id="mdKpiEmps">0</div>
-        <div class="sub" data-i18n="mdKpiEmpsSub">موظفين اتعملتلهم صيانة</div>
+        <div class="sub" data-i18n="mdKpiEmpsSub">موظفون تمت لهم صيانة</div>
       </div>
       <div class="kpi">
         <div class="label" data-i18n="mdKpiUpcoming">صيانات جاية</div>
@@ -1876,7 +1876,7 @@
         <div id="mdByType"></div>
       </div>
       <div class="card">
-        <h2 data-i18n="mdTopDevicesTitle">أكتر الأجهزة صيانة</h2>
+        <h2 data-i18n="mdTopDevicesTitle">الأجهزة الأكثر صيانة</h2>
         <div class="dash-sub" data-i18n="mdTopDevicesSub">عدد مرات الصيانة لكل جهاز في الشهر</div>
         <div id="mdTopDevices"></div>
       </div>
@@ -1907,7 +1907,7 @@
   <div class="modal" id="empModal" role="dialog" aria-modal="true" aria-labelledby="empTitle">
     <div class="modal-head">
       <h2 id="empTitle" data-i18n="empAdd">إضافة موظف</h2>
-      <div class="modal-sub" data-i18n="empSub">بيانات الموظف فقط. العهد بتتضاف من داخل سجل الموظف.</div>
+      <div class="modal-sub" data-i18n="empSub">بيانات الموظف فقط. تُضاف العهد من داخل سجل الموظف.</div>
     </div>
     <div class="modal-body">
       <form id="empForm" novalidate autocomplete="off">
@@ -1952,7 +1952,7 @@
   <div class="modal" id="trModal" role="dialog" aria-modal="true" aria-labelledby="trTitle">
     <div class="modal-head">
       <h2 id="trTitle" data-i18n="trTitle">نقل بند</h2>
-      <div class="modal-sub" data-i18n="trSub">انقل البند لموظف تاني. الحالة والتواريخ بتفضل زي ما هي.</div>
+      <div class="modal-sub" data-i18n="trSub">انقل البند إلى موظف آخر. الحالة والتواريخ تبقى كما هي.</div>
     </div>
     <div class="modal-body">
       <dl class="details" id="trInfo"></dl>
@@ -2058,7 +2058,7 @@
   <div class="modal wide" id="impModal" role="dialog" aria-modal="true" aria-labelledby="impTitle">
     <div class="modal-head">
       <h2 id="impTitle" data-i18n="impTitleCustody">استيراد ملف</h2>
-      <div class="modal-sub" data-i18n="impSub">الاستيراد بيتم داخل المتصفح بالكامل — مفيش رفع لأي ملف ولا اتصال بالإنترنت.</div>
+      <div class="modal-sub" data-i18n="impSub">يتم الاستيراد داخل المتصفح بالكامل — لا يتم رفع أي ملف ولا يوجد اتصال بالإنترنت.</div>
     </div>
     <div class="modal-body">
       <div class="imp-row" style="margin-bottom:12px">
@@ -2114,8 +2114,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.98';
-  var BUILD_AT = '2026-12-28 17:32';
+  var BUILD = '2026-12-28.99';
+  var BUILD_AT = '2026-12-28 17:40';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2706,7 +2706,7 @@
   function statusKey(v) {
     var n = norm(v).replace(/\s+/g, '');
     if (!n) return '';
-    if (n === 'active' || n === 'نشط' || n === 'شغال') return 'active';
+    if (n === 'active' || n === 'نشط' || n === 'يعمل') return 'active';
     if (n === 'inactive' || n === 'غيرنشط' || n === 'متوقف') return 'inactive';
     if (n.indexOf('maintenance') >= 0 || n.indexOf('صيانه') >= 0 || n === 'تحتالصيانه') return 'maint';
     if (n === 'damaged' || n === 'تالف' || n === 'تالفه') return 'damaged';
@@ -2745,8 +2745,8 @@
     navProfile: ['حسابي', 'My account'],
     accTitle: ['الحسابات', 'Accounts'],
     accSub: ['إدارة حسابات الفريق', 'Team accounts'],
-    accSoon: ['شاشة الحسابات لسه بتتظبط — هتفتح قريب.', 'The accounts screen is being set up — it will open soon.'],
-    accNoAdmin: ['الأداة دي لصاحب الحساب بس.', 'This tool is for the account owner only.'],
+    accSoon: ['شاشة الحسابات قيد الإعداد — ستُفتح قريباً.', 'The accounts screen is being set up — it will open soon.'],
+    accNoAdmin: ['هذه الأداة مخصصة لصاحب الحساب فقط.', 'This tool is for the account owner only.'],
     navSettings: ['الإعدادات', 'Settings'],
     navProfileTitle: ['بياناتك الشخصية وتسجيل الخروج', 'Your profile and sign out'],
     navSettingsTitle: ['النسخ الاحتياطي والاسترداد', 'Backup and restore'],
@@ -2758,64 +2758,64 @@
     profileJob: ['الوظيفة / البوزيشن', 'Position'],
     profileBirth: ['تاريخ الميلاد', 'Birth date'],
     profileBirthHint: ['اكتب التاريخ بالشكل يوم/شهر/سنة — مثال 24/10/1997.', 'Type the date as DD/MM/YYYY - e.g. 24/10/1997.'],
-    profileBadDate: ['التاريخ مش مفهوم. اكتبه بالشكل يوم/شهر/سنة.', 'Date not understood. Use DD/MM/YYYY.'],
+    profileBadDate: ['التاريخ غير مفهوم. اكتبه بالشكل يوم/شهر/سنة.', 'Date not understood. Use DD/MM/YYYY.'],
     profilePhoto: ['الصورة', 'Photo'],
     profileChangePhoto: ['تغيير الصورة', 'Change photo'],
     profileSave: ['حفظ البيانات', 'Save'],
-    profileSaved: ['اتحفظت بياناتك.', 'Profile saved.'],
+    profileSaved: ['تم حفظ بياناتك.', 'Profile saved.'],
     settingsTitle: ['الإعدادات', 'Settings'],
     settingsSub: ['النسخ الاحتياطي والاسترداد', 'Backup and restore'],
-    settingsNote: ['النسخة الاحتياطية فيها كل بياناتك (بما فيها صور العهد الموقّع) وبتنزل كملف على جهازك.', 'The backup holds all your data (including signed custody images) and downloads as a file.'],
-    settingsNone: ['مفيش أدوات متاحة للحساب ده.', 'No tools available for this account.'],
+    settingsNote: ['تحتوي النسخة الاحتياطية على كل بياناتك (بما فيها صور العهد الموقّع) وتُحمَّل كملف على جهازك.', 'The backup holds all your data (including signed custody images) and downloads as a file.'],
+    settingsNone: ['لا توجد أدوات متاحة لهذا الحساب.', 'No tools available for this account.'],
     signOut: ['تسجيل الخروج', 'Sign out'],
     viewerBadge: ['عرض فقط', 'View only'],
-    signOutConfirm: ['تسجيل الخروج؟ البيانات محفوظة في السحابة وهتلاقيها لما تدخل تاني.', 'Sign out? Your data stays in the cloud and comes back when you sign in again.'],
+    signOutConfirm: ['تسجيل الخروج؟ البيانات محفوظة في السحابة وستجدها عند الدخول مرة أخرى.', 'Sign out? Your data stays in the cloud and comes back when you sign in again.'],
     loadingData: ['جارٍ تحميل البيانات من السحابة…', 'Loading your data from the cloud…'],
-    loadFailTitle: ['مش قادر أوصل للبيانات', 'Could not reach your data'],
+    loadFailTitle: ['تعذّر الوصول إلى البيانات', 'Could not reach your data'],
     loadFail: ['تعذّر تحميل البيانات من السحابة: {m}', 'Could not load your data from the cloud: {m}'],
     fbInitFail: ['تعذّر تشغيل الاتصال بالسحابة: {m}', 'Could not start the cloud connection: {m}'],
-    loginSub: ['سجّل الدخول عشان بياناتك تبقى في السحابة وتظهر على أي جهاز.', 'Sign in so your data lives in the cloud and shows up on any device.'],
+    loginSub: ['سجّل الدخول لتبقى بياناتك في السحابة وتظهر على أي جهاز.', 'Sign in so your data lives in the cloud and shows up on any device.'],
     loginEmail: ['الإيميل', 'Email'],
     loginPass: ['كلمة السر', 'Password'],
     loginBtn: ['دخول', 'Sign in'],
     loginForgot: ['نسيت كلمة السر؟', 'Forgot password?'],
     signingIn: ['جارٍ تسجيل الدخول…', 'Signing in…'],
     loginMissing: ['اكتب الإيميل وكلمة السر.', 'Enter your email and password.'],
-    loginNeedEmail: ['اكتب الإيميل الأول عشان نبعت رابط إعادة التعيين.', 'Enter your email first so we can send the reset link.'],
-    loginBad: ['الإيميل أو كلمة السر غلط.', 'Wrong email or password.'],
-    loginNoUser: ['مفيش حساب بالإيميل ده.', 'No account with that email.'],
+    loginNeedEmail: ['اكتب الإيميل أولاً لإرسال رابط إعادة التعيين.', 'Enter your email first so we can send the reset link.'],
+    loginBad: ['الإيميل أو كلمة السر غير صحيحة.', 'Wrong email or password.'],
+    loginNoUser: ['لا يوجد حساب بهذا الإيميل.', 'No account with that email.'],
     loginBadEmail: ['صيغة الإيميل غير صحيحة.', 'That email address is not valid.'],
-    loginTooMany: ['محاولات كتير غلط. استنى شوية وجرّب تاني.', 'Too many attempts. Wait a little and try again.'],
-    loginDisabled: ['الحساب ده متوقف.', 'This account is disabled.'],
+    loginTooMany: ['محاولات كثيرة غير صحيحة. انتظر قليلاً ثم أعد المحاولة.', 'Too many attempts. Wait a little and try again.'],
+    loginDisabled: ['هذا الحساب متوقف.', 'This account is disabled.'],
     loginFailed: ['تعذّر تسجيل الدخول: {m}', 'Could not sign in: {m}'],
-    resetSent: ['بعتنالك رابط إعادة تعيين كلمة السر على {e}.', 'A password reset link was sent to {e}.'],
+    resetSent: ['تم إرسال رابط إعادة تعيين كلمة السر إلى {e}.', 'A password reset link was sent to {e}.'],
     frTitle: ['السحابة فاضية. اختار إزاي تبدأ:', 'Your cloud is empty. Choose how to start:'],
-    frLocal: ['استورد بيانات الجهاز ده', 'Import this device\u2019s data'],
+    frLocal: ['استورد بيانات هذا الجهاز', 'Import this device\u2019s data'],
     frFile: ['استورد من ملف نسخة احتياطية', 'Import from a backup file'],
     frFresh: ['ابدأ من جديد', 'Start fresh'],
-    frNote: ['الاستيراد بيتم داخل المتصفح بالكامل، والملف بيروح لمشروعك انت بس.', 'The import runs entirely in your browser; the file only goes to your own project.'],
-    frNoLocal: ['مفيش بيانات قديمة على الجهاز ده.', 'No older data found on this device.'],
-    syncSaving: ['بيتحفظ…', 'Saving…'],
+    frNote: ['يتم الاستيراد داخل المتصفح بالكامل، والملف يذهب إلى مشروعك أنت فقط.', 'The import runs entirely in your browser; the file only goes to your own project.'],
+    frNoLocal: ['لا توجد بيانات قديمة على هذا الجهاز.', 'No older data found on this device.'],
+    syncSaving: ['جارٍ الحفظ…', 'Saving…'],
     syncSaved: ['محفوظ في السحابة', 'Saved to the cloud'],
     syncError: ['آخر حفظ فشل', 'Last save failed'],
     saveFailed: ['تعذّر الحفظ في السحابة: {m}', 'Could not save to the cloud: {m}'],
-    netOffline: ['مفيش اتصال بالإنترنت: التعديلات اللي هتعملها مش هتوصل للسحابة لحد ما الاتصال يرجع.', 'No internet connection: changes you make will not reach the cloud until the connection is back.'],
+    netOffline: ['لا يوجد اتصال بالإنترنت: التعديلات التي تجريها لن تُحفظ في السحابة حتى يعود الاتصال.', 'No internet connection: changes you make will not reach the cloud until the connection is back.'],
     netBack: ['رجع الاتصال بالسحابة.', 'Cloud connection is back.'],
     btnLocalImport: ['استيراد بيانات الجهاز', 'Import device data'],
-    mergeLocalConfirm: ['هيتم دمج بيانات محفوظة على الجهاز ده مع السحابة:\n{t} تذكرة، {s} حل، {e} موظف، {i} أصل.\n\nمتابعة؟', 'Data saved on this device will be merged into the cloud:\n{t} tickets, {s} solutions, {e} employees, {i} assets.\n\nContinue?'],
+    mergeLocalConfirm: ['سيتم دمج بيانات محفوظة على هذا الجهاز مع السحابة:\n{t} تذكرة، {s} حل، {e} موظف، {i} أصل.\n\nمتابعة؟', 'Data saved on this device will be merged into the cloud:\n{t} tickets, {s} solutions, {e} employees, {i} assets.\n\nContinue?'],
     mergeLocalDone: ['تم دمج بيانات الجهاز مع السحابة.', 'Device data merged into the cloud.'],
     retry: ['إعادة المحاولة', 'Try again'],
-    authSlow: ['مش قادر أوصل للسحابة. اتأكد من الإنترنت وجرّب تاني.', 'Cannot reach the cloud. Check your internet connection and try again.'],
-    noConfig: ['إعدادات الاتصال بالسحابة لسه مش متظبطة (ملف supabase-config.js).', 'The cloud settings are not filled in yet (supabase-config.js).'],
+    authSlow: ['تعذّر الوصول إلى السحابة. تأكد من الإنترنت وأعد المحاولة.', 'Cannot reach the cloud. Check your internet connection and try again.'],
+    noConfig: ['إعدادات الاتصال بالسحابة لم تُضبط بعد (ملف supabase-config.js).', 'The cloud settings are not filled in yet (supabase-config.js).'],
     retrySave: ['إعادة المحاولة', 'Retry'],
-    loginNotConfirmed: ['الإيميل ده لسه مش متأكد. اكد الإيميل الأول.', 'This email is not confirmed yet. Confirm it first.'],
+    loginNotConfirmed: ['هذا الإيميل لم يتم تأكيده بعد. أكّد الإيميل أولاً.', 'This email is not confirmed yet. Confirm it first.'],
     unknownError: ['خطأ غير معروف', 'Unknown error'],
     demoBtn: ['شوف ديمو', 'View demo'],
     demoSignIn: ['جارٍ فتح النسخة التجريبية…', 'Opening the demo…'],
     demoFail: ['تعذّر فتح النسخة التجريبية: {m}', 'Could not open the demo: {m}'],
-    demoBanner: ['دي نسخة تجريبية للعرض فقط — الإضافة والتعديل والحذف والاستيراد متوقفة، وبيانات العرض وهمية.', 'This is a demo version for viewing only — adding, editing, deleting and importing are turned off, and the data shown is made up.'],
-    demoBlocked: ['دي نسخة تجريبية للعرض فقط: مش ممكن تعدّل أو تضيف أو تحذف أو تستورد.', 'This is a demo version for viewing only: you cannot add, edit, delete or import.'],
-    viewerBlocked: ['حسابك للعرض فقط: مش ممكن تضيف أو تعدّل أو تحذف.', 'Your account is view-only: you cannot add, edit or delete.'],
+    demoBanner: ['هذه نسخة تجريبية للعرض فقط — الإضافة والتعديل والحذف والاستيراد متوقفة، وبيانات العرض وهمية.', 'This is a demo version for viewing only — adding, editing, deleting and importing are turned off, and the data shown is made up.'],
+    demoBlocked: ['هذه نسخة تجريبية للعرض فقط: لا يمكنك التعديل أو الإضافة أو الحذف أو الاستيراد.', 'This is a demo version for viewing only: you cannot add, edit, delete or import.'],
+    viewerBlocked: ['حسابك للعرض فقط: لا يمكنك الإضافة أو التعديل أو الحذف.', 'Your account is view-only: you cannot add, edit or delete.'],
     btnExport: ['تصدير نسخة احتياطية', 'Export backup'],
     btnImport: ['استيراد نسخة احتياطية', 'Import backup'],
     langSwitch: ['English', 'عربي'],
@@ -2835,26 +2835,26 @@
     purSubmitSave: ['حفظ التعديل', 'Save changes'],
     purListTitle: ['عهد المصروفات', 'Expense vouchers'],
     purAddNew: ['+ عهدة جديدة', '+ New voucher'],
-    purHint: ['كل عهدة مصروف: الشركة والقسم، المطلوب، مبلغ العهدة اللي اتصرف، وبنود المصروف. الإجمالي = مجموع البنود، وإجمالي الفاتورة = الإجمالي، والباقي = مبلغ العهدة − إجمالي الفاتورة.', 'Each expense voucher: company and department, what it was for, the cash advanced, and the expense lines. Total = sum of lines, invoice total = total, and the remaining = advance − invoice total.'],
+    purHint: ['كل عهدة مصروف: الشركة والقسم، المطلوب، مبلغ العهدة المصروف، وبنود المصروف. الإجمالي = مجموع البنود، وإجمالي الفاتورة = الإجمالي، والباقي = مبلغ العهدة − إجمالي الفاتورة.', 'Each expense voucher: company and department, what it was for, the cash advanced, and the expense lines. Total = sum of lines, invoice total = total, and the remaining = advance − invoice total.'],
     purCompany: ['الشركة', 'Company'],
     purDept: ['القسم', 'Department'],
     purPurpose: ['المطلوب', 'For'],
-    purPurposePh: ['مثال: صيانة لاب بلال', 'e.g. laptop repair'],
+    purPurposePh: ['مثال: صيانة لابتوب بلال', 'e.g. laptop repair'],
     purWorkDate: ['تاريخ الطلب', 'Request date'],
     purAdvDate: ['تاريخ صرف العهدة', 'Advance paid on'],
     purBuyDate: ['تاريخ الشراء', 'Purchase date'],
     purAdvAmount: ['مبلغ العهدة المصروف', 'Advance amount'],
-    purAdvZeroHint: ['لو كتبت 0، تتحسب عهدة تكميلية بتتخصم من عهدة الشركة اللي قبلها.', 'Enter 0 for a supplementary voucher that deducts from the company\'s earlier one.'],
+    purAdvZeroHint: ['إذا كتبت 0، تُحسب عهدة تكميلية تُخصم من عهدة الشركة السابقة.', 'Enter 0 for a supplementary voucher that deducts from the company\'s earlier one.'],
     purOrder: ['الطلب', 'Order'],
-    purGridHint: ['اختار الشركة عشان تشوف عهد المصروفات بتاعتها.', 'Pick a company to see its expense vouchers.'],
+    purGridHint: ['اختر الشركة لعرض عهد المصروفات الخاصة بها.', 'Pick a company to see its expense vouchers.'],
     purBack: ['رجوع للشركات', 'Back to companies'],
     purCoCount: ['{n} عهدة — إجمالي {total}', '{n} vouchers — total {total}'],
     purOwed: ['عليك {v} تسدهم', 'You owe {v}'],
     purDebtLabel: ['المديونية', 'Outstanding'],
-    purOwedNone: ['مفيش مستحقات', 'Nothing owed'],
-    purOwedYou: ['ليك فلوس خدها {v}', 'You are owed {v}'],
+    purOwedNone: ['لا توجد مستحقات', 'Nothing owed'],
+    purOwedYou: ['لك فلوس خذها {v}', 'You are owed {v}'],
     purCoAddTitle: ['إضافة شركة', 'Add company'],
-    purCoAddSub: ['تضيف كارت شركة جديد للوحة المشتريات', 'Adds a new company card to purchases'],
+    purCoAddSub: ['إضافة كارت شركة جديد إلى لوحة المشتريات', 'Adds a new company card to purchases'],
     purCoName: ['اسم الشركة', 'Company name'],
     purCoRename: ['تعديل اسم الشركة', 'Rename company'],
     purCoRenameAsk: ['اسم الشركة الجديد', 'New company name'],
@@ -2874,13 +2874,13 @@
     purSearch: ['بحث في المشتريات', 'Search purchases'],
     purSearchPh: ['ابحث بالشركة أو القسم أو المطلوب...', 'Search by company, department or purpose...'],
     purCount: ['{shown} من {total} عهدة', '{shown} of {total} vouchers'],
-    purEmptyNone: ['مفيش عهد مصروفات مسجلة لسه.', 'No expense vouchers yet.'],
-    purEmptyFiltered: ['مفيش نتايج مطابقة للبحث.', 'No matches for this search.'],
+    purEmptyNone: ['لا توجد عهد مصروفات مسجلة بعد.', 'No expense vouchers yet.'],
+    purEmptyFiltered: ['لا توجد نتائج مطابقة للبحث.', 'No matches for this search.'],
     purSaved: ['تم حفظ العهدة', 'Voucher saved'],
-    purDelAsk: ['تحذف عهدة المصروف دي؟', 'Delete this expense voucher?'],
+    purDelAsk: ['هل تريد حذف عهدة المصروف هذه؟', 'Delete this expense voucher?'],
     purErrPurpose: ['اكتب المطلوب.', 'Enter what it was for.'],
     purErrAmount: ['اكتب مبلغ العهدة المصروف.', 'Enter the advance amount.'],
-    purErrItems: ['ضيف بند مصروف واحد على الأقل.', 'Add at least one expense line.'],
+    purErrItems: ['أضف بند مصروف واحد على الأقل.', 'Add at least one expense line.'],
     purThDate: ['التاريخ', 'Date'],
     purThPurpose: ['المطلوب', 'For'],
     purThAdv: ['مبلغ العهدة', 'Advance'],
@@ -2888,39 +2888,39 @@
     purThRemaining: ['الباقي', 'Remaining'],
     tabMtDash: ['لوحة الصيانات', 'Maintenance dashboard'],
     tabEqDash: ['طباعة عهد الشركات', 'Company custody printing'],
-    eqDashSoon: ['الصفحة دي فاضية مؤقتًا. قوللي هنحط فيها إيه وأنا أعمله.', 'This page is intentionally empty for now.'],
-    coHint: ['دوس على شركة تكتب بيانات الجهاز وتطبع عهدها.', 'Pick a company, fill the device data and print its custody.'],
+    eqDashSoon: ['هذه الصفحة فارغة مؤقتاً. أخبرني بما تريد وضعه فيها وسأقوم به.', 'This page is intentionally empty for now.'],
+    coHint: ['اضغط على شركة لكتابة بيانات الجهاز وطباعة عهدها.', 'Pick a company, fill the device data and print its custody.'],
     coCompanyN: ['شركة {n}', 'Company {n}'],
     coAddCompany: ['شركة جديدة', 'New company'],
     coAddAsk: ['اسم الشركة الجديدة؟', 'New company name?'],
     coRename: ['تغيير اسم الشركة', 'Rename company'],
     coSetLogo: ['تحميل شعار الشركة', 'Upload company logo'],
     coNo: ['رقم العهدة', 'Custody no.'],
-    coNoHint: ['الرقم بيتحدد أوتوماتيك أول ما تطبع.', 'Assigned automatically when you print.'],
+    coNoHint: ['يتم تحديد الرقم تلقائياً عند الطباعة.', 'Assigned automatically when you print.'],
     coNew: ['عهد جديد', 'New custody'],
-    coNewDone: ['الفورم اتفضى — ابدأ عهد جديد.', 'Form cleared - start a new custody.'],
+    coNewDone: ['تم تفريغ النموذج — ابدأ عهداً جديداً.', 'Form cleared - start a new custody.'],
     coArchive: ['أرشيف العهدة المطبوعة', 'Printed custody archive'],
     coAddOld: ['إضافة عهدة قديمة', 'Add an old custody'],
     coOldTitle: ['عهدة قديمة', 'Old custody'],
-    coOldSub: ['ضيف عهدة قديمة للأرشيف', 'Add an old custody to the archive'],
+    coOldSub: ['إضافة عهدة قديمة إلى الأرشيف', 'Add an old custody to the archive'],
     coOldPick: ['ارفع صورة أو PDF للعهدة الموقّعة', 'Upload the signed paper (image or PDF)'],
-    coOldNoFile: ['مفيش ملف مرفوع (اختياري).', 'No file attached (optional).'],
-    coOldFileChosen: ['اترفع: {n}', 'Attached: {n}'],
+    coOldNoFile: ['لا يوجد ملف مرفوع (اختياري).', 'No file attached (optional).'],
+    coOldFileChosen: ['تم الرفع: {n}', 'Attached: {n}'],
     coOldSave: ['حفظ في الأرشيف', 'Save to archive'],
-    coOldNoReq: ['اكتب رقم العهدة الأول.', 'Enter the custody number first.'],
-    coOldSaved: ['اتضافت العهدة {no} في الأرشيف.', 'Custody {no} added to the archive.'],
+    coOldNoReq: ['اكتب رقم العهدة أولاً.', 'Enter the custody number first.'],
+    coOldSaved: ['تمت إضافة العهدة {no} في الأرشيف.', 'Custody {no} added to the archive.'],
     coDocCol: ['المستند', 'Document'],
     coDocOpen: ['فتح المستند', 'Open document'],
     coArchCount: ['{n} عهد', '{n} records'],
-    coArchEmpty: ['مفيش عهدة مطبوعة لسه.', 'No printed custody yet.'],
+    coArchEmpty: ['لا توجد عهدة مطبوعة بعد.', 'No printed custody yet.'],
     coArchWhen: ['وقت الطباعة', 'Printed at'],
-    coReprint: ['طباعة تاني', 'Reprint'],
+    coReprint: ['إعادة الطباعة', 'Reprint'],
     coReuse: ['استخدم البيانات', 'Use this data'],
-    coReuseDone: ['البيانات اتحطت في الفورم.', 'Data loaded into the form.'],
+    coReuseDone: ['تم وضع البيانات في النموذج.', 'Data loaded into the form.'],
     coArchDelete: ['حذف', 'Delete'],
     coArchDeleteAsk: ['تحذف السجل من الأرشيف؟', 'Delete this record from the archive?'],
-    coArchived: ['اتسجل في الأرشيف برقم {no}.', 'Saved in the archive as {no}.'],
-    coLogoSaved: ['اتحفظ شعار الشركة.', 'Company logo saved.'],
+    coArchived: ['تم التسجيل في الأرشيف برقم {no}.', 'Saved in the archive as {no}.'],
+    coLogoSaved: ['تم حفظ شعار الشركة.', 'Company logo saved.'],
     coRenameAsk: ['اسم الشركة', 'Company name'],
     coPrefix: ['بادئة رقم العهدة (إنجليزي)', 'Custody number prefix (English)'],
     coPrefixAsk: ['البادئة الإنجليزية لرقم العهدة (مثال: Reav)', 'English prefix for the custody number (e.g. Reav)'],
@@ -2940,19 +2940,19 @@
     coItemAdd: ['+', '+'],
     coItemAddTitle: ['إضافة سطر جديد', 'Add a new row'],
     coItemDel: ['حذف السطر', 'Delete row'],
-    coItemsHint: ['ضيف سطر لكل جهاز أو صنف مستلم. الخانة اللي تسيبها فاضية تفضل فاضية في الطباعة.', 'Add a row per device or item received. Empty cells print empty.'],
+    coItemsHint: ['أضف سطراً لكل جهاز أو صنف مستلم. الخانة التي تتركها فارغة تبقى فارغة في الطباعة.', 'Add a row per device or item received. Empty cells print empty.'],
     coFoot: ['تذييل الصفحة (العنوان والتليفون والإيميل)', 'Page footer (address, phone, email)'],
-    coFootHint: ['بيظهر صغير تحت العهدة في الطباعة.', 'Prints small at the bottom of the custody.'],
+    coFootHint: ['يظهر صغيراً أسفل العهدة في الطباعة.', 'Prints small at the bottom of the custody.'],
     coPrint: ['طباعة عهده', 'Print custody'],
     coDocTitle: ['عهد استلام جهاز', 'Device custody form'],
     coSignEmployee: ['توقيع الموظف', 'Employee signature'],
     coSignCompany: ['توقيع الشركة', 'Company signature'],
     mdKpiMonth: ['صيانات الشهر', 'Maintenance this month'],
     mdKpiMonthSub: ['مسجلة في الشهر المختار', 'Recorded in the selected month'],
-    mdKpiDevices: ['أجهزة اتصانت عليها', 'Devices serviced'],
+    mdKpiDevices: ['أجهزة تم إجراء صيانة لها', 'Devices serviced'],
     mdKpiDevicesSub: ['أجهزة مختلفة في الشهر', 'Distinct devices this month'],
-    mdKpiEmps: ['موظفين', 'Employees'],
-    mdKpiEmpsSub: ['موظفين اتعملتلهم صيانة', 'Employees with maintenance'],
+    mdKpiEmps: ['موظفون', 'Employees'],
+    mdKpiEmpsSub: ['موظفون تمت لهم صيانة', 'Employees with maintenance'],
     mdKpiUpcoming: ['صيانات جاية', 'Due soon'],
     mdKpiUpcomingSub: ['مستحقة خلال 30 يوم', 'Due within 30 days'],
     mdKpiSpent: ['المبلغ المصروف في الشهر', 'Amount spent this month'],
@@ -2960,7 +2960,7 @@
     mdKpiSpentCount: ['محسوب من {n} صيانة مكتوب فيها تكلفة', 'From {n} records with a cost'],
     mdByTypeTitle: ['الصيانات حسب النوع', 'Maintenance by type'],
     mdByTypeSub: ['عدد الصيانات لكل نوع في الشهر المختار', 'Records per type in the selected month'],
-    mdTopDevicesTitle: ['أكتر الأجهزة صيانة', 'Most serviced devices'],
+    mdTopDevicesTitle: ['الأجهزة الأكثر صيانة', 'Most serviced devices'],
     mdTopDevicesSub: ['عدد مرات الصيانة لكل جهاز في الشهر', 'Times serviced per device this month'],
     mdByEmpTitle: ['الصيانة حسب الموظف', 'Maintenance by employee'],
     mdByEmpSub: ['عدد الصيانات وآخر صيانة لكل موظف', 'Records and last service per employee'],
@@ -2971,7 +2971,7 @@
     mdThLast: ['آخر صيانة', 'Last service'],
     mdThNext: ['الصيانة الجاية', 'Next service'],
     mdThDate: ['التاريخ', 'Date'],
-    mdNoUpcoming: ['مفيش صيانات مستحقة قريب.', 'Nothing due soon.'],
+    mdNoUpcoming: ['لا توجد صيانات مستحقة قريباً.', 'Nothing due soon.'],
     mdNoDevice: ['بدون جهاز', 'No device'],
     tabDashboard: ['لوحة العهد', 'Custody dashboard'],
     tabInvDashboard: ['لوحة الحصر', 'Inventory dashboard'],
@@ -2982,7 +2982,7 @@
     mtSubmitSave: ['حفظ التعديل', 'Save changes'],
     mtAddOpen: ['+ تسجيل صيانة', '+ Record maintenance'],
     mtListTitle: ['سجل الصيانة', 'Maintenance log'],
-    mtHint: ['اختار الموظف الأول، هتظهرلك أجهزته من العهد والحصر، وتسجل عليها الصيانة.', 'Pick the employee first; his devices from custody and inventory show up so you can log maintenance on them.'],
+    mtHint: ['اختر الموظف أولاً، ستظهر أجهزته من العهد والحصر، ويمكنك تسجيل الصيانة عليها.', 'Pick the employee first; his devices from custody and inventory show up so you can log maintenance on them.'],
     mtDevice: ['الجهاز', 'Device'],
     mtDeviceType: ['نوع الجهاز', 'Device type'],
     mtNoDevice: ['بدون جهاز (صيانة عامة)', 'No device (general)'],
@@ -3003,16 +3003,16 @@
     docOpen: ['فتح', 'Open'],
     docPrint: ['طباعة', 'Print'],
     docDownload: ['حفظ على الجهاز', 'Download'],
-    docNoneHint: ['مفيش مستند موقّع محفوظ للموظف ده. ارفع صورة أو PDF للعهد الموقّع.', 'No signed document saved for this employee. Upload an image or PDF.'],
-    docSaved: ['اتحفظ العهد الموقّع.', 'Signed custody saved.'],
-    docDeleted: ['اتحذف العهد الموقّع.', 'Signed custody deleted.'],
+    docNoneHint: ['لا يوجد مستند موقّع محفوظ لهذا الموظف. ارفع صورة أو PDF للعهد الموقّع.', 'No signed document saved for this employee. Upload an image or PDF.'],
+    docSaved: ['تم حفظ العهد الموقّع.', 'Signed custody saved.'],
+    docDeleted: ['تم حذف العهد الموقّع.', 'Signed custody deleted.'],
     docConfirmDel: ['تأكيد حذف العهد الموقّع؟', 'Delete the signed custody document?'],
     docBadType: ['الملف لازم يكون صورة أو PDF.', 'The file must be an image or PDF.'],
-    docTooBig: ['الـ PDF كبير (الحد 3 ميجا). صوّره أو اضغطه الأول.', 'PDF too large (max 3 MB). Compress it first.'],
-    docPopupBlocked: ['المتصفح منع فتح نافذة جديدة. اسمح بالنوافذ المنبثقة وجرب تاني.', 'Popup blocked. Allow popups and try again.'],
-    docOpenFail: ['مش قادر أفتح الملف.', 'Cannot open the file.'],
+    docTooBig: ['ملف PDF كبير (الحد 3 ميجا). صوّره أو اضغطه أولاً.', 'PDF too large (max 3 MB). Compress it first.'],
+    docPopupBlocked: ['المتصفح منع فتح نافذة جديدة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.', 'Popup blocked. Allow popups and try again.'],
+    docOpenFail: ['تعذّر فتح الملف.', 'Cannot open the file.'],
     docAddedAt: ['تاريخ الرفع', 'Uploaded'],
-    docSignedTitle: ['العهد الموقّع موجود — دوس للعرض أو الطباعة', 'Signed custody on file - click to view or print'],
+    docSignedTitle: ['العهد الموقّع موجود — اضغط للعرض أو الطباعة', 'Signed custody on file - click to view or print'],
     docNoneTitle: ['ارفع صورة أو PDF للعهد الموقّع', 'Upload an image or PDF of the signed document'],
     mtStatusField: ['الحالة', 'Status'],
     mtStRepaired: ['تم صيانته', 'Repaired'],
@@ -3024,10 +3024,10 @@
     mtSearch: ['بحث في سجل الصيانة', 'Search the maintenance log'],
     mtSearchPh: ['ابحث بالموظف أو الجهاز أو المشكلة أو الحل...', 'Search by employee, device, problem or solution...'],
     mtCount: ['المعروض: {shown} من {total}', 'Showing {shown} of {total}'],
-    mtEmptyNone: ['مفيش صيانة مسجلة لسه. اضغط «+ تسجيل صيانة» وابدأ.', 'No maintenance recorded yet. Click "+ Record maintenance" to start.'],
-    mtEmptyFiltered: ['مفيش نتائج مطابقة للبحث.', 'No records match the search.'],
+    mtEmptyNone: ['لا توجد صيانة مسجلة بعد. اضغط «+ تسجيل صيانة» للبدء.', 'No maintenance recorded yet. Click "+ Record maintenance" to start.'],
+    mtEmptyFiltered: ['لا توجد نتائج مطابقة للبحث.', 'No records match the search.'],
     mtSaved: ['تم تسجيل الصيانة.', 'Maintenance saved.'],
-    errMtEmp: ['اختار الموظف الأول.', 'Pick the employee first.'],
+    errMtEmp: ['اختر الموظف أولاً.', 'Pick the employee first.'],
     errMtCompany: ['الشركة مطلوبة: اختار الشركة قبل الحفظ.', 'Company is required: pick it before saving.'],
     errMtDept: ['القسم مطلوب: اكتب القسم قبل الحفظ.', 'Department is required: enter it before saving.'],
     errMtReq: ['الشركة والقسم مطلوبين.', 'Company and department are required.'],
@@ -3035,7 +3035,7 @@
     supName: ['اسم المورد', 'Supplier name'],
     supPhone: ['التليفون', 'Phone'],
     supCompany: ['الشركة / الجهة', 'Company / entity'],
-    supSupplies: ['بيورد إيه', 'Supplies'],
+    supSupplies: ['ماذا يورد', 'Supplies'],
     supSuppliesPh: ['مثال: لابتوبات، طابعات، خراطيش', 'e.g. laptops, printers, cartridges'],
     supStatus: ['الحالة', 'Status'],
     supStatusNew: ['جديد', 'New'],
@@ -3051,11 +3051,11 @@
     supSearch: ['بحث في الموردين', 'Search suppliers'],
     supSearchPh: ['ابحث بالاسم أو التليفون أو الشركة أو الأصناف...', 'Search by name, phone, company or supplies...'],
     supCount: ['الموردون المعروضون: {shown} من {total}', 'Suppliers shown: {shown} of {total}'],
-    supEmptyNone: ['مفيش موردين مسجلين لسه. اضغط «+ إضافة مورد» وابدأ.', 'No suppliers yet. Click "+ New supplier" to start.'],
-    supEmptyFiltered: ['مفيش نتائج مطابقة للبحث.', 'No suppliers match the search.'],
-    supHint: ['سجّل هنا الموردين اللي بتتعامل معاهم: الاسم، التليفون، الشركة أو الجهة، وبيوردوا إيه.', 'Record the suppliers you deal with: name, phone, company or entity, and what they supply.'],
+    supEmptyNone: ['لا يوجد موردون مسجلون بعد. اضغط «+ إضافة مورد» للبدء.', 'No suppliers yet. Click "+ New supplier" to start.'],
+    supEmptyFiltered: ['لا توجد نتائج مطابقة للبحث.', 'No suppliers match the search.'],
+    supHint: ['سجّل هنا الموردين الذين تتعامل معهم: الاسم، التليفون، الشركة أو الجهة، وما يوردونه.', 'Record the suppliers you deal with: name, phone, company or entity, and what they supply.'],
     supSaved: ['تم حفظ المورد.', 'Supplier saved.'],
-    errSupName: ['اكتب اسم المورد الأول.', 'Enter the supplier name first.'],
+    errSupName: ['اكتب اسم المورد أولاً.', 'Enter the supplier name first.'],
     confirmDelSup: ['تأكيد حذف المورد؟', 'Delete this supplier?'],
     navMenu: ['الأقسام', 'Sections'],
     navSections: ['الأقسام', 'Sections'],
@@ -3069,7 +3069,7 @@
     tdKpiOpenedSub: ['تذاكر اتفتحت في الشهر المختار', 'Tickets opened in the selected month'],
     tdKpiResolved: ['تم حلها', 'Resolved'],
     tdKpiResolvedSub: ['من تذاكر الشهر', 'Of the month tickets'],
-    tdKpiOpen: ['لسه مفتوحة', 'Still open'],
+    tdKpiOpen: ['ما زالت مفتوحة', 'Still open'],
     tdKpiOpenSub: ['من تذاكر الشهر', 'Of the month tickets'],
     tdKpiRate: ['نسبة الحل', 'Resolved rate'],
     tdKpiRateSub: ['محلولة من إجمالي الشهر', 'Resolved share of the month'],
@@ -3082,33 +3082,33 @@
     tdThMonth: ['الشهر', 'Month'],
     tdKpiAvg: ['متوسط زمن الحل', 'Average resolution time'],
     tdKpiAvgSub: ['من التذاكر المحلولة في الشهر', 'Across the month\u2019s resolved tickets'],
-    tdKpiTop: ['أكتر عطل متكرر', 'Top recurring fault'],
-    tdKpiTopSub: ['أكتر نوع عطل في الشهر', 'Most frequent category this month'],
+    tdKpiTop: ['العطل الأكثر تكراراً', 'Top recurring fault'],
+    tdKpiTopSub: ['نوع العطل الأكثر تكراراً في الشهر', 'Most frequent category this month'],
     tdByDeptTitle: ['متوسط الحل والأعطال حسب القسم', 'Resolution time and faults by department'],
-    tdByDeptSub: ['القسم، عدد التذاكر، متوسط زمن الحل، وأكتر عطل متكرر', 'Department, ticket count, average resolution time and top fault'],
-    tdFaultsTitle: ['أكتر الأعطال تكراراً', 'Most repeated faults'],
+    tdByDeptSub: ['القسم، عدد التذاكر، متوسط زمن الحل، وأكثر عطل تكراراً', 'Department, ticket count, average resolution time and top fault'],
+    tdFaultsTitle: ['الأعطال الأكثر تكراراً', 'Most repeated faults'],
     tdFaultsSub: ['عدد التذاكر لكل نوع عطل في الشهر المختار', 'Tickets per fault type in the selected month'],
     tdThDept: ['القسم', 'Department'],
     tdThTickets: ['تذاكر', 'Tickets'],
     tdThAvg: ['متوسط زمن الحل', 'Avg resolution'],
-    tdThTop: ['أكتر عطل', 'Top fault'],
+    tdThTop: ['العطل الأكثر تكراراً', 'Top fault'],
     tdNoDept: ['بدون قسم', 'No department'],
     tdKpiTopCount: ['{n} تذكرة في الشهر', '{n} tickets this month'],
     tdKpiAvgCount: ['من {n} تذكرة محلولة', 'across {n} resolved tickets'],
     durMin: ['{n} دقيقة', '{n} min'],
     durHour: ['{n} ساعة', '{n} h'],
     durDay: ['{n} يوم', '{n} d'],
-    tdThOpened: ['اتفتحت', 'Opened'],
+    tdThOpened: ['تم الفتح', 'Opened'],
     tdThDone: ['تم حلها', 'Resolved'],
-    tdThStill: ['لسه مفتوحة', 'Still open'],
+    tdThStill: ['ما زالت مفتوحة', 'Still open'],
     tdMonthsTitle: ['عدد التذاكر لكل شهر', 'Tickets per month'],
-    tdMonthsSub: ['دوس على أي شهر تشوف تذاكره', 'Click a month to see its tickets'],
+    tdMonthsSub: ['اضغط على أي شهر لعرض تذاكره', 'Click a month to see its tickets'],
     fileTicketDash: ['تذاكر-الشهر', 'tickets-month'],
     sheetTicketDash: ['تذاكر الشهر', 'Tickets of the month'],
     invDashTotal: ['إجمالي الأصول', 'Total assets'],
-    stockHint: ['حاجات الاستوك بتتسجل هنا لوحدها، ومش بتظهر في الحصر ولا في العهد ولا في تصدير الحصر.', 'Stock items are recorded here on their own. They do not appear in الحصر, in العهد, or in the الحصر export.'],
+    stockHint: ['تُسجَّل قطع الاستوك هنا بشكل منفصل، ولا تظهر في الحصر ولا في العهد ولا في تصدير الحصر.', 'Stock items are recorded here on their own. They do not appear in الحصر, in العهد, or in the الحصر export.'],
     stockSub: ['عدد قطع الاستوك: {n}', 'Stock items: {n}'],
-    stockEmpty: ['مفيش حاجات في الاستوك لحد الآن. أضف من الفورم فوق.', 'No stock items yet. Add one with the form above.'],
+    stockEmpty: ['لا توجد قطع في الاستوك حتى الآن. أضف من النموذج أعلى الصفحة.', 'No stock items yet. Add one with the form above.'],
     stockSavedNotice: ['تم حفظ القطعة في الاستوك.', 'Saved to stock.'],
     stockDetailsSub: ['تفاصيل قطعة في الاستوك', 'Stock item details'],
     invAddOpen: ['+ إضافة أصل جديد', '+ New asset'],
@@ -3119,7 +3119,7 @@
     stockByLoc: ['الاستوك حسب الموقع', 'Stock by location'],
     stockSecInactive: ['غير نشط في stock ({n})', 'Inactive in stock ({n})'],
     stockSecDamaged: ['تالف في stock ({n})', 'Damaged in stock ({n})'],
-    invFormCloseTitle: ['إغلاق الفورم', 'Close the form'],
+    invFormCloseTitle: ['إغلاق النموذج', 'Close the form'],
     fileStock: ['stock', 'stock'],
     sheetStock: ['stock', 'stock'],
     invDashTotalSub: ['أصل مسجل في الحصر', 'assets recorded in inventory'],
@@ -3128,15 +3128,15 @@
     invDashLocs: ['عدد المواقع', 'Locations'],
     invDashLocsSub: ['مواقع مسجلة', 'locations recorded'],
     invDashEmps: ['عدد الموظفين', 'Employees'],
-    invDashEmpsSub: ['موظفين عليهم أصول', 'employees with assets'],
+    invDashEmpsSub: ['موظفون لديهم أصول', 'employees with assets'],
     invDashByType: ['الأصول حسب النوع', 'Assets by type'],
     invDashByStatus: ['الأصول حسب الحالة', 'Assets by status'],
     invDashByLoc: ['الأصول حسب الموقع', 'Assets by location'],
     invDashByEmp: ['الأصول حسب الموظف', 'Assets by employee'],
-    invDashNoEmp: ['مفيش أصول مسندة لموظفين', 'No assets assigned to employees yet'],
+    invDashNoEmp: ['لا توجد أصول مسندة لموظفين', 'No assets assigned to employees yet'],
     invLinkedTo: ['مرتبط بـ', 'Linked to'],
     invLinkedTag: ['مرتبط', 'Linked'],
-    invLinkedMissing: ['الأصل الأصلي مش موجود', 'Parent asset not found'],
+    invLinkedMissing: ['الأصل الأصلي غير موجود', 'Parent asset not found'],
     save: ['حفظ التعديلات', 'Save changes'],
     cancel: ['إلغاء', 'Cancel'],
     close: ['إغلاق', 'Close'],
@@ -3144,19 +3144,19 @@
     search: ['بحث', 'Search'],
     clearFilters: ['مسح الفلاتر', 'Clear filters'],
     btnExportXlsx: ['تصدير Excel', 'Export Excel'],
-    exportEmpty: ['مفيش بيانات في التبويب ده لتصديرها.', 'There is no data in this tab to export.'],
+    exportEmpty: ['لا توجد بيانات في هذا التبويب لتصديرها.', 'There is no data in this tab to export.'],
     exportDone: ['تم تصدير ملف Excel: {name}', 'Excel file exported: {name}'],
-    exportFail: ['تعذّر إنشاء ملف Excel على المتصفح ده. جرّب متصفح أحدث.', 'Could not build the Excel file in this browser. Try a newer browser.'],
+    exportFail: ['تعذّر إنشاء ملف Excel على هذا المتصفح. جرّب متصفحاً أحدث.', 'Could not build the Excel file in this browser. Try a newer browser.'],
 
     /* ---------- العهد ---------- */
     eqListTitle: ['عهد الموظفين', 'Assigned Equipment'],
     eqAddEmp: ['إضافة موظف', 'Add employee'],
-    eqHint: ['اضغط على أي موظف لتفتح عهده وتضيف أو تعدّل من داخل سجله.', 'Click any employee to open their equipment and add or edit it inside their own record.'],
-    eqHintViewer: ['اضغط على أي موظف لتفتح عهده وتشوف تفاصيله.', 'Click any employee to open their equipment record and view it.'],
+    eqHint: ['اضغط على أي موظف لعرض عهده وإضافة أو تعديل بياناته من داخل سجله.', 'Click any employee to open their equipment and add or edit it inside their own record.'],
+    eqHintViewer: ['اضغط على أي موظف لعرض عهده وتفاصيله.', 'Click any employee to open their equipment record and view it.'],
     eqSearchPh: ['ابحث بالاسم أو الكود أو القسم أو السيريال...', 'Search by name, ID, department, serial...'],
     eqCount: ['الموظفون المعروضون: {shown} من {total} — عدد القطع في المعروض: {items}', 'Employees shown: {shown} of {total} — items shown: {items}'],
-    eqEmptyNone: ['مفيش موظفين مسجلين. اضغط «إضافة موظف» فوق، أو استورد ملف CSV/TSV.', 'No employees yet. Use "Add employee" above, or import a CSV/TSV file.'],
-    eqEmptyFiltered: ['مفيش موظفين مطابقين للبحث أو الفلاتر الحالية. جرّب كلمات تانية أو امسح الفلاتر.', 'No employees match the current search or filters. Try different words or clear the filters.'],
+    eqEmptyNone: ['لا يوجد موظفون مسجلون. اضغط «إضافة موظف» أعلى الصفحة، أو استورد ملف CSV/TSV.', 'No employees yet. Use "Add employee" above, or import a CSV/TSV file.'],
+    eqEmptyFiltered: ['لا يوجد موظفون مطابقون للبحث أو الفلاتر الحالية. جرّب كلمات أخرى أو امسح الفلاتر.', 'No employees match the current search or filters. Try different words or clear the filters.'],
     thName: ['اسم الموظف', 'Employee name'],
     thEmpId: ['كود الموظف', 'Emp ID'],
     thJobTitle: ['المسمى الوظيفي', 'Job title'],
@@ -3182,25 +3182,25 @@
     allStatuses: ['كل الحالات', 'All statuses'],
     empAdd: ['إضافة موظف', 'Add employee'],
     empEdit: ['تعديل بيانات الموظف', 'Edit employee'],
-    empSub: ['بيانات الموظف فقط. العهد بتتضاف من داخل سجل الموظف.', 'Employee details only. Items are added from inside the employee record.'],
+    empSub: ['بيانات الموظف فقط. تُضاف العهد من داخل سجل الموظف.', 'Employee details only. Items are added from inside the employee record.'],
     empSave: ['حفظ الموظف', 'Save employee'],
     cEmployee: ['اسم الموظف', 'Employee name'],
     cEmpId: ['كود الموظف (Emp ID)', 'Employee ID (Emp ID)'],
     cCompany: ['الشركة', 'Company'],
     comboOpen: ['فتح القائمة', 'Open list'],
-    comboNone: ['مفيش قيم محفوظة لسه — اكتب قيمة جديدة', 'No saved values yet — type a new one'],
+    comboNone: ['لا توجد قيم محفوظة بعد — اكتب قيمة جديدة', 'No saved values yet — type a new one'],
     comboAdd: ['إضافة «{v}»', 'Add "{v}"'],
     exportHint: ['يصدّر المعروض حالياً بعد الفلاتر', 'Exports what is currently shown after filters'],
     cJobTitle: ['المسمى الوظيفي', 'Job title'],
     cDepartment: ['القسم', 'Department'],
     cLocation: ['الموقع', 'Location'],
     errEmpName: ['من فضلك أدخل اسم الموظف.', 'Please enter the employee name.'],
-    errEmpDup: ['فيه موظف تاني بنفس الكود أو نفس الاسم. عدّل الكود أو الاسم.', 'Another employee already has this ID or name. Change the ID or the name.'],
+    errEmpDup: ['يوجد موظف آخر بنفس الكود أو الاسم. عدّل الكود أو الاسم.', 'Another employee already has this ID or name. Change the ID or the name.'],
     confirmDelEmp: ['حذف الموظف «{name}» وكل عهده ({n} قطعة)؟ لا يمكن التراجع.', 'Delete employee "{name}" and all their equipment ({n} items)? This cannot be undone.'],
     empSaved: ['تم حفظ بيانات الموظف.', 'Employee saved.'],
     itemsTitle: ['عهد الموظف', 'Employee equipment'],
-    itemsNone: ['مفيش عهد مسجلة للموظف ده. اضغط «إضافة عهد» لتبدأ.', 'No equipment recorded for this employee yet. Use "Add item" to start.'],
-    itemsFilteredNone: ['مفيش عهد مطابقة للفلاتر الحالية لهذا الموظف.', 'No equipment matches the current filters for this employee.'],
+    itemsNone: ['لا توجد عهد مسجلة لهذا الموظف. اضغط «إضافة عهد» للبدء.', 'No equipment recorded for this employee yet. Use "Add item" to start.'],
+    itemsFilteredNone: ['لا توجد عهد مطابقة للفلاتر الحالية لهذا الموظف.', 'No equipment matches the current filters for this employee.'],
     itemAdd: ['إضافة عهد', 'Add item'],
     itemEdit: ['تعديل العهدة', 'Edit item'],
     itemSub: ['الموظف: {name}', 'Employee: {name}'],
@@ -3236,8 +3236,8 @@
     thColour: ['اللون', 'Colour'],
     thInches: ['البوصة', 'Inches'],
     thPorts: ['المنافذ', 'Ports'],
-    errItemType: ['اختار أو اكتب نوع العهدة الأول.', 'Choose or type the item type first.'],
-    confirmDelItem: ['حذف العهدة دي من سجل الموظف؟', 'Delete this item from the employee record?'],
+    errItemType: ['اختر نوع العهدة أو اكتبه أولاً.', 'Choose or type the item type first.'],
+    confirmDelItem: ['حذف هذه العهدة من سجل الموظف؟', 'Delete this item from the employee record?'],
     itemSaved: ['تم حفظ العهدة.', 'Item saved.'],
     demoWarnEq: ['الموظفون والعهد المعلَّمين بـ«مثال» أمثلة توضيحية فقط وليست بياناتك. امسحها من الزر الأحمر.', 'Employees and items marked "Sample" are placeholder examples, not your data. Remove them with the red button.'],
     demoBtnEq: ['حذف بيانات الأمثلة ({n})', 'Delete sample data ({n})'],
@@ -3246,7 +3246,7 @@
 
     /* ---------- لوحة المعلومات ---------- */
     dashEmployees: ['عدد الموظفين', 'Employees'],
-    dashEmpSubFmt: ['{n} موظف عليهم عهد', '{n} of them hold equipment'],
+    dashEmpSubFmt: ['{n} موظف لديهم عهد', '{n} of them hold equipment'],
     dashItems: ['إجمالي العهد', 'Total items'],
     dashItemsSub: ['قطعة مسجلة على الموظفين', 'Items recorded against employees'],
     dashDepts: ['عدد الأقسام', 'Departments'],
@@ -3255,11 +3255,11 @@
     dashByType: ['العهد حسب النوع', 'Items by type'],
     dashTypeSub: ['كل الأنواع بالقائمة الأساسية، حتى لو العدد صفر', 'Every base type, even when the count is zero'],
     dashByStatus: ['العهد حسب الحالة', 'Items by status'],
-    dashStatusSub: ['ألوان الحالة زي ما بتظهر في الجداول', 'Same colours as the tables'],
+    dashStatusSub: ['ألوان الحالة كما تظهر في الجداول', 'Same colours as the tables'],
     dashByDept: ['حسب القسم', 'By department'],
     dashByLoc: ['حسب الموقع', 'By location'],
-    dashNone: ['مفيش بيانات لسه', 'No data yet'],
-    dashOtherTypes: ['أنواع تانية موجودة في البيانات', 'Other type values found in the data'],
+    dashNone: ['لا توجد بيانات بعد', 'No data yet'],
+    dashOtherTypes: ['أنواع أخرى موجودة في البيانات', 'Other type values found in the data'],
     dashUnset: ['غير محدد', 'Not set'],
     dashCountFmt: ['{n} قطعة', '{n} items'],
     dashEmpCountFmt: ['{n} موظف', '{n} employees'],
@@ -3296,64 +3296,64 @@
     iSearchPh: ['ابحث في كل الحقول: الموقع، النوع، السيريال، الموظف، الرقم التعريفي...', 'Search all fields: location, type, serial, employee, tag...'],
     invListTitle: ['حصر الأصول', 'Asset inventory'],
     invCount: ['عدد الأصول المعروضة: {shown} من {total}', 'Showing {shown} of {total} assets'],
-    invEmptyNone: ['حصر الأصول فاضي. استورد ملف CSV/TSV من الزر فوق، أو أضف أول أصل من النموذج.', 'The inventory is empty. Import a CSV/TSV file above, or add the first asset with the form.'],
-    invEmptyFiltered: ['مفيش أصول مطابقة للبحث أو الفلاتر الحالية.', 'No assets match the current search or filters.'],
+    invEmptyNone: ['حصر الأصول فارغ. استورد ملف CSV/TSV من الزر أعلى الصفحة، أو أضف أول أصل من النموذج.', 'The inventory is empty. Import a CSV/TSV file above, or add the first asset with the form.'],
+    invEmptyFiltered: ['لا توجد أصول مطابقة للبحث أو الفلاتر الحالية.', 'No assets match the current search or filters.'],
     invViewByEmployee: ['بالموظف', 'By employee'],
     invViewAll: ['كل الأصول', 'All assets'],
     invEmpAssetsTitle: ['أصول الموظف', "Employee's assets"],
-    invEmpNone: ['مفيش أصول مسجلة على الموظف ده. اضغط «+ أصل» لتبدأ.', 'No assets recorded for this employee yet. Use "+ Asset" to start.'],
+    invEmpNone: ['لا توجد أصول مسجلة على هذا الموظف. اضغط «+ أصل» للبدء.', 'No assets recorded for this employee yet. Use "+ Asset" to start.'],
     invEmpNoEmp: ['بدون موظف', 'No employee'],
-    invEmpNoneTitle: ['موظفين بدون أصول', 'Employees with no assets'],
-    invEmpNoneFilteredTitle: ['موظفين بدون أصول مطابقة', 'Employees with no matching assets'],
+    invEmpNoneTitle: ['موظفون بدون أصول', 'Employees with no assets'],
+    invEmpNoneFilteredTitle: ['موظفون بدون أصول مطابقة', 'Employees with no matching assets'],
     allEmployees: ['كل الموظفين', 'All employees'],
     invAddAssetShort: ['+ أصل', '+ Asset'],
     actEditEmp: ['تعديل الموظف', 'Edit employee'],
-    eqNoItemsLine: ['موظفين بدون عهد ({n})', 'Employees with no custody items ({n})'],
-    eqExportNoItems: ['مفيش موظفين عندهم عهد في الفلتر الحالي — التصدير بيطلع الموظفين اللي عندهم عهد بس.', 'No employees with custody items match the current filters — the export only includes employees who have custody items.'],
-    eqNoCustLine: ['موظفين مالهمش عهد: {n} — مش ظاهرين في القايمة', 'Employees with no custody: {n} — not shown in the list'],
-    eqNoCustBtn: ['إضافة عهد لموظف مالوش عهد', 'Add custody for an employee with none'],
+    eqNoItemsLine: ['موظفون بدون عهد ({n})', 'Employees with no custody items ({n})'],
+    eqExportNoItems: ['لا يوجد موظفون لديهم عهد في الفلتر الحالي — التصدير يشمل الموظفين الذين لديهم عهد فقط.', 'No employees with custody items match the current filters — the export only includes employees who have custody items.'],
+    eqNoCustLine: ['موظفون بدون عهد: {n} — غير ظاهرين في القائمة', 'Employees with no custody: {n} — not shown in the list'],
+    eqNoCustBtn: ['إضافة عهد لموظف بدون عهد', 'Add custody for an employee with none'],
     eqNoCustTitle: ['إضافة عهد لموظف', 'Add custody for an employee'],
-    eqNoCustSub: ['{n} موظف مالهمش عهد — اختار واحد', '{n} employees with no custody — pick one'],
-    eqNoCustOnly: ['مفيش موظفين عندهم عهد في الفلتر الحالي.', 'No employees with custody match the current filters.'],
+    eqNoCustSub: ['{n} موظف بدون عهد — اختر واحداً', '{n} employees with no custody — pick one'],
+    eqNoCustOnly: ['لا يوجد موظفون لديهم عهد في الفلتر الحالي.', 'No employees with custody match the current filters.'],
     eqNoCustEdit: ['بياناته', 'Details'],
     errInvCompany: ['الشركة مطلوبة: اكتب الشركة قبل الحفظ.', 'Company is required: enter it before saving.'],
-    impDoneInvSkip: ['تم استيراد {n} أصل. اتخطى {s} صف من غير شركة (مفيش موظف مطابق ياخد منه الشركة).', 'Imported {n} assets. Skipped {s} rows with no company (no matching employee to take it from).'],
+    impDoneInvSkip: ['تم استيراد {n} أصل. تم تجاوز {s} صف بدون شركة (لا يوجد موظف مطابق يأخذ منه الشركة).', 'Imported {n} assets. Skipped {s} rows with no company (no matching employee to take it from).'],
     invThCount: ['الأصول', 'Assets'],
     actTransfer: ['نقل', 'Transfer'],
     actToStock: ['إلى المخزن', 'To stock'],
     actMenu: ['الإجراءات', 'Actions'],
     buildLabel: ['الإصدار', 'Version'],
     buildRefresh: ['تحديث', 'Refresh'],
-    confirmToStock: ['هتنقل الجهاز من الموظف للمخزن؟ هيتشال من الحصر ويظهر في المخزن.', 'Move this device from the employee to stock? It leaves inventory and shows in stock.'],
-    toStockDone: ['اتنقل للمخزن ({n})', 'Moved to stock ({n})'],
+    confirmToStock: ['هل تريد نقل الجهاز من الموظف إلى المخزن؟ سيُزال من الحصر ويظهر في المخزن.', 'Move this device from the employee to stock? It leaves inventory and shows in stock.'],
+    toStockDone: ['تم النقل إلى المخزن ({n})', 'Moved to stock ({n})'],
     stockFrom: ['كان مع', 'Was with'],
     trTitle: ['نقل بند', 'Transfer'],
-    trSub: ['انقل البند لموظف تاني. الحالة والتواريخ بتفضل زي ما هي.', 'Move this item to another employee. Status and dates stay as they are.'],
+    trSub: ['انقل البند إلى موظف آخر. الحالة والتواريخ تبقى كما هي.', 'Move this item to another employee. Status and dates stay as they are.'],
     trItem: ['البند', 'Item'],
     trFrom: ['من', 'From'],
     trToEmp: ['الموظف الجديد', 'New employee'],
     trGo: ['نقل', 'Transfer'],
-    trNoEmp: ['اختار الموظف اللي هيستلم البند.', 'Choose the employee who will receive it.'],
-    trSame: ['البند بالفعل مع الموظف ده.', 'This item is already with that employee.'],
+    trNoEmp: ['اختر الموظف الذي سيستلم البند.', 'Choose the employee who will receive it.'],
+    trSame: ['البند موجود بالفعل مع هذا الموظف.', 'This item is already with that employee.'],
     trDone: ['تم نقل البند إلى {name}.', 'Moved to {name}.'],
-    trNoEmployees: ['مفيش موظف تاني في القايمة. أضف موظف من تبويب العهد الأول.', 'No other employees yet. Add an employee in the custody tab first.'],
-    trLinkedBlocked: ['الأصل ده مرتبط بـ {p}، وبيتنقل معاه. انقل {p} نفسه.', 'This asset is linked to {p} and moves with it. Transfer {p} instead.'],
+    trNoEmployees: ['لا يوجد موظف آخر في القائمة. أضف موظفاً من تبويب العهد أولاً.', 'No other employees yet. Add an employee in the custody tab first.'],
+    trLinkedBlocked: ['هذا الأصل مرتبط بـ {p} وينتقل معه. انقل {p} نفسه.', 'This asset is linked to {p} and moves with it. Transfer {p} instead.'],
     trLast: ['من {from} إلى {to} — {date}', '{from} to {to} on {date}'],
-    trNone: ['مفيش نقل قبل كده.', 'No transfers yet.'],
+    trNone: ['لا يوجد نقل سابق.', 'No transfers yet.'],
     invLastTransfer: ['آخر نقل', 'Last transfer'],
     invEditEmpHint: ['تعديل بيانات الموظف: الاسم، الكود، المسمى الوظيفي، القسم، الموقع', 'Edit the employee record: name, code, job title, department, location'],
     thPlace: ['المكان', 'Place'],
     thTag: ['الرقم التعريفي', 'Asset tag'],
     invDetailsSub: ['تفاصيل الأصل', 'Asset details'],
-    demoWarnInv: ['السطور المعلَّمة بـ«مثال» أمثلة توضيحية فقط وليست بياناتك. امسحها من الزر الأحمر.', 'Rows marked "Sample" are placeholder examples, not your data. Remove them with the red button.'],
+    demoWarnInv: ['السطور المعلَّمة بـ«مثال» أمثلة توضيحية فقط وليست بياناتك. احذفها من الزر الأحمر.', 'Rows marked "Sample" are placeholder examples, not your data. Remove them with the red button.'],
     demoBtnInv: ['حذف سطور الأمثلة ({n})', 'Delete sample rows ({n})'],
     confirmDelDemoInv: ['حذف {n} سطر أمثلة من الحصر؟', 'Delete {n} sample inventory rows?'],
     confirmDelInv: ['حذف هذا الأصل؟ لا يمكن التراجع.', 'Delete this asset? This cannot be undone.'],
     errInvEmpty: ['أدخل بيانات الأصل (النوع أو السيريال أو الرقم التعريفي على الأقل).', 'Enter asset details (type, serial or tag at least).'],
-    invSavedNotice: ['تم حفظ الأصل. الموقع والمكان باقيين في النموذج لإضافة أصل تاني في نفس المكان.', 'Asset saved. Location and place stay in the form so you can add another asset in the same place.'],
-    invLinkedEditNote: ['الأصل ده مرتبط بـ {p}، وبيتعدل من الجهاز الأصلي ده مش من هنا.', 'This asset is linked to {p} and is edited from that device, not here.'],
+    invSavedNotice: ['تم حفظ الأصل. الموقع والمكان باقيان في النموذج لإضافة أصل آخر في نفس المكان.', 'Asset saved. Location and place stay in the form so you can add another asset in the same place.'],
+    invLinkedEditNote: ['هذا الأصل مرتبط بـ {p}، ويتم تعديله من الجهاز الأصلي وليس من هنا.', 'This asset is linked to {p} and is edited from that device, not here.'],
     invEditParentTitle: ['تعديل الجهاز الأصلي', 'Editing the parent device'],
-    invLinkedDelBlocked: ['الأصل ده مرتبط بـ {p}. عشان تشيله، فضّي خانته في الجهاز الأصلي واحفظه.', 'This asset is linked to {p}. To remove it, clear its field on that device and save it.'],
+    invLinkedDelBlocked: ['هذا الأصل مرتبط بـ {p}. لإزالته، أفرغ خانته في الجهاز الأصلي ثم احفظه.', 'This asset is linked to {p}. To remove it, clear its field on that device and save it.'],
     actDetails: ['تفاصيل', 'Details'],
 
     /* ---------- التذاكر ---------- */
@@ -3394,8 +3394,8 @@
     thOpened: ['تاريخ الفتح', 'Opened'],
     thResolved: ['تاريخ الحل', 'Resolved'],
     ticketCount: ['عدد التذاكر المعروضة: {shown} من {total}', 'Showing {shown} of {total} tickets'],
-    ticketEmptyFiltered: ['مفيش تذاكر مطابقة للبحث أو الفلاتر الحالية.', 'No tickets match the current search or filters.'],
-    ticketEmptyNone: ['مفيش تذاكر لسه. أضف أول تذكرة من النموذج فوق.', 'No tickets yet. Add your first one with the form above.'],
+    ticketEmptyFiltered: ['لا توجد تذاكر مطابقة للبحث أو الفلاتر الحالية.', 'No tickets match the current search or filters.'],
+    ticketEmptyNone: ['لا توجد تذاكر بعد. أضف أول تذكرة من النموذج أعلى الصفحة.', 'No tickets yet. Add your first one with the form above.'],
     detailsSub: ['تفاصيل التذكرة', 'Ticket details'],
     errUser: ['من فضلك أدخل اسم المستخدم.', 'Please enter the user name.'],
     errDesc: ['من فضلك أدخل وصف المشكلة.', 'Please enter the problem description.'],
@@ -3432,8 +3432,8 @@
     sSearch: ['بحث في الحلول', 'Search solutions'],
     sSearchPh: ['اكتب أي كلمة من العنوان أو المشكلة أو الخطوات أو الوسوم...', 'Any word from the title, problem, steps or tags...'],
     solCount: ['عدد الحلول المعروضة: {shown} من {total}', 'Showing {shown} of {total} solutions'],
-    solEmptyFiltered: ['مفيش حلول مطابقة لكلمات البحث.', 'No solutions match your search.'],
-    solEmptyNone: ['مكتبة الحلول فاضية. أضف أول حل لتلاقيه بسهولة وقت الحاجة.', 'The solution library is empty. Add your first solution so it is there when you need it.'],
+    solEmptyFiltered: ['لا توجد حلول مطابقة لكلمات البحث.', 'No solutions match your search.'],
+    solEmptyNone: ['مكتبة الحلول فارغة. أضف أول حل لتجده بسهولة عند الحاجة.', 'The solution library is empty. Add your first solution so it is there when you need it.'],
     errSolTitle: ['من فضلك أدخل عنوان الحل.', 'Please enter the solution title.'],
     confirmDelSol: ['حذف هذا الحل؟ لا يمكن التراجع.', 'Delete this solution? This cannot be undone.'],
 
@@ -3441,7 +3441,7 @@
     importBtn: ['استيراد CSV / TSV', 'Import CSV / TSV'],
     impTitleCustody: ['استيراد عهد الموظفين', 'Import employee equipment'],
     impTitleInventory: ['استيراد حصر الأصول', 'Import asset inventory'],
-    impSub: ['الاستيراد بيتم داخل المتصفح بالكامل — مفيش رفع لأي ملف ولا اتصال بالإنترنت.', 'The import runs entirely in your browser — no upload and no internet connection.'],
+    impSub: ['يتم الاستيراد داخل المتصفح بالكامل — لا يتم رفع أي ملف ولا يوجد اتصال بالإنترنت.', 'The import runs entirely in your browser — no upload and no internet connection.'],
     impPick: ['اختيار ملف CSV أو TSV', 'Choose a CSV or TSV file'],
     impTemplate: ['تنزيل قالب CSV', 'Download CSV template'],
     impTextLabel: ['أو الصق الصفوف هنا', 'Or paste the rows here'],
@@ -3452,18 +3452,18 @@
     impModeReplace: ['استبدال كل السجلات', 'Replace all records'],
     impParse: ['تحليل البيانات', 'Analyze'],
     impCommit: ['استيراد', 'Import'],
-    impErrEmpty: ['اختار ملف أو الصق الصفوف الأول.', 'Choose a file or paste the rows first.'],
-    impErrNoData: ['مفيش بيانات في النص ده.', 'No data found in that text.'],
-    impErrNoRows: ['مفيش صفوف بيانات بعد سطر العناوين.', 'No data rows after the header line.'],
+    impErrEmpty: ['اختر ملفاً أو الصق الصفوف أولاً.', 'Choose a file or paste the rows first.'],
+    impErrNoData: ['لا توجد بيانات في هذا النص.', 'No data found in that text.'],
+    impErrNoRows: ['لا توجد صفوف بيانات بعد سطر العناوين.', 'No data rows after the header line.'],
     impErrRead: ['تعذّرت قراءة الملف.', 'Could not read the file.'],
     impRows: ['عدد الصفوف المقروءة: {n}', 'Rows read: {n}'],
-    impSkipped: [' (اتجاهل {n} صف فاضي)', ' ({n} empty rows skipped)'],
+    impSkipped: [' (تم تجاهل {n} صف فارغ)', ' ({n} empty rows skipped)'],
     impMatched: ['أعمدة تم التعرف عليها: {n}', 'Columns matched: {n}'],
-    impPositional: ['مفيش أسماء أعمدة متطابقة، فالتوزيع بيتم بترتيب الأعمدة زي ترتيب الحقول. راجع المعاينة قبل الاستيراد.', 'No column names matched, so columns are mapped by position. Check the preview before importing.'],
-    impUnmatched: ['أعمدة مش متعرف عليها (اتجاهلت): ', 'Columns not recognized (skipped): '],
+    impPositional: ['لا توجد أسماء أعمدة متطابقة، لذلك يتم التوزيع بترتيب الأعمدة وفق ترتيب الحقول. راجع المعاينة قبل الاستيراد.', 'No column names matched, so columns are mapped by position. Check the preview before importing.'],
+    impUnmatched: ['أعمدة لم يتم التعرف عليها (تم تجاهلها): ', 'Columns not recognized (skipped): '],
     impMissing: ['حقول ملهاش عمود في الملف: ', 'Fields with no column in the file: '],
-    impPreviewHint: ['معاينة أول {n} صف.', 'Preview of the first {n} rows.'],
-    impConfirmReplace: ['هيتم استبدال كل السجلات الموجودة ({n}) بالبيانات المستوردة. متابعة؟', 'All existing records ({n}) will be replaced with the imported data. Continue?'],
+    impPreviewHint: ['معاينة أول {n} صفوف.', 'Preview of the first {n} rows.'],
+    impConfirmReplace: ['سيتم استبدال كل السجلات الموجودة ({n}) بالبيانات المستوردة. هل تريد المتابعة؟', 'All existing records ({n}) will be replaced with the imported data. Continue?'],
     impDoneCustody: ['تم استيراد {n} قطعة على الموظفين الموجودين.', 'Imported {n} items into existing employees.'],
     impDoneCustodyNew: ['تم استيراد {n} قطعة، وإضافة {e} موظف جديد.', 'Imported {n} items and added {e} new employees.'],
     impDoneInv: ['تم استيراد {n} أصل.', 'Imported {n} assets.'],
@@ -3474,9 +3474,9 @@
     alReadFail: ['تعذّرت قراءة الملف.', 'Could not read the file.'],
     alBadJson: ['الملف غير صالح. تأكد أنه ملف نسخة احتياطية بصيغة JSON.', 'Invalid file. Make sure it is a JSON backup file.'],
     alBadFormat: ['صيغة الملف غير مدعومة.', 'Unsupported file format.'],
-    alNothing: ['مفيش تذاكر أو حلول أو عهد أو أصول في الملف ده.', 'No tickets, solutions, equipment or assets found in the file.'],
-    alSummary: ['الملف فيه: {t} تذكرة، {s} حل، {e} موظف، {i} أصل، {st} في stock.\n\nاضغط «موافق» لدمج البيانات مع الموجودة.\nاضغط «إلغاء» للاختيار بين الاستبدال الكامل أو الإيقاف.', 'The file holds: {t} tickets, {s} solutions, {e} employees, {i} assets, {st} in stock.\n\nPress OK to merge with the current data.\nPress Cancel to choose a full replace or stop.'],
-    alReplaceAll: ['استبدال كل البيانات الحالية بمحتوى الملف؟ البيانات الموجودة هتتمسح.', 'Replace all current data with the file contents? The current data will be deleted.'],
+    alNothing: ['لا توجد تذاكر أو حلول أو عهد أو أصول في هذا الملف.', 'No tickets, solutions, equipment or assets found in the file.'],
+    alSummary: ['الملف يحتوي على: {t} تذكرة، {s} حل، {e} موظف، {i} أصل، {st} في stock.\n\nاضغط «موافق» لدمج البيانات مع الموجودة.\nاضغط «إلغاء» للاختيار بين الاستبدال الكامل أو الإيقاف.', 'The file holds: {t} tickets, {s} solutions, {e} employees, {i} assets, {st} in stock.\n\nPress OK to merge with the current data.\nPress Cancel to choose a full replace or stop.'],
+    alReplaceAll: ['استبدال كل البيانات الحالية بمحتوى الملف؟ سيتم حذف البيانات الموجودة.', 'Replace all current data with the file contents? The current data will be deleted.'],
     alImported: ['تم استيراد النسخة الاحتياطية بنجاح.', 'Backup imported successfully.'],
 
     /* ---------- أسماء ملفات التصدير ---------- */
@@ -10175,7 +10175,7 @@
     empId: ['empid', 'employeeid', 'staffid', 'employeenumber', 'كودالموظف', 'رقمالموظف', 'كود', 'الرقمالوظيفي'],
     company: ['company', 'organisation', 'organization', 'org', 'entity', 'الشركة', 'الشركه', 'المؤسسة', 'الجهة', 'الجهه'],
     jobTitle: ['jobtitle', 'title', 'position', 'job', 'المسمىالوظيفي', 'المسمى', 'الوظيفة', 'المنصب'],
-    department: ['department', 'dept', 'section', 'القسم', 'الادارة', 'الاقسام'],
+    department: ['department', 'dept', 'section', 'القسم', 'الإدارة', 'الأقسام'],
     location: ['location', 'site', 'branch', 'place', 'الموقع', 'الفرع', 'المكان'],
     type: ['type', 'equipmenttype', 'itemtype', 'devicetype', 'النوع', 'نوعالجهاز', 'نوعالعهدة', 'نوعالمعدة'],
     brand: ['brand', 'vendor', 'manufacturer', 'الماركة', 'الشركةالمصنعة', 'الصانع'],
