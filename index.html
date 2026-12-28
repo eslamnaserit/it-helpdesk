@@ -1948,8 +1948,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.70';
-  var BUILD_AT = '2026-12-28 10:35';
+  var BUILD = '2026-12-28.71';
+  var BUILD_AT = '2026-12-28 10:42';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -5227,7 +5227,7 @@
   }
   function openCoForm(id) {
     var co = null;
-    coList().forEach(function (x) { if (x.id === id) co = x; });
+    coEnsurePrefix().forEach(function (x) { if (x.id === id) co = x; });
     if (!co) return;
     coOpenId = id;
     $('coFormTitle').textContent = co.name || T('tabEqDash');
@@ -5239,7 +5239,11 @@
       inp.value = (k === 'date') ? '' : (d[k] || '');
     });
     var noInp = $('co_no');
-    if (noInp) noInp.value = str(d.no || '');
+    if (noInp) {
+      var fixNo = coNoFix(co, d.no);
+      noInp.value = fixNo;
+      if (fixNo && fixNo !== str(d.no || '')) coSetField(id, 'no', fixNo);
+    }
     coRenderItems();
     $('coFormCard').hidden = false;
     try { $('coFormCard').scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
@@ -5297,7 +5301,13 @@
     /* التاريخ اللي على الورق هو اللي في الخانة بالظبط؛ لو فاضية يطلع فاضي */
     var dateInp = $('co_date');
     d.date = dateInp ? str(dateInp.value).trim() : '';
-    var no = str(d.no || '').trim();
+    var noRaw = str(d.no || '').trim();
+    var no = coNoFix(co, noRaw);
+    if (no && no !== noRaw) {
+      coSetField(co.id, 'no', no);
+      var noFixInp = $('co_no');
+      if (noFixInp) noFixInp.value = no;
+    }
     if (!no) {
       var nx = coNextNo(co);
       no = nx.label;
@@ -10748,6 +10758,9 @@
   renderBuildStamp();
   if ($('buildRefresh')) $('buildRefresh').addEventListener('click', hardReload);
   checkForUpdate();
+  /* الصفحة تحدّث نفسها لوحدها: فحص دوري + كل مرة يرجع للتاب */
+  try { setInterval(checkForUpdate, 60000); } catch (e) { /* ignore */ }
+  window.addEventListener('focus', checkForUpdate);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) checkForUpdate();
   });
