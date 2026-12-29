@@ -852,6 +852,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="maintenance" id="tabBtnMaintenance" data-i18n="tabMaintenance">الصيانة</button>
       <button type="button" class="tab-btn" role="tab" data-tab="purchases" id="tabBtnPurchases" data-i18n="tabPurchases">المشتريات</button>
       <button type="button" class="tab-btn" role="tab" data-tab="packages" id="tabBtnPackages" data-i18n="tabPackages">الباقات</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="ip" id="tabBtnIp" data-i18n="tabIp">IP</button>
       <div class="nav-sep" aria-hidden="true"></div>
       <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
       <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
@@ -1142,6 +1143,65 @@
       </div>
       <div class="count-line" id="supCount"></div>
       <div id="supListHost"></div>
+    </div>
+  </section>
+
+  <!-- ============ IP (أجهزة بعنوان ثابت) ============ -->
+  <section class="tab-panel" id="panelIp" role="tabpanel" hidden>
+    <div class="card" id="ipCard" hidden>
+      <h2 id="ipFormTitle" data-i18n="ipFormAdd">إضافة جهاز جديد</h2>
+      <form id="ipForm" novalidate autocomplete="off">
+        <div class="pur-grid3">
+          <div class="field">
+            <label for="ipName"><span data-i18n="ipDeviceName">اسم الجهاز</span> <span class="req">*</span></label>
+            <input type="text" id="ipName">
+          </div>
+          <div class="field">
+            <label for="ipAddr"><span data-i18n="ipAddr">IP</span> <span class="req">*</span></label>
+            <input type="text" id="ipAddr" dir="ltr" placeholder="192.168.1.10">
+          </div>
+          <div class="field">
+            <label for="ipMac" data-i18n="ipMac">MAC</label>
+            <input type="text" id="ipMac" dir="ltr" placeholder="AA:BB:CC:DD:EE:FF">
+          </div>
+        </div>
+        <div class="pur-grid3">
+          <div class="field">
+            <label for="ipCompany" data-i18n="ipCompany">الشركة</label>
+            <input type="text" id="ipCompany" list="ipCompanyList">
+            <datalist id="ipCompanyList"></datalist>
+          </div>
+          <div class="field">
+            <label for="ipLocation" data-i18n="ipLocation">الموقع</label>
+            <input type="text" id="ipLocation">
+          </div>
+          <div class="field">
+            <label for="ipNotes" data-i18n="ipNotes">ملاحظات</label>
+            <input type="text" id="ipNotes">
+          </div>
+        </div>
+        <div class="error-msg" id="ipError" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="ipSubmit" data-i18n="ipSubmitAdd">إضافة الجهاز</button>
+          <button type="button" class="btn" id="ipCancel" hidden data-i18n="cancel">إلغاء</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="ipListTitle">أجهزة IP</h2>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="ipAddOpen" data-i18n="ipAddOpen">+ إضافة جهاز</button>
+        </div>
+      </div>
+      <div class="hint" data-i18n="ipHint">سجّل هنا الأجهزة التي لها عنوان IP ثابت: اسم الجهاز، العنوان، MAC، الشركة، الموقع، وملاحظات.</div>
+      <div class="field" style="max-width:520px">
+        <label for="ipSearch" data-i18n="ipSearch">بحث في الأجهزة</label>
+        <input type="search" id="ipSearch" data-i18n-ph="ipSearchPh" placeholder="ابحث باسم الجهاز أو IP أو MAC أو الشركة...">
+      </div>
+      <div class="count-line" id="ipCount"></div>
+      <div id="ipListHost"></div>
     </div>
   </section>
 
@@ -2274,7 +2334,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.110';
+  var BUILD = '2026-12-29.112';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -2287,6 +2347,7 @@
   var KEY_PUR_CO = 'it_helpdesk_purcompanies_v1'; /* شركات لوحة المشتريات */
   var KEY_PKG = 'it_helpdesk_packages_v1';       /* باقات الإنترنت */
   var KEY_PKG_CO = 'it_helpdesk_pkgcompanies_v1'; /* شركات لوحة الباقات */
+  var KEY_IP = 'it_helpdesk_ipdevices_v1';       /* أجهزة بعنوان IP ثابت */
   var PUR_CO_DEFAULTS = ['ايكو لايف', 'تكنو اير جات', 'ريفيرا', 'كواركوم الهندسية', 'هامر للاعمال المدنية'];
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
@@ -2411,6 +2472,7 @@
   var inventory = [];
   var stock = [];
   var suppliers = [];
+  var ipDevices = [];
   var purchases = [];
   var packages = [];
   var maintenance = [];
@@ -3063,6 +3125,29 @@
     purThInvoice: ['إجمالي الفاتورة', 'Invoice'],
     purThRemaining: ['الباقي', 'Remaining'],
     tabPackages: ['الباقات', 'Packages'],
+    tabIp: ['IP', 'IP'],
+    ipFormAdd: ['إضافة جهاز جديد', 'Add A Device'],
+    ipFormEdit: ['تعديل الجهاز', 'Edit Device'],
+    ipListTitle: ['أجهزة IP', 'IP Devices'],
+    ipAddOpen: ['+ إضافة جهاز', '+ Add Device'],
+    ipHint: ['سجّل هنا الأجهزة التي لها عنوان IP ثابت: اسم الجهاز، العنوان، MAC، الشركة، الموقع، وملاحظات.', 'Record The Devices With A Static IP Here: Device Name, IP, MAC, Company, Location, And Notes.'],
+    ipSearch: ['بحث في الأجهزة', 'Search Devices'],
+    ipSearchPh: ['ابحث باسم الجهاز أو IP أو MAC أو الشركة...', 'Search By Device Name, IP, MAC, Or Company...'],
+    ipCount: ['الأجهزة المعروضة: {shown} من {total}', 'Device Shown: {shown} Of {total}|Devices Shown: {shown} Of {total}'],
+    ipEmptyNone: ['لا توجد أجهزة مسجلة حتى الآن. اضغط «+ إضافة جهاز» لتسجيل أول جهاز.', 'No Devices Yet. Use "+ Add Device" To Record The First One.'],
+    ipEmptyFiltered: ['لا توجد أجهزة مطابقة للبحث.', 'No Devices Match The Search.'],
+    ipDeviceName: ['اسم الجهاز', 'Device Name'],
+    ipAddr: ['IP', 'IP'],
+    ipMac: ['MAC', 'MAC'],
+    ipCompany: ['الشركة', 'Company'],
+    ipLocation: ['الموقع', 'Location'],
+    ipNotes: ['ملاحظات', 'Notes'],
+    ipSubmitAdd: ['إضافة الجهاز', 'Add Device'],
+    ipSubmitSave: ['حفظ التعديلات', 'Save Changes'],
+    ipSaved: ['تم حفظ الجهاز.', 'Device Saved.'],
+    errIpName: ['اكتب اسم الجهاز.', 'Enter The Device Name.'],
+    errIpAddr: ['اكتب عنوان IP.', 'Enter The IP Address.'],
+    confirmDelIp: ['حذف هذا الجهاز نهائيًا؟ لا يمكن الرجوع بعد الحذف.', 'Delete This Device Permanently? This Cannot Be Undone.'],
     pkgGridHint: ['اختر الشركة لعرض باقات الإنترنت الخاصة بها.', 'Pick A Company To See Its Internet Packages.'],
     pkgBack: ['رجوع للشركات', 'Back To Companies'],
     pkgAddNew: ['+ باقة جديدة', '+ New Package'],
@@ -3086,8 +3171,8 @@
     pkgDetails: ['تفاصيل', 'Details'],
     pkgSearch: ['بحث في الباقات', 'Search Packages'],
     pkgSearchPh: ['ابحث بالباقة أو الموقع أو الرقم...', 'Search By Package, Location Or Number...'],
-    pkgCount: ['{shown} من {total} باقة', '{shown} Of {total} Packages'],
-    pkgCoCount: ['{n} باقة', '{n} Packages'],
+    pkgCount: ['{shown} من {total} باقة', '{shown} Of {total} Package|{shown} Of {total} Packages'],
+    pkgCoCount: ['{n} باقة', '{n} Package|{n} Packages'],
     pkgCoNone: ['لا توجد باقات', 'No Packages'],
     pkgEmptyNone: ['لا توجد باقات مسجلة لهذه الشركة بعد.', 'No Packages For This Company Yet.'],
     pkgEmptyFiltered: ['لا توجد نتائج مطابقة للبحث.', 'No Matches For This Search.'],
@@ -3115,6 +3200,7 @@
     pkgSumOpen: ['عرض', 'Open'],
     pkgSumTotal: ['الإجمالي', 'Total'],
     pkgSumCount: ['{c} شركة — {n} باقة', '{c} Companies — {n} Packages'],
+    pkgSumCompanies: ['{c} شركة', '{c} Company|{c} Companies'],
     pkgSumEmpty: ['لا توجد باقات مسجلة بعد.', 'No Packages Yet.'],
     tabMtDash: ['لوحة الصيانات', 'Maintenance Dashboard'],
     tabEqDash: ['طباعة عهد الشركات', 'Company Custody Printing'],
@@ -3141,7 +3227,7 @@
     coOldSaved: ['تمت إضافة العهدة {no} في الأرشيف.', 'Custody {no} Added To The Archive.'],
     coDocCol: ['المستند', 'Document'],
     coDocOpen: ['فتح المستند', 'Open Document'],
-    coArchCount: ['{n} عهد', '{n} Records'],
+    coArchCount: ['{n} عهد', '{n} Record|{n} Records'],
     coArchEmpty: ['لا توجد عهدة مطبوعة بعد.', 'No Printed Custody Yet.'],
     coArchWhen: ['وقت الطباعة', 'Printed At'],
     coReprint: ['إعادة الطباعة', 'Reprint'],
@@ -3280,7 +3366,7 @@
     supAddOpen: ['+ إضافة مورد', '+ New Supplier'],
     supSearch: ['بحث في الموردين', 'Search Suppliers'],
     supSearchPh: ['ابحث بالاسم أو التليفون أو الشركة أو الأصناف...', 'Search By Name, Phone, Company Or Supplies...'],
-    supCount: ['الموردون المعروضون: {shown} من {total}', 'Suppliers Shown: {shown} Of {total}'],
+    supCount: ['الموردون المعروضون: {shown} من {total}', 'Supplier Shown: {shown} Of {total}|Suppliers Shown: {shown} Of {total}'],
     supEmptyNone: ['لا يوجد موردون مسجلون بعد. اضغط «+ إضافة مورد» للبدء.', 'No Suppliers Yet. Click "+ New Supplier" To Start.'],
     supEmptyFiltered: ['لا توجد نتائج مطابقة للبحث.', 'No Suppliers Match The Search.'],
     supHint: ['سجّل هنا الموردين الذين تتعامل معهم: الاسم، التليفون، الشركة أو الجهة، وما يوردونه.', 'Record The Suppliers You Deal With: Name, Phone, Company Or Entity, And What They Supply.'],
@@ -3304,7 +3390,7 @@
     tdKpiRate: ['نسبة الحل', 'Resolved Rate'],
     tdKpiRateSub: ['محلولة من إجمالي الشهر', 'Resolved Share Of The Month'],
     tdListTitle: ['تذاكر الشهر', 'Tickets Of The Month'],
-    tdListSub: ['{n} تذكرة في {month}', '{n} Tickets In {month}'],
+    tdListSub: ['{n} تذكرة في {month}', '{n} Ticket In {month}|{n} Tickets In {month}'],
     tdThDate: ['التاريخ', 'Date'],
     tdThDay: ['اليوم', 'Day'],
     tdThTime: ['وقت الفتح', 'Opened At'],
@@ -3323,8 +3409,8 @@
     tdThAvg: ['متوسط زمن الحل', 'Avg Resolution'],
     tdThTop: ['العطل الأكثر تكراراً', 'Top Fault'],
     tdNoDept: ['بدون قسم', 'No Department'],
-    tdKpiTopCount: ['{n} تذكرة في الشهر', '{n} Tickets This Month'],
-    tdKpiAvgCount: ['من {n} تذكرة محلولة', 'Across {n} Resolved Tickets'],
+    tdKpiTopCount: ['{n} تذكرة في الشهر', '{n} Ticket This Month|{n} Tickets This Month'],
+    tdKpiAvgCount: ['من {n} تذكرة محلولة', 'Across {n} Resolved Ticket|Across {n} Resolved Tickets'],
     durMin: ['{n} دقيقة', '{n} Min'],
     durHour: ['{n} ساعة', '{n} H'],
     durDay: ['{n} يوم', '{n} D'],
@@ -3337,7 +3423,7 @@
     sheetTicketDash: ['تذاكر الشهر', 'Tickets Of The Month'],
     invDashTotal: ['إجمالي الأصول', 'Total Assets'],
     stockHint: ['تُسجَّل قطع الاستوك هنا بشكل منفصل، ولا تظهر في الحصر ولا في العهد ولا في تصدير الحصر.', 'Stock Items Are Recorded Here On Their Own. They Do Not Appear In Inventory, In Assigned Equipment, Or In The Inventory Export.'],
-    stockSub: ['عدد قطع الاستوك: {n}', 'Stock Items: {n}'],
+    stockSub: ['عدد قطع الاستوك: {n}', 'Stock Item: {n}|Stock Items: {n}'],
     stockEmpty: ['لا توجد قطع في الاستوك حتى الآن. أضف من النموذج أعلى الصفحة.', 'No Stock Items Yet. Add One With The Form Above.'],
     stockSavedNotice: ['تم حفظ القطعة في الاستوك.', 'Saved To Stock.'],
     stockDetailsSub: ['تفاصيل قطعة في الاستوك', 'Stock Item Details'],
@@ -3384,7 +3470,7 @@
     eqHint: ['اضغط على أي موظف لعرض عهده وإضافة أو تعديل بياناته من داخل سجله.', 'Click Any Employee To Open Their Equipment And Add Or Edit It Inside Their Own Record.'],
     eqHintViewer: ['اضغط على أي موظف لعرض عهده وتفاصيله.', 'Click Any Employee To Open Their Equipment Record And View It.'],
     eqSearchPh: ['ابحث بالاسم أو الكود أو القسم أو السيريال...', 'Search By Name, ID, Department, Serial...'],
-    eqCount: ['الموظفون المعروضون: {shown} من {total} — عدد القطع في المعروض: {items}', 'Employees Shown: {shown} Of {total} — Items Shown: {items}'],
+    eqCount: ['الموظفون المعروضون: {shown} من {total} — عدد القطع في المعروض: {items}', 'Employee Shown: {shown} Of {total} — Items Shown: {items}|Employees Shown: {shown} Of {total} — Items Shown: {items}'],
     eqEmptyNone: ['لا يوجد موظفون مسجلون. اضغط «إضافة موظف» أعلى الصفحة، أو استورد ملف CSV/TSV.', 'No Employees Yet. Use "Add Employee" Above, Or Import A CSV/TSV File.'],
     eqEmptyFiltered: ['لا يوجد موظفون مطابقون للبحث أو الفلاتر الحالية. جرّب كلمات أخرى أو امسح الفلاتر.', 'No Employees Match The Current Search Or Filters. Try Different Words Or Clear The Filters.'],
     thName: ['اسم الموظف', 'Employee Name'],
@@ -3399,7 +3485,7 @@
     thTickets: ['عدد التذاكر', 'Tickets'],
     monthPick: ['الشهر', 'Month'],
     monthTitle: ['تذاكر الموظفين في الشهر', 'Employee Tickets This Month'],
-    monthTotal: ['{month} — إجمالي التذاكر: {n}', '{month} — Total Tickets: {n}'],
+    monthTotal: ['{month} — إجمالي التذاكر: {n}', '{month} — Total Ticket: {n}|{month} — Total Tickets: {n}'],
     dashTicketsMonth: ['تذاكر الشهر لكل موظف', 'Tickets This Month Per Employee'],
     thActions: ['إجراءات', 'Actions'],
     actEdit: ['تعديل', 'Edit'],
@@ -3491,8 +3577,8 @@
     dashNone: ['لا توجد بيانات بعد', 'No Data Yet'],
     dashOtherTypes: ['أنواع أخرى موجودة في البيانات', 'Other Type Values Found In The Data'],
     dashUnset: ['غير محدد', 'Not Set'],
-    dashCountFmt: ['{n} قطعة', '{n} Items'],
-    dashEmpCountFmt: ['{n} موظف', '{n} Employees'],
+    dashCountFmt: ['{n} قطعة', '{n} Item|{n} Items'],
+    dashEmpCountFmt: ['{n} موظف', '{n} Employee|{n} Employees'],
 
     /* ---------- الحصر ---------- */
     invFormAdd: ['إضافة أصل جديد', 'New Asset'],
@@ -3525,7 +3611,7 @@
     iNotes: ['ملاحظات', 'Notes'],
     iSearchPh: ['ابحث في كل الحقول: الموقع، النوع، السيريال، الموظف، الرقم التعريفي...', 'Search All Fields: Location, Type, Serial, Employee, Tag...'],
     invListTitle: ['حصر الأصول', 'Asset Inventory'],
-    invCount: ['عدد الأصول المعروضة: {shown} من {total}', 'Showing {shown} Of {total} Assets'],
+    invCount: ['عدد الأصول المعروضة: {shown} من {total}', 'Showing {shown} Of {total} Asset|Showing {shown} Of {total} Assets'],
     invEmptyNone: ['حصر الأصول فارغ. استورد ملف CSV/TSV من الزر أعلى الصفحة، أو أضف أول أصل من النموذج.', 'The Inventory Is Empty. Import A CSV/TSV File Above, Or Add The First Asset With The Form.'],
     invEmptyFiltered: ['لا توجد أصول مطابقة للبحث أو الفلاتر الحالية.', 'No Assets Match The Current Search Or Filters.'],
     invViewByEmployee: ['بالموظف', 'By Employee'],
@@ -3538,12 +3624,12 @@
     allEmployees: ['كل الموظفين', 'All Employees'],
     invAddAssetShort: ['+ أصل', '+ Asset'],
     actEditEmp: ['تعديل الموظف', 'Edit Employee'],
-    eqNoItemsLine: ['موظفون بدون عهد ({n})', 'Employees With No Custody Items ({n})'],
+    eqNoItemsLine: ['موظفون بدون عهد ({n})', 'Employee With No Custody Items ({n})|Employees With No Custody Items ({n})'],
     eqExportNoItems: ['لا يوجد موظفون لديهم عهد في الفلتر الحالي — التصدير يشمل الموظفين الذين لديهم عهد فقط.', 'No Employees With Custody Items Match The Current Filters — The Export Only Includes Employees Who Have Custody Items.'],
-    eqNoCustLine: ['موظفون بدون عهد: {n} — غير ظاهرين في القائمة', 'Employees With No Custody: {n} — Not Shown In The List'],
+    eqNoCustLine: ['موظفون بدون عهد: {n} — غير ظاهرين في القائمة', 'Employee With No Custody: {n} — Not Shown In The List|Employees With No Custody: {n} — Not Shown In The List'],
     eqNoCustBtn: ['إضافة عهد لموظف بدون عهد', 'Add Custody For An Employee With None'],
     eqNoCustTitle: ['إضافة عهد لموظف', 'Add Custody For An Employee'],
-    eqNoCustSub: ['{n} موظف بدون عهد — اختر واحداً', '{n} Employees With No Custody — Pick One'],
+    eqNoCustSub: ['{n} موظف بدون عهد — اختر واحداً', '{n} Employee With No Custody — Pick One|{n} Employees With No Custody — Pick One'],
     eqNoCustOnly: ['لا يوجد موظفون لديهم عهد في الفلتر الحالي.', 'No Employees With Custody Match The Current Filters.'],
     eqNoCustEdit: ['بياناته', 'Details'],
     errInvCompany: ['الشركة مطلوبة: اكتب الشركة قبل الحفظ.', 'Company Is Required: Enter It Before Saving.'],
@@ -3576,8 +3662,8 @@
     thTag: ['الرقم التعريفي', 'Asset Tag'],
     invDetailsSub: ['تفاصيل الأصل', 'Asset Details'],
     demoWarnInv: ['السطور المعلَّمة بـ«مثال» أمثلة توضيحية فقط وليست بياناتك. احذفها من الزر الأحمر.', 'Rows Marked "Sample" Are Placeholder Examples, Not Your Data. Remove Them With The Red Button.'],
-    demoBtnInv: ['حذف سطور الأمثلة ({n})', 'Delete Sample Rows ({n})'],
-    confirmDelDemoInv: ['حذف {n} سطر أمثلة من الحصر؟', 'Delete {n} Sample Inventory Rows?'],
+    demoBtnInv: ['حذف سطور الأمثلة ({n})', 'Delete Sample Row ({n})|Delete Sample Rows ({n})'],
+    confirmDelDemoInv: ['حذف {n} سطر أمثلة من الحصر؟', 'Delete {n} Sample Inventory Row?|Delete {n} Sample Inventory Rows?'],
     confirmDelInv: ['حذف هذا الأصل؟ لا يمكن التراجع.', 'Delete This Asset? This Cannot Be Undone.'],
     errInvEmpty: ['أدخل بيانات الأصل (النوع أو السيريال أو الرقم التعريفي على الأقل).', 'Enter Asset Details (Type, Serial Or Tag At Least).'],
     invSavedNotice: ['تم حفظ الأصل. الموقع والمكان باقيان في النموذج لإضافة أصل آخر في نفس المكان.', 'Asset Saved. Location And Place Stay In The Form So You Can Add Another Asset In The Same Place.'],
@@ -3623,7 +3709,7 @@
     thPriority: ['الأولوية', 'Priority'],
     thOpened: ['تاريخ الفتح', 'Opened'],
     thResolved: ['تاريخ الحل', 'Resolved'],
-    ticketCount: ['عدد التذاكر المعروضة: {shown} من {total}', 'Showing {shown} Of {total} Tickets'],
+    ticketCount: ['عدد التذاكر المعروضة: {shown} من {total}', 'Showing {shown} Of {total} Ticket|Showing {shown} Of {total} Tickets'],
     ticketEmptyFiltered: ['لا توجد تذاكر مطابقة للبحث أو الفلاتر الحالية.', 'No Tickets Match The Current Search Or Filters.'],
     ticketEmptyNone: ['لا توجد تذاكر بعد. أضف أول تذكرة من النموذج أعلى الصفحة.', 'No Tickets Yet. Add Your First One With The Form Above.'],
     detailsSub: ['تفاصيل التذكرة', 'Ticket Details'],
@@ -3661,7 +3747,7 @@
     solListTitle: ['الحلول المحفوظة', 'Saved Solutions'],
     sSearch: ['بحث في الحلول', 'Search Solutions'],
     sSearchPh: ['اكتب أي كلمة من العنوان أو المشكلة أو الخطوات أو الوسوم...', 'Any Word From The Title, Problem, Steps Or Tags...'],
-    solCount: ['عدد الحلول المعروضة: {shown} من {total}', 'Showing {shown} Of {total} Solutions'],
+    solCount: ['عدد الحلول المعروضة: {shown} من {total}', 'Showing {shown} Of {total} Solution|Showing {shown} Of {total} Solutions'],
     solEmptyFiltered: ['لا توجد حلول مطابقة لكلمات البحث.', 'No Solutions Match Your Search.'],
     solEmptyNone: ['مكتبة الحلول فارغة. أضف أول حل لتجده بسهولة عند الحاجة.', 'The Solution Library Is Empty. Add Your First Solution So It Is There When You Need It.'],
     errSolTitle: ['من فضلك أدخل عنوان الحل.', 'Please Enter The Solution Title.'],
@@ -3686,7 +3772,7 @@
     impErrNoData: ['لا توجد بيانات في هذا النص.', 'No Data Found In That Text.'],
     impErrNoRows: ['لا توجد صفوف بيانات بعد سطر العناوين.', 'No Data Rows After The Header Line.'],
     impErrRead: ['تعذّرت قراءة الملف.', 'Could Not Read The File.'],
-    impRows: ['عدد الصفوف المقروءة: {n}', 'Rows Read: {n}'],
+    impRows: ['عدد الصفوف المقروءة: {n}', 'Row Read: {n}|Rows Read: {n}'],
     impSkipped: [' (تم تجاهل {n} صف فارغ)', ' ({n} Empty Rows Skipped)'],
     impMatched: ['أعمدة تم التعرف عليها: {n}', 'Columns Matched: {n}'],
     impPositional: ['لا توجد أسماء أعمدة متطابقة، لذلك يتم التوزيع بترتيب الأعمدة وفق ترتيب الحقول. راجع المعاينة قبل الاستيراد.', 'No Column Names Matched, So Columns Are Mapped By Position. Check The Preview Before Importing.'],
@@ -3729,6 +3815,14 @@
   function T(key, vars) {
     var e = DICT[key];
     var s = e ? (LANG === 'ar' ? e[0] : e[1]) : key;
+    if (vars && s.indexOf('|') >= 0) {
+      var cv = (vars.n !== undefined ? vars.n : (vars.c !== undefined ? vars.c : (vars.total !== undefined ? vars.total : vars.shown)));
+      if (cv !== undefined) {
+        var parts = s.split('|');
+        var cn = parseFloat(String(cv).replace(/[^0-9.\-]/g, ''));
+        s = (!isNaN(cn) && cn === 1) ? parts[0] : (parts[1] !== undefined ? parts[1] : parts[0]);
+      }
+    }
     if (vars) {
       Object.keys(vars).forEach(function (k) {
         s = s.split('{' + k + '}').join(String(vars[k]));
@@ -9211,6 +9305,192 @@
   }
 
   /* ============================================================
+     IP — الأجهزة التي لها عنوان ثابت
+     ============================================================ */
+  var editingIpId = null;
+
+  function sanitizeIpDevice(r) {
+    if (!r || typeof r !== 'object') return null;
+    var name = str(r.name).trim();
+    var addr = str(r.addr).trim();
+    if (!name && !addr) return null;
+    return {
+      id: str(r.id) || genId(),
+      createdAt: typeof r.createdAt === 'number' ? r.createdAt : Date.now(),
+      name: name,
+      addr: addr,
+      mac: str(r.mac).trim(),
+      company: str(r.company).trim(),
+      location: str(r.location).trim(),
+      notes: str(r.notes).trim()
+    };
+  }
+
+  function ipHay(d) {
+    return norm([d.name, d.addr, d.mac, d.company, d.location, d.notes].join(' '));
+  }
+
+  function fillIpCompanies() {
+    var dl = $('ipCompanyList');
+    if (!dl) return;
+    var seen = {}, out = [];
+    function add(v) {
+      var s2 = str(v).trim();
+      if (!s2) return;
+      var k = norm(s2).trim();
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(s2);
+    }
+    COMPANY_BASE.forEach(add);
+    packages.forEach(function (p) { add(p.company); });
+    purchases.forEach(function (p) { add(p.company); });
+    ipDevices.forEach(function (d) { add(d.company); });
+    dl.textContent = '';
+    out.forEach(function (n) {
+      var o = document.createElement('option');
+      o.value = n;
+      dl.appendChild(o);
+    });
+  }
+
+  function renderIpDevices() {
+    var box = $('ipSearch');
+    if (!box) return;
+    var ws = words(norm(box.value).trim());
+    var list = ipDevices.filter(function (d) { return !ws.length || allWordsIn(ipHay(d), ws); });
+    list.sort(function (a, b) { return str(a.name).localeCompare(str(b.name), 'ar'); });
+    $('ipCount').textContent = T('ipCount', { shown: num(list.length), total: num(ipDevices.length) });
+    var host = $('ipListHost');
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', ipDevices.length ? T('ipEmptyFiltered') : T('ipEmptyNone')));
+      fillIpCompanies();
+      return;
+    }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('ipDeviceName'), T('ipAddr'), T('ipMac'), T('ipCompany'), T('ipLocation'), T('ipNotes'), T('thActions')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    list.forEach(function (d) {
+      var tr = document.createElement('tr');
+      var tdName = document.createElement('td');
+      tdName.appendChild(el('div', 'emp-name', d.name || '\u2014'));
+      tr.appendChild(tdName);
+      tr.appendChild(tdText(d.addr || '\u2014', 'nowrap', true));
+      tr.appendChild(tdText(d.mac || '\u2014', 'nowrap', true));
+      tr.appendChild(tdText(d.company));
+      tr.appendChild(tdText(d.location));
+      tr.appendChild(tdText(d.notes));
+      var tdAct = document.createElement('td');
+      var acts = el('div', 'row-actions');
+      acts.appendChild(actMenuBtn([
+        { label: T('actEdit'), onSelect: function () { startEditIp(d.id); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deleteIp(d.id); } }
+      ]));
+      tdAct.appendChild(acts);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+    fillIpCompanies();
+  }
+
+  function setIpFormOpen(open) {
+    var card = $('ipCard');
+    if (!card) return;
+    card.hidden = !open;
+    if ($('ipAddOpen')) $('ipAddOpen').hidden = !!open;
+    if (open) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
+    }
+  }
+
+  function resetIpForm() {
+    editingIpId = null;
+    ['ipName', 'ipAddr', 'ipMac', 'ipCompany', 'ipLocation', 'ipNotes'].forEach(function (id) {
+      if ($(id)) $(id).value = '';
+    });
+    if ($('ipError')) $('ipError').textContent = '';
+    if ($('ipFormTitle')) $('ipFormTitle').textContent = T('ipFormAdd');
+    if ($('ipSubmit')) $('ipSubmit').textContent = T('ipSubmitAdd');
+    if ($('ipCancel')) $('ipCancel').hidden = true;
+  }
+
+  function startEditIp(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var d = null;
+    for (var i = 0; i < ipDevices.length; i++) if (ipDevices[i].id === id) d = ipDevices[i];
+    if (!d) return;
+    editingIpId = id;
+    $('ipName').value = d.name || '';
+    $('ipAddr').value = d.addr || '';
+    $('ipMac').value = d.mac || '';
+    $('ipCompany').value = d.company || '';
+    $('ipLocation').value = d.location || '';
+    $('ipNotes').value = d.notes || '';
+    $('ipError').textContent = '';
+    $('ipFormTitle').textContent = T('ipFormEdit');
+    $('ipSubmit').textContent = T('ipSubmitSave');
+    $('ipCancel').hidden = false;
+    setIpFormOpen(true);
+    $('ipName').focus();
+  }
+
+  function saveIp(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (e) e.preventDefault();
+    var name = $('ipName').value.trim();
+    if (!name) { $('ipError').textContent = T('errIpName'); $('ipName').focus(); return; }
+    var addr = $('ipAddr').value.trim();
+    if (!addr) { $('ipError').textContent = T('errIpAddr'); $('ipAddr').focus(); return; }
+    var data = {
+      name: name,
+      addr: addr,
+      mac: $('ipMac').value.trim(),
+      company: $('ipCompany').value.trim(),
+      location: $('ipLocation').value.trim(),
+      notes: $('ipNotes').value.trim()
+    };
+    if (editingIpId) {
+      for (var i = 0; i < ipDevices.length; i++) {
+        if (ipDevices[i].id === editingIpId) {
+          data.id = ipDevices[i].id;
+          data.createdAt = ipDevices[i].createdAt || Date.now();
+          ipDevices[i] = data;
+          break;
+        }
+      }
+    } else {
+      data.id = genId();
+      data.createdAt = Date.now();
+      ipDevices.push(data);
+    }
+    writeKey(KEY_IP, ipDevices);
+    resetIpForm();
+    setIpFormOpen(false);
+    renderIpDevices();
+    flashNotice('ipCount', T('ipSaved'));
+  }
+
+  function deleteIp(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (!window.confirm(T('confirmDelIp'))) return;
+    ipDevices = ipDevices.filter(function (d) { return d.id !== id; });
+    writeKey(KEY_IP, ipDevices);
+    if (editingIpId === id) { resetIpForm(); setIpFormOpen(false); }
+    renderIpDevices();
+  }
+
+  /* ============================================================
      المشتريات (عهد المصروفات) — لوحة لكل شركة
      ============================================================ */
   var editingPurId = null;
@@ -11115,7 +11395,7 @@
       totalPrice += sum;
       return { name: co.name, n: list.length, sum: sum, next: nextTs ? pkgIsoOfTs(nextTs) : '' };
     });
-    if ($('pkgSumCount')) $('pkgSumCount').textContent = T('pkgSumCount', { c: num(cos.length), n: num(totalN) });
+    if ($('pkgSumCount')) $('pkgSumCount').textContent = T('pkgSumCompanies', { c: num(cos.length) }) + ' — ' + T('pkgCoCount', { n: num(totalN) });
     if (!rows.length) { host.appendChild(el('div', 'empty', T('pkgSumEmpty'))); return; }
     var wrap = el('div', 'table-wrap');
     var table = document.createElement('table');
@@ -11403,16 +11683,16 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'ip', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
-    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
+    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', ip: 'panelIp', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
-    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
+    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', ip: 'tabBtnIp', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -11510,6 +11790,7 @@
     if (activeTab === 'maintenance') renderMaintenance();
     if (activeTab === 'purchases') renderPurchasesTab();
     if (activeTab === 'packages') renderPackagesTab();
+    if (activeTab === 'ip') renderIpDevices();
     if (activeTab === 'mtdash') renderMtDash();
     if (activeTab === 'eqdash') { renderCoGrid(); renderCoArchive(); }
   }
@@ -11523,6 +11804,7 @@
     renderMaintenance();
     renderPurchasesTab();
     renderPackagesTab();
+    renderIpDevices();
     renderMtDash();
     renderEmployees();
     renderMonthReport();
@@ -11544,6 +11826,7 @@
         inventory: inventory,
         stock: stock,
         suppliers: suppliers,
+        ip: ipDevices,
         maintenance: maintenance,
         lists: customLists,
         docs: empDocs || []
@@ -11695,6 +11978,7 @@
     purchases = readKey(KEY_PUR).map(sanitizePurchase).filter(Boolean);
     try { purCoSeed(); } catch (e) { /* ignore */ }
     packages = readKey(KEY_PKG).map(sanitizePackage).filter(Boolean);
+    ipDevices = readKey(KEY_IP).map(sanitizeIpDevice).filter(Boolean);
     try { pkgCoSeed(); } catch (e) { /* ignore */ }
     maintenance = readKey(KEY_MT).map(sanitizeMaint).filter(Boolean);
     reconcileLinkedChildren();
@@ -11974,6 +12258,12 @@
       });
     });
     $('supForm').addEventListener('submit', saveSup);
+    if ($('ipForm')) {
+      $('ipForm').addEventListener('submit', saveIp);
+      $('ipCancel').addEventListener('click', function () { resetIpForm(); setIpFormOpen(false); });
+      $('ipAddOpen').addEventListener('click', function () { resetIpForm(); setIpFormOpen(true); $('ipName').focus(); });
+      $('ipSearch').addEventListener('input', renderIpDevices);
+    }
     $('supCancel').addEventListener('click', function () { resetSupForm(); setSupFormOpen(false); });
     $('supAddOpen').addEventListener('click', function () {
       resetSupForm();
