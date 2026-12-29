@@ -1153,11 +1153,16 @@
       <form id="ipForm" novalidate autocomplete="off">
         <div class="pur-grid3">
           <div class="field">
-            <label for="ipName"><span data-i18n="ipDeviceName">الجهاز</span> <span class="req">*</span></label>
-            <input type="text" id="ipName">
+            <label for="ipCompany" data-i18n="ipCompany">الشركة</label>
+            <input type="text" id="ipCompany" list="ipCompanyList">
+            <datalist id="ipCompanyList"></datalist>
           </div>
           <div class="field">
-            <label for="ipType" data-i18n="ipType">نوع الجهاز</label>
+            <label for="ipLocation" data-i18n="ipLocation">الموقع</label>
+            <input type="text" id="ipLocation">
+          </div>
+          <div class="field">
+            <label for="ipType" data-i18n="ipFormTypeLabel">الجهاز</label>
             <select id="ipType">
               <option value="" data-i18n="ipTypeNone">—</option>
               <option value="router" data-i18n="ipTypeRouter">راوتر</option>
@@ -1169,24 +1174,19 @@
               <option value="other" data-i18n="ipTypeOther">أخرى</option>
             </select>
           </div>
+        </div>
+        <div class="pur-grid3">
+          <div class="field">
+            <label for="ipName"><span data-i18n="ipFormNameLabel">اسم الجهاز</span> <span class="req">*</span></label>
+            <input type="text" id="ipName">
+          </div>
           <div class="field">
             <label for="ipAddr"><span data-i18n="ipAddr">IP</span> <span class="req">*</span></label>
             <input type="text" id="ipAddr" dir="ltr" placeholder="192.168.1.10">
           </div>
-        </div>
-        <div class="pur-grid3">
           <div class="field">
             <label for="ipMac" data-i18n="ipMac">MAC</label>
             <input type="text" id="ipMac" dir="ltr" placeholder="AA:BB:CC:DD:EE:FF">
-          </div>
-          <div class="field">
-            <label for="ipCompany" data-i18n="ipCompany">الشركة</label>
-            <input type="text" id="ipCompany" list="ipCompanyList">
-            <datalist id="ipCompanyList"></datalist>
-          </div>
-          <div class="field">
-            <label for="ipLocation" data-i18n="ipLocation">الموقع</label>
-            <input type="text" id="ipLocation">
           </div>
         </div>
         <div class="pur-grid3">
@@ -2354,7 +2354,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.114';
+  var BUILD = '2026-12-29.115';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3158,6 +3158,8 @@
     ipEmptyFiltered: ['لا توجد أجهزة مطابقة للبحث.', 'No Devices Match The Search.'],
     ipDeviceName: ['الجهاز', 'Device'],
     ipType: ['نوع الجهاز', 'Device Type'],
+    ipFormTypeLabel: ['الجهاز', 'Device'],
+    ipFormNameLabel: ['اسم الجهاز', 'Device Name'],
     ipTypeNone: ['—', '—'],
     ipTypeRouter: ['راوتر', 'Router'],
     ipTypeSwitch: ['سويتش', 'Switch'],
