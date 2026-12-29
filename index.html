@@ -2013,6 +2013,11 @@
         <div id="tdMonths"></div>
       </div>
       <div class="card span-all">
+        <h2 data-i18n="tdByEmpTitle">تذاكر الشهر لكل موظف</h2>
+        <div class="dash-sub" data-i18n="tdByEmpSub">مرتبة من الموظف الأكثر طلبًا إلى الأقل</div>
+        <div id="tdByEmp"></div>
+      </div>
+      <div class="card span-all">
         <h2 data-i18n="tdListTitle">تذاكر الشهر</h2>
         <div class="dash-sub" id="tdListSub"></div>
         <div id="tdList"></div>
@@ -2349,7 +2354,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.113';
+  var BUILD = '2026-12-29.114';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3441,6 +3446,8 @@
     tdThOpened: ['تم الفتح', 'Opened'],
     tdThDone: ['تم حلها', 'Resolved'],
     tdThStill: ['ما زالت مفتوحة', 'Still Open'],
+    tdByEmpTitle: ['تذاكر الشهر لكل موظف', 'Tickets Per Employee'],
+    tdByEmpSub: ['مرتبة من الموظف الأكثر طلبًا إلى الأقل', 'Sorted From The Most Tickets To The Least'],
     tdMonthsTitle: ['عدد التذاكر لكل شهر', 'Tickets Per Month'],
     tdMonthsSub: ['اضغط على أي شهر لعرض تذاكره', 'Click A Month To See Its Tickets'],
     fileTicketDash: ['تذاكر-الشهر', 'Tickets-Month'],
@@ -7106,6 +7113,57 @@
     var fHost = $('tdFaults');
     fHost.textContent = '';
     fHost.appendChild(barList(faults));
+
+    /* تذاكر الشهر لكل موظف — من الأكثر طلبًا إلى الأقل */
+    var empHost = $('tdByEmp');
+    if (empHost) {
+      empHost.textContent = '';
+      var empMap = {};
+      list.forEach(function (t) {
+        var key = str(t.user).trim() || '\u0000';
+        if (!empMap[key]) empMap[key] = { name: str(t.user).trim(), total: 0, done: 0 };
+        empMap[key].total++;
+        if (t.status === 'resolved') empMap[key].done++;
+      });
+      var empRows = Object.keys(empMap).map(function (k) { return empMap[k]; });
+      empRows.sort(function (a, b) {
+        return b.total - a.total || str(a.name).localeCompare(str(b.name), LANG === 'ar' ? 'ar' : 'en');
+      });
+      if (!empRows.length) {
+        empHost.appendChild(el('div', 'empty', T('dashNone')));
+      } else {
+        var eWrap = el('div', 'table-wrap');
+        var eTable = document.createElement('table');
+        var eHead = document.createElement('thead');
+        var eHr = document.createElement('tr');
+        ['#', T('cEmployee'), T('tdThTickets'), T('tdThDone'), T('tdThStill')].forEach(function (h) {
+          eHr.appendChild(el('th', null, h));
+        });
+        eHead.appendChild(eHr);
+        eTable.appendChild(eHead);
+        var eBody = document.createElement('tbody');
+        empRows.forEach(function (g, i) {
+          var tr = document.createElement('tr');
+          tr.appendChild(tdText(num(i + 1), 'nowrap'));
+          var tdN = document.createElement('td');
+          tdN.appendChild(el('div', 'emp-name', g.name || '\u2014'));
+          tr.appendChild(tdN);
+          var tdT = document.createElement('td');
+          tdT.appendChild(el('span', 'count-pill', num(g.total)));
+          tr.appendChild(tdT);
+          var tdD = document.createElement('td');
+          tdD.appendChild(el('span', 'count-pill' + (g.done ? '' : ' zero'), num(g.done)));
+          tr.appendChild(tdD);
+          var tdS = document.createElement('td');
+          tdS.appendChild(el('span', 'count-pill' + ((g.total - g.done) ? ' red' : ' zero'), num(g.total - g.done)));
+          tr.appendChild(tdS);
+          eBody.appendChild(tr);
+        });
+        eTable.appendChild(eBody);
+        eWrap.appendChild(eTable);
+        empHost.appendChild(eWrap);
+      }
+    }
 
     /* قائمة تذاكر الشهر */
     $('tdListSub').textContent = T('tdListSub', { n: num(opened), month: monthLabel(ticketDashMonth) });
