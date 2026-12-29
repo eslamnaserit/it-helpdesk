@@ -700,6 +700,26 @@
   .cp-view-td { width: 56px; text-align: center; }
   .cp-view-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 6px; border-radius: 8px; }
   .cp-view-btn:hover { color: var(--accent); background: rgba(255,255,255,.06); }
+  .bell-wrap { position: relative; display: inline-flex; }
+  .bell-btn { position: relative; display: inline-flex; align-items: center; padding: 8px 10px; line-height: 1; }
+  .bell-ico { display: inline-flex; }
+  .bell-ico svg { display: block; }
+  .bell-badge { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+    background: #d32f2f; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 2px var(--card); }
+  .bell-shake .bell-ico { animation: bellShake 1.3s ease-in-out infinite; transform-origin: 50% 0; }
+  @keyframes bellShake { 0%,55%,100% { transform: rotate(0); } 65% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } 85% { transform: rotate(-9deg); } 92% { transform: rotate(6deg); } }
+  .bell-panel { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; width: 330px; max-height: 360px; overflow: auto;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 36px rgba(0,0,0,.55); z-index: 95; padding: 8px; }
+  .bell-head { font-weight: 700; color: var(--accent); font-size: 13.5px; padding: 6px 8px 8px; border-bottom: 1px solid var(--border-soft); }
+  .bell-item { display: block; width: 100%; text-align: start; background: transparent; border: none; border-bottom: 1px solid var(--border-soft);
+    padding: 9px 8px; cursor: pointer; color: inherit; font: inherit; }
+  .bell-item:last-child { border-bottom: none; }
+  .bell-item:hover { background: rgba(255,255,255,.05); border-radius: 8px; }
+  .bell-item b { display: block; color: var(--text-strong); font-size: 13px; }
+  .bell-item small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .bell-empty { padding: 16px 8px; text-align: center; color: var(--muted); font-size: 13px; }
+  @media print { .bell-wrap { display: none; } }
   .rd-table td.rd-conn { text-align: start; }
   .rd-table th:last-child, .rd-table td:last-child { width: 120px; text-align: center; }
   .rd-table td:last-child .row-actions { justify-content: center; }
@@ -842,6 +862,16 @@
       <span class="sync-state" id="syncState" hidden></span>
       <button type="button" class="btn" id="btnLocalImport" data-i18n="btnLocalImport" hidden>استيراد بيانات الجهاز</button>
       <button type="button" class="btn" id="signOutBtn" data-i18n="signOut">تسجيل الخروج</button>
+      <span class="bell-wrap" id="bellWrap">
+        <button type="button" class="btn bell-btn" id="bellBtn" data-i18n-title="bellTitle" aria-label="الإشعارات" title="الإشعارات">
+          <span class="bell-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
+          <span class="bell-badge" id="bellBadge" hidden>0</span>
+        </button>
+        <div class="bell-panel" id="bellPanel" hidden>
+          <div class="bell-head" data-i18n="bellTitle">الإشعارات</div>
+          <div class="bell-list" id="bellList"></div>
+        </div>
+      </span>
       <button type="button" class="btn" id="langBtn" data-i18n-title="langSwitchTitle">English</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
@@ -2530,7 +2560,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.137';
+  var BUILD = '2026-12-29.138';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -2547,7 +2577,8 @@
   var KEY_CPANEL = 'it_helpdesk_cpanel_v1';      /* بيانات الدخول للوحات التحكم */
   var KEY_CPANEL_SALT = 'it_helpdesk_cpanel_salt_v1'; /* ملح قديم — لترحيل أي قيمة مشفّرة من نسخة سابقة */
   var KEY_RDP = 'it_helpdesk_remotedesktop_v1';
-  var KEY_RDP_METHODS = 'it_helpdesk_rdpmethods_v1';  /* طرق الاتصال المضافة يدوياً */  /* اتصالات الريموت ديسكتوب */
+  var KEY_RDP_METHODS = 'it_helpdesk_rdpmethods_v1';  /* طرق الاتصال المضافة يدوياً */
+  var KEY_NOTIF_READ = 'it_helpdesk_notifread_v1';  /* الإشعارات المقروءة */  /* اتصالات الريموت ديسكتوب */
   var PUR_CO_DEFAULTS = ['ايكو لايف', 'تكنو اير جات', 'ريفيرا', 'كواركوم الهندسية', 'هامر للاعمال المدنية'];
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
@@ -2679,6 +2710,7 @@
   var rdpRecords = [];
   var rdpShown = {};
   var rdpMethods = [];
+  var notifRead = {};
   var RDP_METHOD_DEFAULTS = ['AnyDesk', 'RustDesk', 'TeamViewer', 'Windows Remote Desktop'];
   var purchases = [];
   var packages = [];
@@ -3350,6 +3382,9 @@
     rdConn: ['رقم الاتصال', 'Connection Number'],
     rdPass: ['الباسوورد', 'Password'],
     rdMethod: ['طريقة الاتصال', 'Connection Method'],
+    bellTitle: ['الإشعارات', 'Notifications'],
+    bellEmpty: ['لا توجد إشعارات.', 'No Notifications.'],
+    notifPkgTitle: ['تجديد باقة غداً', 'Package Renewal Tomorrow'],
     rdMethodAdd: ['إضافة طريقة أخرى...', 'Add Another Method...'],
     rdMethodNewPh: ['اسم الطريقة', 'Method Name'],
     errRdMethod: ['اكتب اسم طريقة الاتصال.', 'Enter The Connection Method.'],
@@ -10174,6 +10209,80 @@
     });
   }
 
+  /* ============ جرس الإشعارات ============ */
+  function tomorrowStr() {
+    var d = new Date();
+    d.setDate(d.getDate() + 1);
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  function notifList() {
+    var tm = tomorrowStr(), out = [];
+    packages.forEach(function (p) {
+      if (str(p.renew).trim() !== tm) return;
+      var parts = [];
+      if (str(p.company).trim()) parts.push(str(p.company).trim());
+      if (str(p.name).trim() || str(p.number).trim()) parts.push(str(p.name).trim() || str(p.number).trim());
+      parts.push(fmtDate(p.renew));
+      out.push({
+        id: 'pkg:' + str(p.id) + ':' + str(p.renew),
+        title: T('notifPkgTitle'),
+        body: parts.join(' · '),
+        company: str(p.company).trim()
+      });
+    });
+    return out;
+  }
+
+  function renderBellList(all) {
+    var list = $('bellList');
+    if (!list) return;
+    list.textContent = '';
+    if (!all.length) { list.appendChild(el('div', 'bell-empty', T('bellEmpty'))); return; }
+    all.forEach(function (n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bell-item';
+      b.appendChild(el('b', null, n.title));
+      b.appendChild(el('small', null, n.body));
+      b.addEventListener('click', function () {
+        $('bellPanel').hidden = true;
+        setTab('packages');
+        if (n.company) openPkgCo(n.company);
+      });
+      list.appendChild(b);
+    });
+  }
+
+  function renderBell() {
+    var btn = $('bellBtn'), badge = $('bellBadge'), panel = $('bellPanel');
+    if (!btn || !badge) return;
+    var all = notifList();
+    var unread = all.filter(function (n) { return !notifRead[n.id]; });
+    if (unread.length) {
+      badge.hidden = false;
+      badge.textContent = unread.length > 99 ? '99+' : String(unread.length);
+      btn.classList.add('bell-shake');
+    } else {
+      badge.hidden = true;
+      btn.classList.remove('bell-shake');
+    }
+    if (panel && !panel.hidden) renderBellList(all);
+  }
+
+  function openBell() {
+    var panel = $('bellPanel');
+    if (!panel) return;
+    var all = notifList();
+    panel.hidden = false;
+    renderBellList(all);
+    var changed = false;
+    all.forEach(function (n) { if (!notifRead[n.id]) { notifRead[n.id] = 1; changed = true; } });
+    if (changed && !readOnly()) writeKey(KEY_NOTIF_READ, { ids: notifRead });
+    renderBell();
+  }
+
   function rdpMethodList() {
     var out = [], seen = {};
     function add(v) {
@@ -12550,6 +12659,7 @@
     var tbody = document.createElement('tbody');
     list.forEach(function (p) {
       var tr = document.createElement('tr');
+      if (str(p.renew).trim() && str(p.renew).trim() === tomorrowStr()) tr.className = 'row-open';
       tr.appendChild(tdText(p.number || '\u2014', 'nowrap'));
       tr.appendChild(tdText(p.name, 'nowrap'));
       tr.appendChild(tdText(p.price || '\u2014', 'nowrap'));
@@ -12712,6 +12822,7 @@
     renderDashboard();
     renderInvDashboard();
     renderTicketDashboard();
+    renderBell();
   }
 
   /* ---------- النسخ الاحتياطي ---------- */
@@ -12884,6 +12995,8 @@
     ipDevices = readKey(KEY_IP).map(sanitizeIpDevice).filter(Boolean);
     cpRecords = readKey(KEY_CPANEL).map(sanitizeCp).filter(Boolean);
     rdpRecords = readKey(KEY_RDP).map(sanitizeRdp).filter(Boolean);
+    var nr = readObj(KEY_NOTIF_READ);
+    notifRead = (nr && nr.ids && typeof nr.ids === 'object') ? nr.ids : {};
     var rdpM = readObj(KEY_RDP_METHODS);
     rdpMethods = (rdpM && Array.isArray(rdpM.items)) ? rdpM.items.map(function (x) { return str(x).trim(); }).filter(Boolean) : [];
     try { pkgCoSeed(); } catch (e) { /* ignore */ }
@@ -13206,6 +13319,19 @@
       });
       $('rdSearch').addEventListener('input', renderRdp);
       if ($('rdMethod')) $('rdMethod').addEventListener('change', rdpMethodNewPaint);
+      if ($('bellBtn')) {
+        $('bellBtn').addEventListener('click', function (e) {
+          e.stopPropagation();
+          var p = $('bellPanel');
+          if (p.hidden) openBell(); else p.hidden = true;
+        });
+        document.addEventListener('click', function (e) {
+          var p = $('bellPanel'), w = $('bellWrap');
+          if (!p || p.hidden) return;
+          if (w && w.contains(e.target)) return;
+          p.hidden = true;
+        });
+      }
       $('rdBackdrop').addEventListener('mousedown', function (e) {
         if (e.target === $('rdBackdrop')) setRdpFormOpen(false);
       });
