@@ -1148,61 +1148,6 @@
 
   <!-- ============ IP (أجهزة بعنوان ثابت) ============ -->
   <section class="tab-panel" id="panelIp" role="tabpanel" hidden>
-    <div class="card" id="ipCard" hidden>
-      <h2 id="ipFormTitle" data-i18n="ipFormAdd">إضافة جهاز جديد</h2>
-      <form id="ipForm" novalidate autocomplete="off">
-        <div class="pur-grid3">
-          <div class="field">
-            <label for="ipCompany" data-i18n="ipCompany">الشركة</label>
-            <input type="text" id="ipCompany" list="ipCompanyList">
-            <datalist id="ipCompanyList"></datalist>
-          </div>
-          <div class="field">
-            <label for="ipLocation" data-i18n="ipLocation">الموقع</label>
-            <input type="text" id="ipLocation">
-          </div>
-          <div class="field">
-            <label for="ipType" data-i18n="ipFormTypeLabel">الجهاز</label>
-            <select id="ipType">
-              <option value="" data-i18n="ipTypeNone">—</option>
-              <option value="router" data-i18n="ipTypeRouter">راوتر</option>
-              <option value="switch" data-i18n="ipTypeSwitch">سويتش</option>
-              <option value="ap" data-i18n="ipTypeAp">أكسس بوينت</option>
-              <option value="printer" data-i18n="ipTypePrinter">طابعة</option>
-              <option value="camera" data-i18n="ipTypeCamera">كاميرا</option>
-              <option value="server" data-i18n="ipTypeServer">سيرفر</option>
-              <option value="other" data-i18n="ipTypeOther">أخرى</option>
-            </select>
-          </div>
-        </div>
-        <div class="pur-grid3">
-          <div class="field">
-            <label for="ipName"><span data-i18n="ipFormNameLabel">اسم الجهاز</span> <span class="req">*</span></label>
-            <input type="text" id="ipName">
-          </div>
-          <div class="field">
-            <label for="ipAddr"><span data-i18n="ipAddr">IP</span> <span class="req">*</span></label>
-            <input type="text" id="ipAddr" dir="ltr" placeholder="192.168.1.10">
-          </div>
-          <div class="field">
-            <label for="ipMac" data-i18n="ipMac">MAC</label>
-            <input type="text" id="ipMac" dir="ltr" placeholder="AA:BB:CC:DD:EE:FF">
-          </div>
-        </div>
-        <div class="pur-grid3">
-          <div class="field span3">
-            <label for="ipNotes" data-i18n="ipNotes">ملاحظات</label>
-            <input type="text" id="ipNotes">
-          </div>
-        </div>
-        <div class="error-msg" id="ipError" role="alert"></div>
-        <div class="actions">
-          <button type="submit" class="btn primary" id="ipSubmit" data-i18n="ipSubmitAdd">إضافة الجهاز</button>
-          <button type="button" class="btn" id="ipCancel" hidden data-i18n="cancel">إلغاء</button>
-        </div>
-      </form>
-    </div>
-
     <div class="card">
       <div class="card-head">
         <h2 data-i18n="ipListTitle">أجهزة IP</h2>
@@ -2187,6 +2132,69 @@
   </div>
 </div>
 
+<!-- ============ مودال جهاز IP ============ -->
+<div class="modal-backdrop" id="ipBackdrop" hidden>
+  <div class="modal" id="ipModal" role="dialog" aria-modal="true" aria-labelledby="ipFormTitle">
+    <div class="modal-head">
+      <h2 id="ipFormTitle" data-i18n="ipFormAdd">إضافة جهاز جديد</h2>
+      <div class="modal-sub" data-i18n="ipSub">بيانات الجهاز وعنوانه الثابت.</div>
+    </div>
+    <div class="modal-body">
+      <form id="ipForm" novalidate autocomplete="off">
+        <div class="pur-grid3">
+          <div class="field">
+            <label for="ipCompany" data-i18n="ipCompany">الشركة</label>
+            <input type="text" id="ipCompany" list="ipCompanyList">
+            <datalist id="ipCompanyList"></datalist>
+          </div>
+          <div class="field">
+            <label for="ipLocation" data-i18n="ipLocation">الموقع</label>
+            <input type="text" id="ipLocation">
+          </div>
+          <div class="field">
+            <label for="ipType" data-i18n="ipFormTypeLabel">الجهاز</label>
+            <select id="ipType">
+              <option value="" data-i18n="ipTypeNone">—</option>
+              <option value="router" data-i18n="ipTypeRouter">راوتر</option>
+              <option value="switch" data-i18n="ipTypeSwitch">سويتش</option>
+              <option value="ap" data-i18n="ipTypeAp">أكسس بوينت</option>
+              <option value="printer" data-i18n="ipTypePrinter">طابعة</option>
+              <option value="camera" data-i18n="ipTypeCamera">كاميرا</option>
+              <option value="server" data-i18n="ipTypeServer">سيرفر</option>
+              <option value="other" data-i18n="ipTypeOther">أخرى</option>
+            </select>
+          </div>
+        </div>
+        <div class="pur-grid3">
+          <div class="field">
+            <label for="ipName"><span data-i18n="ipFormNameLabel">اسم الجهاز</span> <span class="req">*</span></label>
+            <input type="text" id="ipName">
+          </div>
+          <div class="field">
+            <label for="ipAddr"><span data-i18n="ipAddr">IP</span> <span class="req">*</span></label>
+            <input type="text" id="ipAddr" dir="ltr" placeholder="192.168.1.10">
+          </div>
+          <div class="field">
+            <label for="ipMac" data-i18n="ipMac">MAC</label>
+            <input type="text" id="ipMac" dir="ltr" placeholder="AA:BB:CC:DD:EE:FF">
+          </div>
+        </div>
+        <div class="pur-grid3">
+          <div class="field span3">
+            <label for="ipNotes" data-i18n="ipNotes">ملاحظات</label>
+            <input type="text" id="ipNotes">
+          </div>
+        </div>
+        <div class="error-msg" id="ipError" role="alert"></div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn primary" id="ipSubmit" data-i18n="ipSubmitAdd">إضافة الجهاز</button>
+      <button type="button" class="btn" id="ipCancel" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ مودال النقل ============ -->
 <div class="modal-backdrop" id="trBackdrop" hidden>
   <div class="modal" id="trModal" role="dialog" aria-modal="true" aria-labelledby="trTitle">
@@ -2354,7 +2362,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.115';
+  var BUILD = '2026-12-29.116';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3147,6 +3155,7 @@
     tabPackages: ['الباقات', 'Packages'],
     tabIp: ['IP', 'IP'],
     ipFormAdd: ['إضافة جهاز جديد', 'Add A Device'],
+    ipSub: ['بيانات الجهاز وعنوانه الثابت.', 'The Device And Its Static Address.'],
     ipFormEdit: ['تعديل الجهاز', 'Edit Device'],
     ipListTitle: ['أجهزة IP', 'IP Devices'],
     ipAddOpen: ['+ إضافة جهاز', '+ Add Device'],
@@ -9498,14 +9507,11 @@
     fillIpCompanies();
   }
 
+  var ipFormOpener = null;
   function setIpFormOpen(open) {
-    var card = $('ipCard');
-    if (!card) return;
-    card.hidden = !open;
-    if ($('ipAddOpen')) $('ipAddOpen').hidden = !!open;
-    if (open) {
-      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
-    }
+    if (!open) { closeModal('ipBackdrop'); return; }
+    openModal('ipBackdrop', ipFormOpener || $('ipAddOpen'));
+    if ($('ipName')) { try { $('ipName').focus(); } catch (e) { /* ignore */ } }
   }
 
   function resetIpForm() {
@@ -9516,7 +9522,6 @@
     if ($('ipError')) $('ipError').textContent = '';
     if ($('ipFormTitle')) $('ipFormTitle').textContent = T('ipFormAdd');
     if ($('ipSubmit')) $('ipSubmit').textContent = T('ipSubmitAdd');
-    if ($('ipCancel')) $('ipCancel').hidden = true;
   }
 
   function startEditIp(id) {
@@ -9535,7 +9540,6 @@
     $('ipError').textContent = '';
     $('ipFormTitle').textContent = T('ipFormEdit');
     $('ipSubmit').textContent = T('ipSubmitSave');
-    $('ipCancel').hidden = false;
     setIpFormOpen(true);
     $('ipName').focus();
   }
@@ -11188,7 +11192,7 @@
   var recOpener = null;
 
   function anyModalOpen() {
-    return !$('empBackdrop').hidden || !$('itemBackdrop').hidden || !$('impBackdrop').hidden || !$('recBackdrop').hidden;
+    return !$('empBackdrop').hidden || !$('itemBackdrop').hidden || !$('impBackdrop').hidden || !$('recBackdrop').hidden || !$('ipBackdrop').hidden;
   }
   function openModal(id, opener) {
     modalOpeners[id] = opener || null;
@@ -12356,9 +12360,17 @@
     $('supForm').addEventListener('submit', saveSup);
     if ($('ipForm')) {
       $('ipForm').addEventListener('submit', saveIp);
+      $('ipSubmit').addEventListener('click', function () { saveIp(); });
       $('ipCancel').addEventListener('click', function () { resetIpForm(); setIpFormOpen(false); });
-      $('ipAddOpen').addEventListener('click', function () { resetIpForm(); setIpFormOpen(true); $('ipName').focus(); });
+      $('ipAddOpen').addEventListener('click', function () {
+        ipFormOpener = $('ipAddOpen');
+        resetIpForm();
+        setIpFormOpen(true);
+      });
       $('ipSearch').addEventListener('input', renderIpDevices);
+      $('ipBackdrop').addEventListener('mousedown', function (e) {
+        if (e.target === $('ipBackdrop')) setIpFormOpen(false);
+      });
     }
     $('supCancel').addEventListener('click', function () { resetSupForm(); setSupFormOpen(false); });
     $('supAddOpen').addEventListener('click', function () {
@@ -12433,18 +12445,21 @@
       var openEmp = !$('empBackdrop').hidden;
       var openItem = !$('itemBackdrop').hidden;
       var openTr = !$('trBackdrop').hidden;
-      if (!openImp && !openRecM && !openEmp && !openItem && !openTr) return;
+      var openIp = !$('ipBackdrop').hidden;
+      if (!openImp && !openRecM && !openEmp && !openItem && !openTr && !openIp) return;
       if (e.key === 'Escape' || e.key === 'Esc') {
         if (activeCombo && activeCombo.open) return;
         e.preventDefault();
-        if (openTr) closeModal('trBackdrop');
+        if (openIp) { resetIpForm(); setIpFormOpen(false); }
+        else if (openTr) closeModal('trBackdrop');
         else if (openItem) closeModal('itemBackdrop');
         else if (openEmp) closeModal('empBackdrop');
         else if (openImp) closeModal('impBackdrop');
         else closeRec();
         return;
       }
-      if (openTr) trapFocusIn($('trModal'), e);
+      if (openIp) trapFocusIn($('ipModal'), e);
+      else if (openTr) trapFocusIn($('trModal'), e);
       else if (openItem) trapFocusIn($('itemModal'), e);
       else if (openEmp) trapFocusIn($('empModal'), e);
       else if (openImp) trapFocusIn($('impModal'), e);
