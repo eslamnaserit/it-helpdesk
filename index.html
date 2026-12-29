@@ -704,6 +704,9 @@
   .rd-table th:last-child, .rd-table td:last-child { width: 120px; text-align: center; }
   .rd-table td:last-child .row-actions { justify-content: center; }
   .rd-conn span { font-variant-numeric: tabular-nums; letter-spacing: .4px; }
+  .rd-wrap { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-inline: auto; }
+  .rd-table { width: auto; }
+  .rd-table th:first-child, .rd-table td:first-child { max-width: 380px; }
   .pkg-det { max-width: 220px; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; color: var(--muted); }
   .pur-locked { background: rgba(255,255,255,.04); color: var(--text-strong); font-weight: 700; cursor: default; }
   .pur-locked.neg { color: #ff6b6b; }
@@ -2506,7 +2509,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.131';
+  var BUILD = '2026-12-29.132';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -10154,7 +10157,7 @@
       fillRdpEmployees();
       return;
     }
-    var wrap = el('div', 'table-wrap');
+    var wrap = el('div', 'table-wrap rd-wrap');
     var table = document.createElement('table');
     table.className = 'rd-table';
     var thead = document.createElement('thead');
