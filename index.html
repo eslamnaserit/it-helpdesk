@@ -796,15 +796,15 @@
   <form class="auth-card" id="loginForm" novalidate>
     <h1 data-i18n="appTitle">ESLAM IT</h1>
     <p class="auth-sub" data-i18n="loginSub">سجّل الدخول لتبقى بياناتك في السحابة وتظهر على أي جهاز.</p>
-    <label class="auth-label" for="loginEmail" data-i18n="loginEmail">الإيميل</label>
+    <label class="auth-label" for="loginEmail" data-i18n="loginEmail">البريد الإلكتروني</label>
     <input class="auth-input" id="loginEmail" type="email" autocomplete="username" dir="ltr" spellcheck="false">
-    <label class="auth-label" for="loginPass" data-i18n="loginPass">كلمة السر</label>
+    <label class="auth-label" for="loginPass" data-i18n="loginPass">كلمة المرور</label>
     <input class="auth-input" id="loginPass" type="password" autocomplete="current-password" dir="ltr">
     <div class="auth-err" id="loginError" role="alert"></div>
     <div class="auth-ok" id="loginInfo" role="status"></div>
     <button class="btn primary auth-btn" id="loginBtn" type="submit" data-i18n="loginBtn">دخول</button>
-    <button class="btn auth-btn demo-btn" id="loginDemo" type="button" data-i18n="demoBtn">شوف ديمو</button>
-    <button class="btn auth-link" id="loginReset" type="button" data-i18n="loginForgot">نسيت كلمة السر؟</button>
+    <button class="btn auth-btn demo-btn" id="loginDemo" type="button" data-i18n="demoBtn">عرض تجريبي</button>
+    <button class="btn auth-link" id="loginReset" type="button" data-i18n="loginForgot">نسيت كلمة المرور؟</button>
     <button class="btn auth-lang" id="loginLang" type="button" data-i18n="langSwitch">English</button>
   </form>
 </div>
@@ -812,7 +812,7 @@
 <div class="auth-wrap" id="firstRunScreen" hidden>
   <div class="auth-card">
     <h1 data-i18n="appTitle">ESLAM IT</h1>
-    <p class="auth-sub" data-i18n="frTitle">السحابة فاضية. اختار إزاي تبدأ:</p>
+    <p class="auth-sub" data-i18n="frTitle">السحابة فارغة. اختر كيف تبدأ:</p>
     <button class="btn primary auth-btn" id="frLocal" data-i18n="frLocal" hidden>استورد بيانات هذا الجهاز</button>
     <button class="btn auth-btn" id="frFile" data-i18n="frFile">استورد من ملف نسخة احتياطية</button>
     <input type="file" id="frFileInput" accept=".json,application/json" hidden>
@@ -980,7 +980,7 @@
             <input type="text" id="i_serial" dir="ltr">
           </div>
           <div class="field" data-f="mac">
-            <label for="i_mac" data-i18n="iMac">ماك أدريس</label>
+            <label for="i_mac" data-i18n="iMac">MAC</label>
             <input type="text" id="i_mac" dir="ltr" autocomplete="off">
           </div>
           <div class="field" data-f="monitor">
@@ -1121,7 +1121,7 @@
             <input type="text" id="supName">
           </div>
           <div class="field">
-            <label for="supPhone" data-i18n="supPhone">التليفون</label>
+            <label for="supPhone" data-i18n="supPhone">الهاتف</label>
             <input type="text" id="supPhone" dir="ltr">
           </div>
           <div class="field">
@@ -1160,10 +1160,10 @@
           <button type="button" class="btn primary" id="supAddOpen" data-i18n="supAddOpen">+ إضافة مورد</button>
         </div>
       </div>
-      <div class="hint" data-i18n="supHint">سجّل هنا الموردين الذين تتعامل معهم: الاسم، التليفون، الشركة أو الجهة، وما يوردونه.</div>
+      <div class="hint" data-i18n="supHint">سجّل هنا الموردين الذين تتعامل معهم: الاسم، الهاتف، الشركة أو الجهة، وما يوردونه.</div>
       <div class="field" style="max-width:520px">
         <label for="supSearch" data-i18n="supSearch">بحث في الموردين</label>
-        <input type="search" id="supSearch" data-i18n-ph="supSearchPh" placeholder="ابحث بالاسم أو التليفون أو الشركة أو الأصناف...">
+        <input type="search" id="supSearch" data-i18n-ph="supSearchPh" placeholder="ابحث بالاسم أو الهاتف أو الشركة أو الأصناف...">
       </div>
       <div class="count-line" id="supCount"></div>
       <div id="supListHost"></div>
@@ -1217,7 +1217,7 @@
           <button type="button" class="btn primary" id="rdAddOpen" data-i18n="rdAddOpen">+ إضافة اتصال</button>
         </div>
       </div>
-      <div class="hint" data-i18n="rdHint">سجّل هنا الموظف ورقم الاتصال الخاص بالريموت ديسكتوب.</div>
+      <div class="hint" data-i18n="rdHint">سجّل هنا الموظف ورقم الاتصال الخاص بـ Remote Desktop.</div>
       <div class="field" style="max-width:520px">
         <label for="rdSearch" data-i18n="rdSearch">بحث في الاتصالات</label>
         <input type="search" id="rdSearch" data-i18n-ph="rdSearchPh" placeholder="ابحث باسم الموظف أو رقم الاتصال...">
@@ -1273,7 +1273,7 @@
             <label for="mtStatus" data-i18n="mtStatusField">الحالة</label>
             <select id="mtStatus">
               <option value="repaired" data-i18n="mtStRepaired">تم صيانته</option>
-              <option value="inprogress" data-i18n="mtStProgress">مازال في الصيانة</option>
+              <option value="inprogress" data-i18n="mtStProgress">لا يزال في الصيانة</option>
               <option value="unrepairable" data-i18n="mtStUnrepairable">غير قابل للتصليح</option>
             </select>
           </div>
@@ -1431,7 +1431,7 @@
             <select id="purOrder">
               <option value="wadi" data-i18n="purOrderWadi">ودي</option>
               <option value="whatsapp" data-i18n="purOrderWhats">واتساب</option>
-              <option value="email" data-i18n="purOrderMail">ميل رسمي</option>
+              <option value="email" data-i18n="purOrderMail">بريد رسمي</option>
             </select>
           </div>
           <div class="field">
@@ -1975,7 +1975,7 @@
       <div class="kpi">
         <div class="label" data-i18n="tdKpiOpened">تذاكر الشهر</div>
         <div class="value" id="tdKpiOpened">0</div>
-        <div class="sub" data-i18n="tdKpiOpenedSub">تذاكر اتفتحت في الشهر المختار</div>
+        <div class="sub" data-i18n="tdKpiOpenedSub">تذاكر فُتحت في الشهر المختار</div>
       </div>
       <div class="kpi">
         <div class="label" data-i18n="tdKpiResolved">تم حلها</div>
@@ -2037,7 +2037,7 @@
     <div class="card">
       <div class="card-head">
         <h2 data-i18n="tabEqDash">طباعة عهد الشركات</h2>
-        <div class="hint" data-i18n="coHint">اضغط على شركة لكتابة بيانات الجهاز وطباعة عهدها.</div>
+        <div class="hint" data-i18n="coHint">اضغط على شركة لكتابة بيانات الجهاز وطباعة العهدةا.</div>
       </div>
       <div class="co-grid" id="coGrid"></div>
     </div>
@@ -2063,7 +2063,7 @@
         <button type="button" class="co-addrow" id="coItemAdd" data-i18n="coItemAdd" data-i18n-title="coItemAddTitle" title="إضافة سطر جديد">+</button>
       </form>
       <div class="actions">
-        <button type="button" class="btn primary" id="coPrint" data-i18n="coPrint">طباعة عهده</button>
+        <button type="button" class="btn primary" id="coPrint" data-i18n="coPrint">طباعة العهدة</button>
         <button type="button" class="btn" id="coNew" data-i18n="coNew">عهد جديد</button>
       </div>
     </div>
@@ -2106,9 +2106,9 @@
         <div class="sub" data-i18n="mdKpiEmpsSub">موظفون تمت لهم صيانة</div>
       </div>
       <div class="kpi">
-        <div class="label" data-i18n="mdKpiUpcoming">صيانات جاية</div>
+        <div class="label" data-i18n="mdKpiUpcoming">صيانات قادمة</div>
         <div class="value" id="mdKpiUpcoming">0</div>
-        <div class="sub" data-i18n="mdKpiUpcomingSub">مستحقة خلال 30 يوم</div>
+        <div class="sub" data-i18n="mdKpiUpcomingSub">مستحقة خلال 30 يوماً</div>
       </div>
       <div class="kpi">
         <div class="label" data-i18n="mdKpiSpent">المبلغ المصروف في الشهر</div>
@@ -2133,7 +2133,7 @@
         <div id="mdByEmp"></div>
       </div>
       <div class="card">
-        <h2 data-i18n="mdUpcomingTitle">الصيانات الجاية</h2>
+        <h2 data-i18n="mdUpcomingTitle">الصيانات القادمة</h2>
         <div class="dash-sub" data-i18n="mdUpcomingSub">المستحقة خلال 60 يوم</div>
         <div id="mdUpcoming"></div>
       </div>
@@ -2199,7 +2199,7 @@
   <div class="modal" id="rdModal" role="dialog" aria-modal="true" aria-labelledby="rdFormTitle">
     <div class="modal-head">
       <h2 id="rdFormTitle" data-i18n="rdFormAdd">إضافة اتصال جديد</h2>
-      <div class="modal-sub" data-i18n="rdSub">بيانات الاتصال بالريموت ديسكتوب.</div>
+      <div class="modal-sub" data-i18n="rdSub">بيانات الاتصال بـ Remote Desktop.</div>
     </div>
     <div class="modal-body">
       <form id="rdForm" novalidate autocomplete="off">
@@ -2406,7 +2406,7 @@
             <input type="text" id="t_serial" dir="ltr">
           </div>
           <div class="field" data-f="mac">
-            <label for="t_mac" data-i18n="cMac">ماك أدريس</label>
+            <label for="t_mac" data-i18n="cMac">MAC</label>
             <input type="text" id="t_mac" dir="ltr" autocomplete="off">
           </div>
           <div class="field" data-f="colour">
@@ -2523,7 +2523,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.135';
+  var BUILD = '2026-12-29.136';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3208,21 +3208,21 @@
     loadFail: ['تعذّر تحميل البيانات من السحابة: {m}', 'Could Not Load Your Data From The Cloud: {m}'],
     fbInitFail: ['تعذّر تشغيل الاتصال بالسحابة: {m}', 'Could Not Start The Cloud Connection: {m}'],
     loginSub: ['سجّل الدخول لتبقى بياناتك في السحابة وتظهر على أي جهاز.', 'Sign In So Your Data Lives In The Cloud And Shows Up On Any Device.'],
-    loginEmail: ['الإيميل', 'Email'],
-    loginPass: ['كلمة السر', 'Password'],
+    loginEmail: ['البريد الإلكتروني', 'Email'],
+    loginPass: ['كلمة المرور', 'Password'],
     loginBtn: ['دخول', 'Sign In'],
-    loginForgot: ['نسيت كلمة السر؟', 'Forgot Password?'],
+    loginForgot: ['نسيت كلمة المرور؟', 'Forgot Password?'],
     signingIn: ['جارٍ تسجيل الدخول…', 'Signing In…'],
-    loginMissing: ['اكتب الإيميل وكلمة السر.', 'Enter Your Email And Password.'],
-    loginNeedEmail: ['اكتب الإيميل أولاً لإرسال رابط إعادة التعيين.', 'Enter Your Email First So We Can Send The Reset Link.'],
-    loginBad: ['الإيميل أو كلمة السر غير صحيحة.', 'Wrong Email Or Password.'],
-    loginNoUser: ['لا يوجد حساب بهذا الإيميل.', 'No Account With That Email.'],
-    loginBadEmail: ['صيغة الإيميل غير صحيحة.', 'That Email Address Is Not Valid.'],
+    loginMissing: ['اكتب البريد الإلكتروني وكلمة المرور.', 'Enter Your Email And Password.'],
+    loginNeedEmail: ['اكتب البريد الإلكتروني أولاً لإرسال رابط إعادة التعيين.', 'Enter Your Email First So We Can Send The Reset Link.'],
+    loginBad: ['البريد الإلكتروني أو كلمة المرور غير صحيحة.', 'Wrong Email Or Password.'],
+    loginNoUser: ['لا يوجد حساب بهذا البريد الإلكتروني.', 'No Account With That Email.'],
+    loginBadEmail: ['صيغة البريد الإلكتروني غير صحيحة.', 'That Email Address Is Not Valid.'],
     loginTooMany: ['محاولات كثيرة غير صحيحة. انتظر قليلاً ثم أعد المحاولة.', 'Too Many Attempts. Wait A Little And Try Again.'],
     loginDisabled: ['هذا الحساب متوقف.', 'This Account Is Disabled.'],
     loginFailed: ['تعذّر تسجيل الدخول: {m}', 'Could Not Sign In: {m}'],
-    resetSent: ['تم إرسال رابط إعادة تعيين كلمة السر إلى {e}.', 'A Password Reset Link Was Sent To {e}.'],
-    frTitle: ['السحابة فاضية. اختار إزاي تبدأ:', 'Your Cloud Is Empty. Choose How To Start:'],
+    resetSent: ['تم إرسال رابط إعادة تعيين كلمة المرور إلى {e}.', 'A Password Reset Link Was Sent To {e}.'],
+    frTitle: ['السحابة فارغة. اختر كيف تبدأ:', 'Your Cloud Is Empty. Choose How To Start:'],
     frLocal: ['استورد بيانات هذا الجهاز', 'Import This Device\u2019s Data'],
     frFile: ['استورد من ملف نسخة احتياطية', 'Import From A Backup File'],
     frFresh: ['ابدأ من جديد', 'Start Fresh'],
@@ -3243,9 +3243,9 @@
     authSlow: ['تعذّر الوصول إلى السحابة. تأكد من الإنترنت وأعد المحاولة.', 'Cannot Reach The Cloud. Check Your Internet Connection And Try Again.'],
     noConfig: ['إعدادات الاتصال بالسحابة لم تُضبط بعد (ملف supabase-config.js).', 'The Cloud Settings Are Not Filled In Yet (Supabase-Config.js).'],
     retrySave: ['إعادة المحاولة', 'Retry'],
-    loginNotConfirmed: ['هذا الإيميل لم يتم تأكيده بعد. أكّد الإيميل أولاً.', 'This Email Is Not Confirmed Yet. Confirm It First.'],
+    loginNotConfirmed: ['لم يتم تأكيد هذا البريد الإلكتروني بعد. أكّده أولاً.', 'This Email Is Not Confirmed Yet. Confirm It First.'],
     unknownError: ['خطأ غير معروف', 'Unknown Error'],
-    demoBtn: ['شوف ديمو', 'View Demo'],
+    demoBtn: ['عرض تجريبي', 'View Demo'],
     demoSignIn: ['جارٍ فتح النسخة التجريبية…', 'Opening The Demo…'],
     demoFail: ['تعذّر فتح النسخة التجريبية: {m}', 'Could Not Open The Demo: {m}'],
     demoBanner: ['هذه نسخة تجريبية للعرض فقط — الإضافة والتعديل والحذف والاستيراد متوقفة، وبيانات العرض وهمية.', 'This Is A Demo Version For Viewing Only — Adding, Editing, Deleting And Importing Are Turned Off, And The Data Shown Is Made Up.'],
@@ -3284,10 +3284,10 @@
     purGridHint: ['اختر الشركة لعرض عهد المصروفات الخاصة بها.', 'Pick A Company To See Its Expense Vouchers.'],
     purBack: ['رجوع للشركات', 'Back To Companies'],
     purCoCount: ['{n} عهدة — إجمالي {total}', '{n} Vouchers — Total {total}'],
-    purOwed: ['عليك {v} تسدهم', 'You Owe {v}'],
+    purOwed: ['عليك سداد {v}', 'You Owe {v}'],
     purDebtLabel: ['المديونية', 'Outstanding'],
     purOwedNone: ['لا توجد مستحقات', 'Nothing Owed'],
-    purOwedYou: ['لك فلوس خذها {v}', 'You Are Owed {v}'],
+    purOwedYou: ['لك مستحقات {v}', 'You Are Owed {v}'],
     purCoAddTitle: ['إضافة شركة', 'Add Company'],
     purCoAddSub: ['إضافة كارت شركة جديد إلى لوحة المشتريات', 'Adds A New Company Card To Purchases'],
     purCoName: ['اسم الشركة', 'Company Name'],
@@ -3297,7 +3297,7 @@
     purCoAdd: ['إضافة', 'Add'],
     purOrderWadi: ['ودي', 'In Person'],
     purOrderWhats: ['واتساب', 'WhatsApp'],
-    purOrderMail: ['ميل رسمي', 'Official Email'],
+    purOrderMail: ['بريد رسمي', 'Official Email'],
     purItems: ['بنود المصروف', 'Expense Lines'],
     purAddItem: ['+', '+'],
     purItemAmount: ['المبلغ', 'Amount'],
@@ -3327,14 +3327,14 @@
     tabRdp: ['Remote Desktop', 'Remote Desktop'],
     rdFormAdd: ['إضافة اتصال جديد', 'Add A Connection'],
     rdFormEdit: ['تعديل الاتصال', 'Edit Connection'],
-    rdSub: ['بيانات الاتصال بالريموت ديسكتوب.', 'Remote Desktop Connection Details.'],
+    rdSub: ['بيانات الاتصال بـ Remote Desktop.', 'Remote Desktop Connection Details.'],
     rdListTitle: ['اتصالات Remote Desktop', 'Remote Desktop Connections'],
     rdAddOpen: ['+ إضافة اتصال', '+ Add Connection'],
-    rdHint: ['سجّل هنا الموظف ورقم الاتصال الخاص بالريموت ديسكتوب.', 'Record The Employee And Their Remote Desktop Connection Number Here.'],
+    rdHint: ['سجّل هنا الموظف ورقم الاتصال الخاص بـ Remote Desktop.', 'Record The Employee And Their Remote Desktop Connection Number Here.'],
     rdSearch: ['بحث في الاتصالات', 'Search Connections'],
     rdSearchPh: ['ابحث باسم الموظف أو رقم الاتصال...', 'Search By Employee Or Connection Number...'],
     rdCount: ['الاتصالات المعروضة: {shown} من {total}', 'Connections Shown: {shown} Of {total}'],
-    rdEmptyNone: ['لا توجد اتصالات حتى الآن. اضغط «+ إضافة اتصال» لتسجيل أول واحد.', 'No Connections Yet. Use "+ Add Connection" To Create The First One.'],
+    rdEmptyNone: ['لا توجد اتصالات حتى الآن. اضغط «+ إضافة اتصال» لتسجيل أول اتصال.', 'No Connections Yet. Use "+ Add Connection" To Create The First One.'],
     rdEmptyFiltered: ['لا توجد اتصالات مطابقة للبحث.', 'No Connections Match The Search.'],
     rdEmp: ['الموظف', 'Employee'],
     rdConn: ['رقم الاتصال', 'Connection Number'],
@@ -3353,7 +3353,7 @@
     cpSearch: ['بحث في السجلات', 'Search Records'],
     cpSearchPh: ['ابحث بالشركة أو الدومين أو اليوزرنيم...', 'Search By Company, Domain, Or Username...'],
     cpCount: ['السجلات المعروضة: {shown} من {total}', 'Records Shown: {shown} Of {total}'],
-    cpEmptyNone: ['لا توجد سجلات حتى الآن. اضغط «+ إضافة سجل» لتسجيل أول واحد.', 'No Records Yet. Use "+ Add Record" To Create The First One.'],
+    cpEmptyNone: ['لا توجد سجلات حتى الآن. اضغط «+ إضافة سجل» لتسجيل أول سجل.', 'No Records Yet. Use "+ Add Record" To Create The First One.'],
     cpEmptyFiltered: ['لا توجد سجلات مطابقة للبحث.', 'No Records Match The Search.'],
     cpDomain: ['الدومين', 'Domain'],
     cpUser: ['اليوزرنيم', 'Username'],
@@ -3457,8 +3457,8 @@
     pkgSumEmpty: ['لا توجد باقات مسجلة بعد.', 'No Packages Yet.'],
     tabMtDash: ['لوحة الصيانات', 'Maintenance Dashboard'],
     tabEqDash: ['طباعة عهد الشركات', 'Company Custody Printing'],
-    eqDashSoon: ['هذه الصفحة فارغة مؤقتاً. أخبرني بما تريد وضعه فيها وسأقوم به.', 'This Page Is Intentionally Empty For Now.'],
-    coHint: ['اضغط على شركة لكتابة بيانات الجهاز وطباعة عهدها.', 'Pick A Company, Fill The Device Data And Print Its Custody.'],
+    eqDashSoon: ['هذه الصفحة فارغة مؤقتاً. حدّد ما تريد إضافته فيها.', 'This Page Is Intentionally Empty For Now.'],
+    coHint: ['اضغط على شركة لكتابة بيانات الجهاز وطباعة العهدةا.', 'Pick A Company, Fill The Device Data And Print Its Custody.'],
     coCompanyN: ['شركة {n}', 'Company {n}'],
     coAddCompany: ['شركة جديدة', 'New Company'],
     coAddAsk: ['اسم الشركة الجديدة؟', 'New Company Name?'],
@@ -3487,7 +3487,7 @@
     coReuse: ['استخدم البيانات', 'Use This Data'],
     coReuseDone: ['تم وضع البيانات في النموذج.', 'Data Loaded Into The Form.'],
     coArchDelete: ['حذف', 'Delete'],
-    coArchDeleteAsk: ['تحذف السجل من الأرشيف؟', 'Delete This Record From The Archive?'],
+    coArchDeleteAsk: ['هل تريد حذف السجل من الأرشيف؟', 'Delete This Record From The Archive?'],
     coArchived: ['تم التسجيل في الأرشيف برقم {no}.', 'Saved In The Archive As {no}.'],
     coLogoSaved: ['تم حفظ شعار الشركة.', 'Company Logo Saved.'],
     coRenameAsk: ['اسم الشركة', 'Company Name'],
@@ -3510,9 +3510,9 @@
     coItemAddTitle: ['إضافة سطر جديد', 'Add A New Row'],
     coItemDel: ['حذف السطر', 'Delete Row'],
     coItemsHint: ['أضف سطراً لكل جهاز أو صنف مستلم. الخانة التي تتركها فارغة تبقى فارغة في الطباعة.', 'Add A Row Per Device Or Item Received. Empty Cells Print Empty.'],
-    coFoot: ['تذييل الصفحة (العنوان والتليفون والإيميل)', 'Page Footer (Address, Phone, Email)'],
+    coFoot: ['تذييل الصفحة (العنوان والهاتف والبريد الإلكتروني)', 'Page Footer (Address, Phone, Email)'],
     coFootHint: ['يظهر صغيراً أسفل العهدة في الطباعة.', 'Prints Small At The Bottom Of The Custody.'],
-    coPrint: ['طباعة عهده', 'Print Custody'],
+    coPrint: ['طباعة العهدة', 'Print Custody'],
     coDocTitle: ['عهد استلام جهاز', 'Device Custody Form'],
     coSignEmployee: ['توقيع الموظف', 'Employee Signature'],
     coSignCompany: ['توقيع الشركة', 'Company Signature'],
@@ -3522,23 +3522,23 @@
     mdKpiDevicesSub: ['أجهزة مختلفة في الشهر', 'Distinct Devices This Month'],
     mdKpiEmps: ['موظفون', 'Employees'],
     mdKpiEmpsSub: ['موظفون تمت لهم صيانة', 'Employees With Maintenance'],
-    mdKpiUpcoming: ['صيانات جاية', 'Due Soon'],
-    mdKpiUpcomingSub: ['مستحقة خلال 30 يوم', 'Due Within 30 Days'],
+    mdKpiUpcoming: ['صيانات قادمة', 'Due Soon'],
+    mdKpiUpcomingSub: ['مستحقة خلال 30 يوماً', 'Due Within 30 Days'],
     mdKpiSpent: ['المبلغ المصروف في الشهر', 'Amount Spent This Month'],
     mdKpiSpentSub: ['مجموع خانة التكلفة للصيانات في الشهر', 'Total Of The Cost Field For This Month\'S Maintenance'],
-    mdKpiSpentCount: ['محسوب من {n} صيانة مكتوب فيها تكلفة', 'From {n} Records With A Cost'],
+    mdKpiSpentCount: ['محسوب من {n} صيانة مسجلة بتكلفة', 'From {n} Records With A Cost'],
     mdByTypeTitle: ['الصيانات حسب النوع', 'Maintenance By Type'],
     mdByTypeSub: ['عدد الصيانات لكل نوع في الشهر المختار', 'Records Per Type In The Selected Month'],
     mdTopDevicesTitle: ['الأجهزة الأكثر صيانة', 'Most Serviced Devices'],
     mdTopDevicesSub: ['عدد مرات الصيانة لكل جهاز في الشهر', 'Times Serviced Per Device This Month'],
     mdByEmpTitle: ['الصيانة حسب الموظف', 'Maintenance By Employee'],
     mdByEmpSub: ['عدد الصيانات وآخر صيانة لكل موظف', 'Records And Last Service Per Employee'],
-    mdUpcomingTitle: ['الصيانات الجاية', 'Upcoming Maintenance'],
+    mdUpcomingTitle: ['الصيانات القادمة', 'Upcoming Maintenance'],
     mdUpcomingSub: ['المستحقة خلال 60 يوم', 'Due Within The Next 60 Days'],
     mdThEmp: ['الموظف', 'Employee'],
     mdThCount: ['عدد الصيانات', 'Records'],
     mdThLast: ['آخر صيانة', 'Last Service'],
-    mdThNext: ['الصيانة الجاية', 'Next Service'],
+    mdThNext: ['الصيانة القادمة', 'Next Service'],
     mdThDate: ['التاريخ', 'Date'],
     mdNoUpcoming: ['لا توجد صيانات مستحقة قريباً.', 'Nothing Due Soon.'],
     mdNoDevice: ['بدون جهاز', 'No Device'],
@@ -3563,7 +3563,7 @@
     mtTypeOther: ['أخرى', 'Other'],
     mtReqDate: ['تاريخ الطلب', 'Request Date'],
     mtDate: ['تاريخ الاستلام', 'Received Date'],
-    mtNext: ['الصيانة الجاية', 'Next Maintenance'],
+    mtNext: ['الصيانة القادمة', 'Next Maintenance'],
     docSigned: ['العهد الموقّع', 'Signed Custody'],
     docNone: ['ارفع العهد', 'Upload Document'],
     docSub: ['العهد الموقّع', 'Signed Custody'],
@@ -3576,8 +3576,8 @@
     docSaved: ['تم حفظ العهد الموقّع.', 'Signed Custody Saved.'],
     docDeleted: ['تم حذف العهد الموقّع.', 'Signed Custody Deleted.'],
     docConfirmDel: ['تأكيد حذف العهد الموقّع؟', 'Delete The Signed Custody Document?'],
-    docBadType: ['الملف لازم يكون صورة أو PDF.', 'The File Must Be An Image Or PDF.'],
-    docTooBig: ['ملف PDF كبير (الحد 3 ميجا). صوّره أو اضغطه أولاً.', 'PDF Too Large (Max 3 MB). Compress It First.'],
+    docBadType: ['يجب أن يكون الملف صورة أو PDF.', 'The File Must Be An Image Or PDF.'],
+    docTooBig: ['ملف PDF كبير (الحد 3 ميجابايت). اضغطه أو صوّره أولاً.', 'PDF Too Large (Max 3 MB). Compress It First.'],
     docPopupBlocked: ['المتصفح منع فتح نافذة جديدة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.', 'Popup Blocked. Allow Popups And Try Again.'],
     docOpenFail: ['تعذّر فتح الملف.', 'Cannot Open The File.'],
     docAddedAt: ['تاريخ الرفع', 'Uploaded'],
@@ -3585,7 +3585,7 @@
     docNoneTitle: ['ارفع صورة أو PDF للعهد الموقّع', 'Upload An Image Or PDF Of The Signed Document'],
     mtStatusField: ['الحالة', 'Status'],
     mtStRepaired: ['تم صيانته', 'Repaired'],
-    mtStProgress: ['مازال في الصيانة', 'Still In Maintenance'],
+    mtStProgress: ['لا يزال في الصيانة', 'Still In Maintenance'],
     mtStUnrepairable: ['غير قابل للتصليح', 'Unrepairable'],
     mtProblem: ['المشكلة', 'Problem'],
     mtSolution: ['الحل', 'Solution'],
@@ -3597,12 +3597,12 @@
     mtEmptyFiltered: ['لا توجد نتائج مطابقة للبحث.', 'No Records Match The Search.'],
     mtSaved: ['تم تسجيل الصيانة.', 'Maintenance Saved.'],
     errMtEmp: ['اختر الموظف أولاً.', 'Pick The Employee First.'],
-    errMtCompany: ['الشركة مطلوبة: اختار الشركة قبل الحفظ.', 'Company Is Required: Pick It Before Saving.'],
+    errMtCompany: ['الشركة مطلوبة: اختر الشركة قبل الحفظ.', 'Company Is Required: Pick It Before Saving.'],
     errMtDept: ['القسم مطلوب: اكتب القسم قبل الحفظ.', 'Department Is Required: Enter It Before Saving.'],
-    errMtReq: ['الشركة والقسم مطلوبين.', 'Company And Department Are Required.'],
+    errMtReq: ['الشركة والقسم مطلوبان.', 'Company And Department Are Required.'],
     confirmDelMt: ['تأكيد حذف سجل الصيانة؟', 'Delete This Maintenance Record?'],
     supName: ['اسم المورد', 'Supplier Name'],
-    supPhone: ['التليفون', 'Phone'],
+    supPhone: ['الهاتف', 'Phone'],
     supCompany: ['الشركة / الجهة', 'Company / Entity'],
     supSupplies: ['ماذا يورد', 'Supplies'],
     supSuppliesPh: ['مثال: لابتوبات، طابعات، خراطيش', 'E.g. Laptops, Printers, Cartridges'],
@@ -3618,11 +3618,11 @@
     supSubmitSave: ['حفظ التعديل', 'Save Changes'],
     supAddOpen: ['+ إضافة مورد', '+ New Supplier'],
     supSearch: ['بحث في الموردين', 'Search Suppliers'],
-    supSearchPh: ['ابحث بالاسم أو التليفون أو الشركة أو الأصناف...', 'Search By Name, Phone, Company Or Supplies...'],
+    supSearchPh: ['ابحث بالاسم أو الهاتف أو الشركة أو الأصناف...', 'Search By Name, Phone, Company Or Supplies...'],
     supCount: ['الموردون المعروضون: {shown} من {total}', 'Supplier Shown: {shown} Of {total}|Suppliers Shown: {shown} Of {total}'],
     supEmptyNone: ['لا يوجد موردون مسجلون بعد. اضغط «+ إضافة مورد» للبدء.', 'No Suppliers Yet. Click "+ New Supplier" To Start.'],
     supEmptyFiltered: ['لا توجد نتائج مطابقة للبحث.', 'No Suppliers Match The Search.'],
-    supHint: ['سجّل هنا الموردين الذين تتعامل معهم: الاسم، التليفون، الشركة أو الجهة، وما يوردونه.', 'Record The Suppliers You Deal With: Name, Phone, Company Or Entity, And What They Supply.'],
+    supHint: ['سجّل هنا الموردين الذين تتعامل معهم: الاسم، الهاتف، الشركة أو الجهة، وما يوردونه.', 'Record The Suppliers You Deal With: Name, Phone, Company Or Entity, And What They Supply.'],
     supSaved: ['تم حفظ المورد.', 'Supplier Saved.'],
     errSupName: ['اكتب اسم المورد أولاً.', 'Enter The Supplier Name First.'],
     confirmDelSup: ['تأكيد حذف المورد؟', 'Delete This Supplier?'],
@@ -3635,7 +3635,7 @@
     tdPrevShort: ['السابق', 'Prev'],
     tdNextShort: ['التالي', 'Next'],
     tdKpiOpened: ['تذاكر الشهر', 'Tickets This Month'],
-    tdKpiOpenedSub: ['تذاكر اتفتحت في الشهر المختار', 'Tickets Opened In The Selected Month'],
+    tdKpiOpenedSub: ['تذاكر فُتحت في الشهر المختار', 'Tickets Opened In The Selected Month'],
     tdKpiResolved: ['تم حلها', 'Resolved'],
     tdKpiResolvedSub: ['من تذاكر الشهر', 'Of The Month Tickets'],
     tdKpiOpen: ['ما زالت مفتوحة', 'Still Open'],
@@ -3810,7 +3810,7 @@
     errItemType: ['اختر نوع العهدة أو اكتبه أولاً.', 'Choose Or Type The Item Type First.'],
     confirmDelItem: ['حذف هذه العهدة من سجل الموظف؟', 'Delete This Item From The Employee Record?'],
     itemSaved: ['تم حفظ العهدة.', 'Item Saved.'],
-    demoWarnEq: ['الموظفون والعهد المعلَّمين بـ«مثال» أمثلة توضيحية فقط وليست بياناتك. امسحها من الزر الأحمر.', 'Employees And Items Marked "Sample" Are Placeholder Examples, Not Your Data. Remove Them With The Red Button.'],
+    demoWarnEq: ['الموظفون والعهد المعلَّمين بـ«مثال» أمثلة توضيحية فقط وليست بياناتك. احذفها من الزر الأحمر.', 'Employees And Items Marked "Sample" Are Placeholder Examples, Not Your Data. Remove Them With The Red Button.'],
     demoBtnEq: ['حذف بيانات الأمثلة ({n})', 'Delete Sample Data ({n})'],
     confirmDelDemoEq: ['حذف كل بيانات الأمثلة ({n})؟', 'Delete All Sample Data ({n})?'],
     demoBadge: ['مثال', 'Sample'],
@@ -3846,9 +3846,9 @@
     iBrand: ['الماركة', 'Brand'],
     iModel: ['الموديل', 'Model'],
     iSerial: ['الرقم التسلسلي', 'Serial Number'],
-    iMac: ['ماك أدريس', 'MAC Address'],
-    cMac: ['ماك أدريس', 'MAC Address'],
-    thMac: ['ماك أدريس', 'MAC Address'],
+    iMac: ['MAC', 'MAC Address'],
+    cMac: ['MAC', 'MAC Address'],
+    thMac: ['MAC', 'MAC Address'],
     iCpu: ['المعالج', 'CPU'],
     iRam: ['الرام', 'RAM'],
     iStorage: ['التخزين', 'Storage'],
@@ -3888,7 +3888,7 @@
     eqNoCustOnly: ['لا يوجد موظفون لديهم عهد في الفلتر الحالي.', 'No Employees With Custody Match The Current Filters.'],
     eqNoCustEdit: ['بياناته', 'Details'],
     errInvCompany: ['الشركة مطلوبة: اكتب الشركة قبل الحفظ.', 'Company Is Required: Enter It Before Saving.'],
-    impDoneInvSkip: ['تم استيراد {n} أصل. تم تجاوز {s} صف بدون شركة (لا يوجد موظف مطابق يأخذ منه الشركة).', 'Imported {n} Assets. Skipped {s} Rows With No Company (No Matching Employee To Take It From).'],
+    impDoneInvSkip: ['تم استيراد {n} أصل. تم تجاوز {s} صف بدون شركة (لا يوجد موظف مطابق تُنقل منه الشركة).', 'Imported {n} Assets. Skipped {s} Rows With No Company (No Matching Employee To Take It From).'],
     invThCount: ['الأصول', 'Assets'],
     actTransfer: ['نقل', 'Transfer'],
     actToStock: ['إلى المخزن', 'To Stock'],
@@ -3939,7 +3939,7 @@
     fPriority: ['الأولوية', 'Priority'],
     fStatus: ['الحالة', 'Status'],
     errDate: ['التاريخ غير صالح. راجع اليوم والشهر والسنة.', 'That Date Is Not Valid. Check The Day, Month And Year.'],
-    errDatePartial: ['التاريخ ناقص: لازم يوم (خانتين) وشهر (خانتين) وسنة (٤ خانات).', 'The Date Is Incomplete: It Needs A 2-Digit Day, A 2-Digit Month And A 4-Digit Year.'],
+    errDatePartial: ['التاريخ ناقص: يجب إدخال يوم (خانتين) وشهر (خانتين) وسنة (٤ خانات).', 'The Date Is Incomplete: It Needs A 2-Digit Day, A 2-Digit Month And A 4-Digit Year.'],
     cDetails: ['تفاصيل', 'Details'],
     fOpened: ['تاريخ الفتح', 'Opened Date'],
     fOpenedTime: ['وقت الفتح', 'Opened Time'],
@@ -4016,7 +4016,7 @@
     impPick: ['اختيار ملف CSV أو TSV', 'Choose A CSV Or TSV File'],
     impTemplate: ['تنزيل قالب CSV', 'Download CSV Template'],
     impTextLabel: ['أو الصق الصفوف هنا', 'Or Paste The Rows Here'],
-    impTextPh: ['من Excel: حدد الخلايا وانسخ، والصق هنا. أول سطر أسماء الأعمدة.', 'From Excel: Select The Cells, Copy, And Paste Here. The First Line Is The Column Names.'],
+    impTextPh: ['من Excel: حدد الخلايا وانسخها ثم الصقها هنا. السطر الأول أسماء الأعمدة.', 'From Excel: Select The Cells, Copy, And Paste Here. The First Line Is The Column Names.'],
     impTextHint: ['يقبل فاصلة أو تاب أو فاصلة منقوطة كفاصل. التاريخ يُفضَّل بصيغة YYYY-MM-DD.', 'Accepts Comma, Tab Or Semicolon As The Separator. Dates Are Best As YYYY-MM-DD.'],
     impMode: ['طريقة الاستيراد', 'Import Mode'],
     impModeAppend: ['إضافة إلى السجلات الموجودة', 'Append To Existing Records'],
@@ -4032,7 +4032,7 @@
     impMatched: ['أعمدة تم التعرف عليها: {n}', 'Columns Matched: {n}'],
     impPositional: ['لا توجد أسماء أعمدة متطابقة، لذلك يتم التوزيع بترتيب الأعمدة وفق ترتيب الحقول. راجع المعاينة قبل الاستيراد.', 'No Column Names Matched, So Columns Are Mapped By Position. Check The Preview Before Importing.'],
     impUnmatched: ['أعمدة لم يتم التعرف عليها (تم تجاهلها): ', 'Columns Not Recognized (Skipped): '],
-    impMissing: ['حقول ملهاش عمود في الملف: ', 'Fields With No Column In The File: '],
+    impMissing: ['حقول بلا عمود في الملف: ', 'Fields With No Column In The File: '],
     impPreviewHint: ['معاينة أول {n} صفوف.', 'Preview Of The First {n} Rows.'],
     impConfirmReplace: ['سيتم استبدال كل السجلات الموجودة ({n}) بالبيانات المستوردة. هل تريد المتابعة؟', 'All Existing Records ({n}) Will Be Replaced With The Imported Data. Continue?'],
     impDoneCustody: ['تم استيراد {n} قطعة على الموظفين الموجودين.', 'Imported {n} Items Into Existing Employees.'],
@@ -4213,8 +4213,8 @@
     });
   }
 
-  /* قايمة الطلب في التذكرة: الطلب / ميل رسمي / واتساب */
-  var TICKET_DEVICE_OPTIONS = ['ميل رسمي', 'واتساب', 'طلب ودي'];
+  /* قايمة الطلب في التذكرة: الطلب / بريد رسمي / واتساب */
+  var TICKET_DEVICE_OPTIONS = ['بريد رسمي', 'واتساب', 'طلب ودي'];
 
   function fillDeviceSelect(sel, value) {
     if (!sel) return;
@@ -10873,7 +10873,7 @@
     var m = MT_STATUS_META[str(v).trim()];
     return m ? T(m.tk) : '';
   }
-  /* «تاريخ الاستلام» بيتقفل ويتفضى طول ما الحالة «مازال في الصيانة» */
+  /* «تاريخ الاستلام» بيتقفل ويتفضى طول ما الحالة «لا يزال في الصيانة» */
   function mtSyncDateByStatus() {
     var st = $('mtStatus') ? $('mtStatus').value : '';
     var g = document.querySelector('.date-seg[data-for="mtDate"]');
@@ -11156,7 +11156,7 @@
       eHost.appendChild(eWrap);
     }
 
-    /* الصيانات الجاية */
+    /* الصيانات القادمة */
     var uHost = $('mdUpcoming');
     uHost.textContent = '';
     if (!due60.length) {
