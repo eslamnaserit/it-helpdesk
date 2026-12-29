@@ -2163,6 +2163,7 @@
               <option value="ap" data-i18n="ipTypeAp">أكسس بوينت</option>
               <option value="printer" data-i18n="ipTypePrinter">طابعة</option>
               <option value="camera" data-i18n="ipTypeCamera">كاميرا</option>
+              <option value="dvr" data-i18n="ipTypeDvr">DVR</option>
               <option value="server" data-i18n="ipTypeServer">سيرفر</option>
               <option value="other" data-i18n="ipTypeOther">أخرى</option>
             </select>
@@ -2377,7 +2378,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.118';
+  var BUILD = '2026-12-29.119';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3190,6 +3191,7 @@
     ipTypeAp: ['أكسس بوينت', 'Access Point'],
     ipTypePrinter: ['طابعة', 'Printer'],
     ipTypeCamera: ['كاميرا', 'Camera'],
+    ipTypeDvr: ['DVR', 'DVR'],
     ipTypeServer: ['سيرفر', 'Server'],
     ipTypeOther: ['أخرى', 'Other'],
     ipAddr: ['IP', 'IP'],
@@ -9483,7 +9485,7 @@
 
   var IP_TYPE_LABEL = {
     router: 'ipTypeRouter', switch: 'ipTypeSwitch', ap: 'ipTypeAp', printer: 'ipTypePrinter',
-    camera: 'ipTypeCamera', server: 'ipTypeServer', other: 'ipTypeOther'
+    camera: 'ipTypeCamera', dvr: 'ipTypeDvr', server: 'ipTypeServer', other: 'ipTypeOther'
   };
   function ipTypeText(v) {
     var k = IP_TYPE_LABEL[str(v).trim()];
