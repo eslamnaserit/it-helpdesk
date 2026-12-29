@@ -1430,7 +1430,12 @@
           <div class="pur-grid3">
             <div class="field">
               <label for="pkgIsp" data-i18n="pkgIsp">ISP</label>
-              <input type="text" id="pkgIsp" dir="auto">
+              <select id="pkgIsp">
+                <option value="" data-i18n="pkgIspNone">—</option>
+                <option value="Vodafone - فودافون">Vodafone - فودافون</option>
+                <option value="Orange - اورانج">Orange - اورانج</option>
+                <option value="WE - المصرية للاتصالات">WE - المصرية للاتصالات</option>
+              </select>
             </div>
             <div class="field">
               <label for="pkgLocation" data-i18n="pkgLocation">الموقع</label>
@@ -2269,7 +2274,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.108';
+  var BUILD = '2026-12-29.109';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3060,6 +3065,7 @@
     pkgName: ['الباقة', 'Package'],
     pkgPrice: ['السعر', 'Price'],
     pkgIsp: ['ISP', 'ISP'],
+    pkgIspNone: ['بدون', 'None'],
     pkgLocation: ['الموقع', 'Location'],
     pkgRenew: ['تاريخ التجديد التلقائي', 'Auto-renewal date'],
     pkgAppUser: ['يوزرنيم الأبليكيشن', 'App username'],
@@ -10852,6 +10858,24 @@
   var pkgCo = '';
   var pkgShown = {};            /* id:app / id:wifi -> إظهار الباسورد */
 
+  var PKG_ISP_OPTS = ['Vodafone - فودافون', 'Orange - اورانج', 'WE - المصرية للاتصالات'];
+  function pkgIspSet(v) {
+    var sel = $('pkgIsp');
+    if (!sel) return;
+    var val = str(v);
+    var found = false;
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === val) { found = true; break; }
+    }
+    if (!found && val) {
+      var o = document.createElement('option');
+      o.value = val;
+      o.textContent = val;
+      sel.appendChild(o);
+    }
+    sel.value = val;
+  }
+
   function sanitizePackage(p) {
     if (!p || typeof p !== 'object') return null;
     var nm = str(p.name).trim();
@@ -11183,7 +11207,7 @@
     $('pkgNumber').value = rec.number || '';
     $('pkgName').value = rec.name || '';
     $('pkgPrice').value = rec.price || '';
-    $('pkgIsp').value = rec.isp || '';
+    pkgIspSet(rec.isp || '');
     $('pkgLocation').value = rec.location || '';
     $('pkgRenew').value = rec.renew || '';
     dateSegSet('pkgRenew', rec.renew || '');
