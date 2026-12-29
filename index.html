@@ -1992,8 +1992,8 @@
       </div>
       <form id="coForm" novalidate autocomplete="off">
         <div class="grid">
-          <div class="field"><label for="co_no" data-i18n="coNo">رقم العهدة</label><input type="text" id="co_no" dir="ltr" readonly placeholder="يتم تحديده وقت الطباعة"></div>
-          <div class="field"><label>&nbsp;</label><div class="hint" data-i18n="coNoHint">يتم تحديد الرقم تلقائياً عند الطباعة.</div></div>
+          <div class="field"><label for="co_no" data-i18n="coNo">رقم العهدة</label><input type="text" id="co_no" dir="ltr" placeholder="الرقم التالي — يمكنك تعديله"></div>
+          <div class="field"><label>&nbsp;</label><div class="hint" data-i18n="coNoHint">الرقم التالي يظهر تلقائياً، ويمكنك تعديله قبل الطباعة.</div></div>
           <div class="field"><label for="co_date" data-i18n="coDate">التاريخ</label><input type="text" id="co_date" placeholder="DD/MM/YYYY" dir="ltr"></div>
         </div>
         <div class="co-items-head">
@@ -2378,7 +2378,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.119';
+  var BUILD = '2026-12-29.120';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3269,7 +3269,7 @@
     coRename: ['تغيير اسم الشركة', 'Rename Company'],
     coSetLogo: ['تحميل شعار الشركة', 'Upload Company Logo'],
     coNo: ['رقم العهدة', 'Custody No.'],
-    coNoHint: ['يتم تحديد الرقم تلقائياً عند الطباعة.', 'Assigned Automatically When You Print.'],
+    coNoHint: ['الرقم التالي يظهر تلقائياً، ويمكنك تعديله قبل الطباعة.', 'The Next Number Is Filled In Automatically And You Can Edit It Before Printing.'],
     coNew: ['عهد جديد', 'New Custody'],
     coNewDone: ['تم تفريغ النموذج — ابدأ عهداً جديداً.', 'Form Cleared - Start A New Custody.'],
     coArchive: ['أرشيف العهدة المطبوعة', 'Printed Custody Archive'],
@@ -5915,11 +5915,8 @@
     });
     var noInp = $('co_no');
     if (noInp) {
-      var fixNo = coNoFix(co, d.no);
-      /* لو الشركة لسه مالهاش رقم محفوظ، بنوريه الرقم الجاي اللي هيتطبع (معاينة، بيتثبت وقت الطباعة) */
-      if (!fixNo) fixNo = coNextNo(co).label;
-      noInp.value = fixNo;
-      if (str(d.no || '').trim() && fixNo !== str(d.no || '')) coSetField(id, 'no', fixNo);
+      /* الخانة بتفتح دايمًا على الرقم الجاي، والرقم القديم المحفوظ في السجل مش بيتعاد استخدامه */
+      noInp.value = coNextNo(co).label;
     }
     coRenderItems();
     $('coFormCard').hidden = false;
@@ -5978,21 +5975,26 @@
     /* التاريخ اللي على الورق هو اللي في الخانة بالظبط؛ لو فاضية يطلع فاضي */
     var dateInp = $('co_date');
     d.date = dateInp ? str(dateInp.value).trim() : '';
-    var noRaw = str(d.no || '').trim();
-    var no = coNoFix(co, noRaw);
-    if (no && no !== noRaw) {
-      coSetField(co.id, 'no', no);
-      var noFixInp = $('co_no');
-      if (noFixInp) noFixInp.value = no;
-    }
+    /* رقم العهدة: اللي مكتوب في الخانة زي ما هو (لو المستخدم عدّله)، أو الرقم الجاي لو الخانة فاضية */
+    var noInp = $('co_no');
+    var typedNo = noInp ? str(noInp.value).trim() : '';
+    var no = typedNo;
     if (!no) {
       var nx = coNextNo(co);
       no = nx.label;
       coBumpNo(co, nx.year, nx.n);
-      coSetField(co.id, 'no', no);
-      var noInp = $('co_no');
-      if (noInp) noInp.value = no;
+    } else {
+      /* لو كتب رقم بصيغة PREFIX/YEAR/N بنرفع العدّاد ليه عشان الأرقام الجاية ما تتكررش */
+      var mm = /^(.+?)\/(\d{4})\/(\d+)$/.exec(no);
+      if (mm && str(mm[1]).trim() === coPrefix(co) && mm[2] === String(new Date().getFullYear())) {
+        var seqNow = coSeqAll();
+        var byY = (seqNow[co.id] && typeof seqNow[co.id] === 'object') ? seqNow[co.id] : {};
+        var curN = Number(byY[mm[2]] || 0);
+        if (Number(mm[3]) > curN) coBumpNo(co, mm[2], Number(mm[3]));
+      }
     }
+    /* بعد الطباعة الخانة تتقدم للرقم اللي بعده، فأي طبعة جديدة تاخد رقم جديد */
+    if (noInp) noInp.value = coNextNo(co).label;
     coArchAdd(co, no, d);
     coPrintDoc({ name: co.name }, d, no);
     flashNotice('coGrid', T('coArchived', { no: no }));
@@ -6033,7 +6035,7 @@
     var full = null;
     coEnsurePrefix().forEach(function (x) { if (!full && str(x.name).trim() === coName) full = x; });
     var isTag = /^techno$/i.test(coPrefixOf(full || { name: coName })) || /^techno$/i.test(coShortOf(full || { name: coName }));
-    noTxt = coNoFix(full || { name: coName }, noTxt);
+    /* الرقم يطلع زي ما هو مكتوب في الخانة بدون أي تعديل على البادئة */
     var bgLetter = null;
     for (var bi = 0; bi < CO_PAGE_BG.length; bi++) {
       var it = CO_PAGE_BG[bi];
