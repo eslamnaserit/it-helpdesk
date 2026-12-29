@@ -859,6 +859,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="packages" id="tabBtnPackages" data-i18n="tabPackages">الباقات</button>
       <button type="button" class="tab-btn" role="tab" data-tab="ip" id="tabBtnIp" data-i18n="tabIp">IP</button>
       <button type="button" class="tab-btn" role="tab" data-tab="cpanel" id="tabBtnCpanel" data-i18n="tabCpanel">C-Panel</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="rdp" id="tabBtnRdp" data-i18n="tabRdp">Remote Desktop</button>
       <div class="nav-sep" aria-hidden="true"></div>
       <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
       <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
@@ -1187,6 +1188,25 @@
       </div>
       <div class="count-line" id="cpCount"></div>
       <div id="cpListHost"></div>
+    </div>
+  </section>
+
+  <!-- ============ Remote Desktop ============ -->
+  <section class="tab-panel" id="panelRdp" role="tabpanel" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="rdListTitle">اتصالات Remote Desktop</h2>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="rdAddOpen" data-i18n="rdAddOpen">+ إضافة اتصال</button>
+        </div>
+      </div>
+      <div class="hint" data-i18n="rdHint">سجّل هنا الموظف ورقم الاتصال الخاص بالريموت ديسكتوب.</div>
+      <div class="field" style="max-width:520px">
+        <label for="rdSearch" data-i18n="rdSearch">بحث في الاتصالات</label>
+        <input type="search" id="rdSearch" data-i18n-ph="rdSearchPh" placeholder="ابحث باسم الموظف أو رقم الاتصال...">
+      </div>
+      <div class="count-line" id="rdCount"></div>
+      <div id="rdListHost"></div>
     </div>
   </section>
 
@@ -2157,6 +2177,36 @@
   </div>
 </div>
 
+<!-- ============ مودال Remote Desktop ============ -->
+<div class="modal-backdrop" id="rdBackdrop" hidden>
+  <div class="modal" id="rdModal" role="dialog" aria-modal="true" aria-labelledby="rdFormTitle">
+    <div class="modal-head">
+      <h2 id="rdFormTitle" data-i18n="rdFormAdd">إضافة اتصال جديد</h2>
+      <div class="modal-sub" data-i18n="rdSub">بيانات الاتصال بالريموت ديسكتوب.</div>
+    </div>
+    <div class="modal-body">
+      <form id="rdForm" novalidate autocomplete="off">
+        <div class="pur-grid2">
+          <div class="field">
+            <label for="rdEmp"><span data-i18n="rdEmp">الموظف</span> <span class="req">*</span></label>
+            <input type="text" id="rdEmp" list="rdEmpList" autocomplete="off">
+            <datalist id="rdEmpList"></datalist>
+          </div>
+          <div class="field">
+            <label for="rdConn" data-i18n="rdConn">رقم الاتصال</label>
+            <input type="text" id="rdConn" dir="ltr">
+          </div>
+        </div>
+        <div class="error-msg" id="rdError" role="alert"></div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn primary" id="rdSubmit" data-i18n="rdSubmitAdd">إضافة الاتصال</button>
+      <button type="button" class="btn" id="rdCancel" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ مودال C-Panel ============ -->
 <div class="modal-backdrop" id="cpBackdrop" hidden>
   <div class="modal" id="cpModal" role="dialog" aria-modal="true" aria-labelledby="cpFormTitle">
@@ -2449,7 +2499,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.127';
+  var BUILD = '2026-12-29.128';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -2465,6 +2515,7 @@
   var KEY_IP = 'it_helpdesk_ipdevices_v1';       /* أجهزة بعنوان IP ثابت */
   var KEY_CPANEL = 'it_helpdesk_cpanel_v1';      /* بيانات الدخول للوحات التحكم */
   var KEY_CPANEL_SALT = 'it_helpdesk_cpanel_salt_v1'; /* ملح قديم — لترحيل أي قيمة مشفّرة من نسخة سابقة */
+  var KEY_RDP = 'it_helpdesk_remotedesktop_v1';  /* اتصالات الريموت ديسكتوب */
   var PUR_CO_DEFAULTS = ['ايكو لايف', 'تكنو اير جات', 'ريفيرا', 'كواركوم الهندسية', 'هامر للاعمال المدنية'];
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
@@ -2593,6 +2644,7 @@
   var cpRecords = [];
   var cpShown = {};
   var cpPendingPass = '';
+  var rdpRecords = [];
   var purchases = [];
   var packages = [];
   var maintenance = [];
@@ -3247,6 +3299,25 @@
     tabPackages: ['الباقات', 'Packages'],
     tabIp: ['IP', 'IP'],
     tabCpanel: ['C-Panel', 'C-Panel'],
+    tabRdp: ['Remote Desktop', 'Remote Desktop'],
+    rdFormAdd: ['إضافة اتصال جديد', 'Add A Connection'],
+    rdFormEdit: ['تعديل الاتصال', 'Edit Connection'],
+    rdSub: ['بيانات الاتصال بالريموت ديسكتوب.', 'Remote Desktop Connection Details.'],
+    rdListTitle: ['اتصالات Remote Desktop', 'Remote Desktop Connections'],
+    rdAddOpen: ['+ إضافة اتصال', '+ Add Connection'],
+    rdHint: ['سجّل هنا الموظف ورقم الاتصال الخاص بالريموت ديسكتوب.', 'Record The Employee And Their Remote Desktop Connection Number Here.'],
+    rdSearch: ['بحث في الاتصالات', 'Search Connections'],
+    rdSearchPh: ['ابحث باسم الموظف أو رقم الاتصال...', 'Search By Employee Or Connection Number...'],
+    rdCount: ['الاتصالات المعروضة: {shown} من {total}', 'Connections Shown: {shown} Of {total}'],
+    rdEmptyNone: ['لا توجد اتصالات حتى الآن. اضغط «+ إضافة اتصال» لتسجيل أول واحد.', 'No Connections Yet. Use "+ Add Connection" To Create The First One.'],
+    rdEmptyFiltered: ['لا توجد اتصالات مطابقة للبحث.', 'No Connections Match The Search.'],
+    rdEmp: ['الموظف', 'Employee'],
+    rdConn: ['رقم الاتصال', 'Connection Number'],
+    rdSubmitAdd: ['إضافة الاتصال', 'Add Connection'],
+    rdSubmitSave: ['حفظ التعديلات', 'Save Changes'],
+    rdSaved: ['تم حفظ الاتصال.', 'Connection Saved.'],
+    errRdEmp: ['اكتب اسم الموظف.', 'Enter The Employee Name.'],
+    confirmDelRd: ['حذف هذا الاتصال نهائيًا؟ لا يمكن الرجوع بعد الحذف.', 'Delete This Connection Permanently? This Cannot Be Undone.'],
     cpFormAdd: ['إضافة سجل جديد', 'Add A Record'],
     cpFormEdit: ['تعديل السجل', 'Edit Record'],
     cpSub: ['بيانات الدخول للوحة التحكم.', 'Control Panel Sign-In Details.'],
@@ -9995,6 +10066,161 @@
   }
 
   /* ============================================================
+     Remote Desktop — الموظف ورقم الاتصال
+     ============================================================ */
+  var editingRdpId = null;
+  var rdpFormOpener = null;
+
+  function sanitizeRdp(r) {
+    if (!r || typeof r !== 'object') return null;
+    var emp = str(r.emp).trim();
+    var conn = str(r.conn).trim();
+    if (!emp && !conn) return null;
+    return {
+      id: str(r.id) || genId(),
+      createdAt: typeof r.createdAt === 'number' ? r.createdAt : Date.now(),
+      emp: emp,
+      conn: conn
+    };
+  }
+
+  function rdpHay(d) { return norm([d.emp, d.conn].join(' ')); }
+
+  function fillRdpEmployees() {
+    var dl = $('rdEmpList');
+    if (!dl) return;
+    var seen = {}, out = [];
+    function add(v) {
+      var s2 = str(v).trim();
+      if (!s2) return;
+      var k = norm(s2).trim();
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(s2);
+    }
+    employees.forEach(function (e) { add(e.name); });
+    rdpRecords.forEach(function (r) { add(r.emp); });
+    out.sort(function (a, b) { return a.localeCompare(b, 'ar'); });
+    dl.textContent = '';
+    out.forEach(function (n) {
+      var o = document.createElement('option');
+      o.value = n;
+      dl.appendChild(o);
+    });
+  }
+
+  function renderRdp() {
+    var box = $('rdSearch');
+    if (!box) return;
+    var ws = words(norm(box.value).trim());
+    var list = rdpRecords.filter(function (d) { return !ws.length || allWordsIn(rdpHay(d), ws); });
+    /* الأقدم إضافة يظهر الأول */
+    list.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+    $('rdCount').textContent = T('rdCount', { shown: num(list.length), total: num(rdpRecords.length) });
+    var host = $('rdListHost');
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', rdpRecords.length ? T('rdEmptyFiltered') : T('rdEmptyNone')));
+      fillRdpEmployees();
+      return;
+    }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('rdEmp'), T('rdConn'), T('thActions')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    list.forEach(function (d) {
+      var tr = document.createElement('tr');
+      var tdE = document.createElement('td');
+      tdE.appendChild(el('div', 'emp-name', d.emp || '\u2014'));
+      tr.appendChild(tdE);
+      tr.appendChild(tdText(d.conn || '\u2014', 'nowrap', true));
+      var tdAct = document.createElement('td');
+      var acts = el('div', 'row-actions');
+      acts.appendChild(actMenuBtn([
+        { label: T('actEdit'), onSelect: function () { startEditRdp(d.id); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deleteRdp(d.id); } }
+      ]));
+      tdAct.appendChild(acts);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+    fillRdpEmployees();
+  }
+
+  function setRdpFormOpen(open) {
+    if (!open) { closeModal('rdBackdrop'); return; }
+    openModal('rdBackdrop', rdpFormOpener || $('rdAddOpen'));
+    if ($('rdEmp')) { try { $('rdEmp').focus(); } catch (e) { /* ignore */ } }
+  }
+
+  function resetRdpForm() {
+    editingRdpId = null;
+    ['rdEmp', 'rdConn'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+    if ($('rdError')) $('rdError').textContent = '';
+    if ($('rdFormTitle')) $('rdFormTitle').textContent = T('rdFormAdd');
+    if ($('rdSubmit')) $('rdSubmit').textContent = T('rdSubmitAdd');
+  }
+
+  function startEditRdp(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var d = null;
+    for (var i = 0; i < rdpRecords.length; i++) if (rdpRecords[i].id === id) d = rdpRecords[i];
+    if (!d) return;
+    editingRdpId = id;
+    $('rdEmp').value = d.emp || '';
+    $('rdConn').value = d.conn || '';
+    $('rdError').textContent = '';
+    $('rdFormTitle').textContent = T('rdFormEdit');
+    $('rdSubmit').textContent = T('rdSubmitSave');
+    setRdpFormOpen(true);
+  }
+
+  function saveRdp(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (e) e.preventDefault();
+    var emp = $('rdEmp').value.trim();
+    if (!emp) { $('rdError').textContent = T('errRdEmp'); $('rdEmp').focus(); return; }
+    var data = { emp: emp, conn: $('rdConn').value.trim() };
+    if (editingRdpId) {
+      for (var i = 0; i < rdpRecords.length; i++) {
+        if (rdpRecords[i].id === editingRdpId) {
+          data.id = rdpRecords[i].id;
+          data.createdAt = rdpRecords[i].createdAt || Date.now();
+          rdpRecords[i] = data;
+          break;
+        }
+      }
+    } else {
+      data.id = genId();
+      data.createdAt = Date.now();
+      rdpRecords.push(data);
+    }
+    writeKey(KEY_RDP, rdpRecords);
+    resetRdpForm();
+    setRdpFormOpen(false);
+    renderRdp();
+    flashNotice('rdCount', T('rdSaved'));
+  }
+
+  function deleteRdp(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (!window.confirm(T('confirmDelRd'))) return;
+    rdpRecords = rdpRecords.filter(function (d) { return d.id !== id; });
+    writeKey(KEY_RDP, rdpRecords);
+    if (editingRdpId === id) { resetRdpForm(); setRdpFormOpen(false); }
+    renderRdp();
+  }
+
+  /* ============================================================
      المشتريات (عهد المصروفات) — لوحة لكل شركة
      ============================================================ */
   var editingPurId = null;
@@ -11596,7 +11822,7 @@
   var recOpener = null;
 
   function anyModalOpen() {
-    return !$('empBackdrop').hidden || !$('itemBackdrop').hidden || !$('impBackdrop').hidden || !$('recBackdrop').hidden || !$('ipBackdrop').hidden || !$('cpBackdrop').hidden;
+    return !$('empBackdrop').hidden || !$('itemBackdrop').hidden || !$('impBackdrop').hidden || !$('recBackdrop').hidden || !$('ipBackdrop').hidden || !$('cpBackdrop').hidden || !$('rdBackdrop').hidden;
   }
   function openModal(id, opener) {
     modalOpeners[id] = opener || null;
@@ -12187,16 +12413,16 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'ip', 'cpanel', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'ip', 'cpanel', 'rdp', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
-    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', ip: 'panelIp', cpanel: 'panelCpanel', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
+    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', ip: 'panelIp', cpanel: 'panelCpanel', rdp: 'panelRdp', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
-    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', ip: 'tabBtnIp', cpanel: 'tabBtnCpanel', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
+    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', ip: 'tabBtnIp', cpanel: 'tabBtnCpanel', rdp: 'tabBtnRdp', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -12296,6 +12522,7 @@
     if (activeTab === 'packages') renderPackagesTab();
     if (activeTab === 'ip') renderIpDevices();
     if (activeTab === 'cpanel') renderCpanel();
+    if (activeTab === 'rdp') renderRdp();
     if (activeTab === 'mtdash') renderMtDash();
     if (activeTab === 'eqdash') { renderCoGrid(); renderCoArchive(); }
   }
@@ -12311,6 +12538,7 @@
     renderPackagesTab();
     renderIpDevices();
     renderCpanel();
+    renderRdp();
     renderMtDash();
     renderEmployees();
     renderMonthReport();
@@ -12334,6 +12562,7 @@
         suppliers: suppliers,
         ip: ipDevices,
         cpanel: cpRecords,
+        rdp: rdpRecords,
         maintenance: maintenance,
         lists: customLists,
         docs: empDocs || []
@@ -12487,6 +12716,7 @@
     packages = readKey(KEY_PKG).map(sanitizePackage).filter(Boolean);
     ipDevices = readKey(KEY_IP).map(sanitizeIpDevice).filter(Boolean);
     cpRecords = readKey(KEY_CPANEL).map(sanitizeCp).filter(Boolean);
+    rdpRecords = readKey(KEY_RDP).map(sanitizeRdp).filter(Boolean);
     try { pkgCoSeed(); } catch (e) { /* ignore */ }
     maintenance = readKey(KEY_MT).map(sanitizeMaint).filter(Boolean);
     reconcileLinkedChildren();
@@ -12795,6 +13025,20 @@
       $('cpBackdrop').addEventListener('mousedown', function (e) {
         if (e.target === $('cpBackdrop')) setCpFormOpen(false);
       });
+    }
+    if ($('rdForm')) {
+      $('rdForm').addEventListener('submit', saveRdp);
+      $('rdSubmit').addEventListener('click', function () { saveRdp(); });
+      $('rdCancel').addEventListener('click', function () { resetRdpForm(); setRdpFormOpen(false); });
+      $('rdAddOpen').addEventListener('click', function () {
+        rdpFormOpener = $('rdAddOpen');
+        resetRdpForm();
+        setRdpFormOpen(true);
+      });
+      $('rdSearch').addEventListener('input', renderRdp);
+      $('rdBackdrop').addEventListener('mousedown', function (e) {
+        if (e.target === $('rdBackdrop')) setRdpFormOpen(false);
+      });
       [].forEach.call(document.querySelectorAll('.cp-eye'), function (b) {
         b.addEventListener('click', function () {
           var inp = $(b.getAttribute('data-eye'));
@@ -12879,11 +13123,13 @@
       var openTr = !$('trBackdrop').hidden;
       var openIp = !$('ipBackdrop').hidden;
       var openCp = !$('cpBackdrop').hidden;
-      if (!openImp && !openRecM && !openEmp && !openItem && !openTr && !openIp && !openCp) return;
+      var openRd = !$('rdBackdrop').hidden;
+      if (!openImp && !openRecM && !openEmp && !openItem && !openTr && !openIp && !openCp && !openRd) return;
       if (e.key === 'Escape' || e.key === 'Esc') {
         if (activeCombo && activeCombo.open) return;
         e.preventDefault();
-        if (openCp) { resetCpForm(); setCpFormOpen(false); }
+        if (openRd) { resetRdpForm(); setRdpFormOpen(false); }
+        else if (openCp) { resetCpForm(); setCpFormOpen(false); }
         else if (openIp) { resetIpForm(); setIpFormOpen(false); }
         else if (openTr) closeModal('trBackdrop');
         else if (openItem) closeModal('itemBackdrop');
@@ -12892,7 +13138,8 @@
         else closeRec();
         return;
       }
-      if (openCp) trapFocusIn($('cpModal'), e);
+      if (openRd) trapFocusIn($('rdModal'), e);
+      else if (openCp) trapFocusIn($('cpModal'), e);
       else if (openIp) trapFocusIn($('ipModal'), e);
       else if (openTr) trapFocusIn($('trModal'), e);
       else if (openItem) trapFocusIn($('itemModal'), e);
