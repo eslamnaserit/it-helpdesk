@@ -1153,19 +1153,32 @@
       <form id="ipForm" novalidate autocomplete="off">
         <div class="pur-grid3">
           <div class="field">
-            <label for="ipName"><span data-i18n="ipDeviceName">اسم الجهاز</span> <span class="req">*</span></label>
+            <label for="ipName"><span data-i18n="ipDeviceName">الجهاز</span> <span class="req">*</span></label>
             <input type="text" id="ipName">
+          </div>
+          <div class="field">
+            <label for="ipType" data-i18n="ipType">نوع الجهاز</label>
+            <select id="ipType">
+              <option value="" data-i18n="ipTypeNone">—</option>
+              <option value="router" data-i18n="ipTypeRouter">راوتر</option>
+              <option value="switch" data-i18n="ipTypeSwitch">سويتش</option>
+              <option value="ap" data-i18n="ipTypeAp">أكسس بوينت</option>
+              <option value="printer" data-i18n="ipTypePrinter">طابعة</option>
+              <option value="camera" data-i18n="ipTypeCamera">كاميرا</option>
+              <option value="server" data-i18n="ipTypeServer">سيرفر</option>
+              <option value="other" data-i18n="ipTypeOther">أخرى</option>
+            </select>
           </div>
           <div class="field">
             <label for="ipAddr"><span data-i18n="ipAddr">IP</span> <span class="req">*</span></label>
             <input type="text" id="ipAddr" dir="ltr" placeholder="192.168.1.10">
           </div>
+        </div>
+        <div class="pur-grid3">
           <div class="field">
             <label for="ipMac" data-i18n="ipMac">MAC</label>
             <input type="text" id="ipMac" dir="ltr" placeholder="AA:BB:CC:DD:EE:FF">
           </div>
-        </div>
-        <div class="pur-grid3">
           <div class="field">
             <label for="ipCompany" data-i18n="ipCompany">الشركة</label>
             <input type="text" id="ipCompany" list="ipCompanyList">
@@ -1175,7 +1188,9 @@
             <label for="ipLocation" data-i18n="ipLocation">الموقع</label>
             <input type="text" id="ipLocation">
           </div>
-          <div class="field">
+        </div>
+        <div class="pur-grid3">
+          <div class="field span3">
             <label for="ipNotes" data-i18n="ipNotes">ملاحظات</label>
             <input type="text" id="ipNotes">
           </div>
@@ -2334,7 +2349,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.112';
+  var BUILD = '2026-12-29.113';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3136,7 +3151,16 @@
     ipCount: ['الأجهزة المعروضة: {shown} من {total}', 'Device Shown: {shown} Of {total}|Devices Shown: {shown} Of {total}'],
     ipEmptyNone: ['لا توجد أجهزة مسجلة حتى الآن. اضغط «+ إضافة جهاز» لتسجيل أول جهاز.', 'No Devices Yet. Use "+ Add Device" To Record The First One.'],
     ipEmptyFiltered: ['لا توجد أجهزة مطابقة للبحث.', 'No Devices Match The Search.'],
-    ipDeviceName: ['اسم الجهاز', 'Device Name'],
+    ipDeviceName: ['الجهاز', 'Device'],
+    ipType: ['نوع الجهاز', 'Device Type'],
+    ipTypeNone: ['—', '—'],
+    ipTypeRouter: ['راوتر', 'Router'],
+    ipTypeSwitch: ['سويتش', 'Switch'],
+    ipTypeAp: ['أكسس بوينت', 'Access Point'],
+    ipTypePrinter: ['طابعة', 'Printer'],
+    ipTypeCamera: ['كاميرا', 'Camera'],
+    ipTypeServer: ['سيرفر', 'Server'],
+    ipTypeOther: ['أخرى', 'Other'],
     ipAddr: ['IP', 'IP'],
     ipMac: ['MAC', 'MAC'],
     ipCompany: ['الشركة', 'Company'],
@@ -9318,6 +9342,7 @@
       id: str(r.id) || genId(),
       createdAt: typeof r.createdAt === 'number' ? r.createdAt : Date.now(),
       name: name,
+      type: str(r.type).trim(),
       addr: addr,
       mac: str(r.mac).trim(),
       company: str(r.company).trim(),
@@ -9326,8 +9351,16 @@
     };
   }
 
+  var IP_TYPE_LABEL = {
+    router: 'ipTypeRouter', switch: 'ipTypeSwitch', ap: 'ipTypeAp', printer: 'ipTypePrinter',
+    camera: 'ipTypeCamera', server: 'ipTypeServer', other: 'ipTypeOther'
+  };
+  function ipTypeText(v) {
+    var k = IP_TYPE_LABEL[str(v).trim()];
+    return k ? T(k) : '';
+  }
   function ipHay(d) {
-    return norm([d.name, d.addr, d.mac, d.company, d.location, d.notes].join(' '));
+    return norm([d.name, ipTypeText(d.type), d.addr, d.mac, d.company, d.location, d.notes].join(' '));
   }
 
   function fillIpCompanies() {
@@ -9372,7 +9405,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('ipDeviceName'), T('ipAddr'), T('ipMac'), T('ipCompany'), T('ipLocation'), T('ipNotes'), T('thActions')].forEach(function (h) {
+    [T('ipDeviceName'), T('ipType'), T('ipAddr'), T('ipMac'), T('ipCompany'), T('ipLocation'), T('ipNotes'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -9383,6 +9416,7 @@
       var tdName = document.createElement('td');
       tdName.appendChild(el('div', 'emp-name', d.name || '\u2014'));
       tr.appendChild(tdName);
+      tr.appendChild(tdText(ipTypeText(d.type) || '\u2014', 'nowrap'));
       tr.appendChild(tdText(d.addr || '\u2014', 'nowrap', true));
       tr.appendChild(tdText(d.mac || '\u2014', 'nowrap', true));
       tr.appendChild(tdText(d.company));
@@ -9416,7 +9450,7 @@
 
   function resetIpForm() {
     editingIpId = null;
-    ['ipName', 'ipAddr', 'ipMac', 'ipCompany', 'ipLocation', 'ipNotes'].forEach(function (id) {
+    ['ipName', 'ipType', 'ipAddr', 'ipMac', 'ipCompany', 'ipLocation', 'ipNotes'].forEach(function (id) {
       if ($(id)) $(id).value = '';
     });
     if ($('ipError')) $('ipError').textContent = '';
@@ -9432,6 +9466,7 @@
     if (!d) return;
     editingIpId = id;
     $('ipName').value = d.name || '';
+    $('ipType').value = IP_TYPE_LABEL[str(d.type).trim()] ? str(d.type).trim() : '';
     $('ipAddr').value = d.addr || '';
     $('ipMac').value = d.mac || '';
     $('ipCompany').value = d.company || '';
@@ -9454,6 +9489,7 @@
     if (!addr) { $('ipError').textContent = T('errIpAddr'); $('ipAddr').focus(); return; }
     var data = {
       name: name,
+      type: $('ipType').value,
       addr: addr,
       mac: $('ipMac').value.trim(),
       company: $('ipCompany').value.trim(),
