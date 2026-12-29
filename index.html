@@ -681,6 +681,7 @@
   .pkg-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; margin: 6px 0 14px; }
   .pkg-grid2 .field { margin: 0; }
   @media (max-width: 860px) { .pkg-grid2 { grid-template-columns: 1fr; } }
+  #pkgCoView #pkgCard { background: var(--card-2); border-style: dashed; padding: 16px 16px 12px; margin: 0 0 16px; }
   .pkg-pass-wrap { display: flex; gap: 8px; align-items: center; }
   .pkg-pass-wrap input { flex: 1 1 auto; min-width: 0; }
   .pkg-pass-wrap .pkg-eye { flex: 0 0 auto; padding: 7px 11px; line-height: 1; }
@@ -1398,6 +1399,7 @@
       <div id="pkgSumHost"></div>
     </div>
 
+
     <div class="card" id="pkgCoView" hidden>
       <div class="card-head">
         <h2 id="pkgCoTitle">الباقات</h2>
@@ -1405,6 +1407,91 @@
           <button type="button" class="btn" id="pkgBack" data-i18n="pkgBack">رجوع للشركات</button>
           <button type="button" class="btn primary" id="pkgAddOpen" data-i18n="pkgAddNew">+ باقة جديدة</button>
         </div>
+      </div>
+      <div class="card" id="pkgCard" hidden>
+        <h2 id="pkgFormTitle" data-i18n="pkgFormAdd">باقة إنترنت جديدة</h2>
+        <form id="pkgForm" novalidate autocomplete="off">
+          <input type="hidden" id="pkgCompany">
+          <div class="pur-grid3">
+            <div class="field">
+              <label for="pkgNumber" data-i18n="pkgNumber">الرقم</label>
+              <input type="text" id="pkgNumber" dir="auto">
+            </div>
+            <div class="field">
+              <label for="pkgName"><span data-i18n="pkgName">الباقة</span> <span class="req">*</span></label>
+              <input type="text" id="pkgName">
+            </div>
+            <div class="field">
+              <label for="pkgPrice" data-i18n="pkgPrice">السعر</label>
+              <input type="text" id="pkgPrice" dir="auto">
+            </div>
+          </div>
+          <div class="pur-grid3">
+            <div class="field">
+              <label for="pkgIsp" data-i18n="pkgIsp">ISP</label>
+              <input type="text" id="pkgIsp" dir="auto">
+            </div>
+            <div class="field">
+              <label for="pkgLocation" data-i18n="pkgLocation">الموقع</label>
+              <input type="text" id="pkgLocation">
+            </div>
+            <div class="field">
+              <label for="pkgRenew" data-i18n="pkgRenew">تاريخ التجديد التلقائي</label>
+              <input type="hidden" id="pkgRenew">
+              <div class="date-seg" data-for="pkgRenew">
+                <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+                <span class="dsep">/</span>
+                <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+                <span class="dsep">/</span>
+                <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+              </div>
+            </div>
+          </div>
+          <div class="pkg-grid2">
+            <div class="field">
+              <label for="pkgAppUser" data-i18n="pkgAppUser">يوزرنيم الأبليكيشن</label>
+              <input type="text" id="pkgAppUser" dir="ltr" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="pkgAppPass" data-i18n="pkgAppPass">باسورد الأبليكيشن</label>
+              <div class="pkg-pass-wrap">
+                <input type="password" id="pkgAppPass" dir="ltr" autocomplete="new-password">
+                <button type="button" class="btn sm pkg-eye" data-eye="pkgAppPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pkgRouterUser" data-i18n="pkgRouterUser">يوزرنيم الراوتر</label>
+              <input type="text" id="pkgRouterUser" dir="ltr" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="pkgRouterPass" data-i18n="pkgRouterPass">باسورد الراوتر</label>
+              <div class="pkg-pass-wrap">
+                <input type="password" id="pkgRouterPass" dir="ltr" autocomplete="new-password">
+                <button type="button" class="btn sm pkg-eye" data-eye="pkgRouterPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pkgWifiUser" data-i18n="pkgWifiUser">اسم الشبكة (SSID)</label>
+              <input type="text" id="pkgWifiUser" dir="ltr" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="pkgWifiPass" data-i18n="pkgWifiPass">باسورد الواي فاي</label>
+              <div class="pkg-pass-wrap">
+                <input type="password" id="pkgWifiPass" dir="ltr" autocomplete="new-password">
+                <button type="button" class="btn sm pkg-eye" data-eye="pkgWifiPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pkgDetails" data-i18n="pkgDetails">تفاصيل</label>
+            <textarea id="pkgDetails" style="min-height:70px"></textarea>
+          </div>
+          <div class="error-msg" id="pkgError" role="alert"></div>
+          <div class="actions">
+            <button type="submit" class="btn primary" id="pkgSubmit" data-i18n="pkgSubmitAdd">حفظ الباقة</button>
+            <button type="button" class="btn" id="pkgCancel" hidden data-i18n="cancel">إلغاء</button>
+          </div>
+        </form>
       </div>
       <div class="field" style="max-width:520px">
         <label for="pkgSearch" data-i18n="pkgSearch">بحث في الباقات</label>
@@ -1414,91 +1501,6 @@
       <div id="pkgListHost"></div>
     </div>
 
-    <div class="card" id="pkgCard" hidden>
-      <h2 id="pkgFormTitle" data-i18n="pkgFormAdd">باقة إنترنت جديدة</h2>
-      <form id="pkgForm" novalidate autocomplete="off">
-        <input type="hidden" id="pkgCompany">
-        <div class="pur-grid3">
-          <div class="field">
-            <label for="pkgNumber" data-i18n="pkgNumber">الرقم</label>
-            <input type="text" id="pkgNumber" dir="auto">
-          </div>
-          <div class="field">
-            <label for="pkgName"><span data-i18n="pkgName">الباقة</span> <span class="req">*</span></label>
-            <input type="text" id="pkgName">
-          </div>
-          <div class="field">
-            <label for="pkgPrice" data-i18n="pkgPrice">السعر</label>
-            <input type="text" id="pkgPrice" dir="auto">
-          </div>
-        </div>
-        <div class="pur-grid3">
-          <div class="field">
-            <label for="pkgIsp" data-i18n="pkgIsp">ISP</label>
-            <input type="text" id="pkgIsp" dir="auto">
-          </div>
-          <div class="field">
-            <label for="pkgLocation" data-i18n="pkgLocation">الموقع</label>
-            <input type="text" id="pkgLocation">
-          </div>
-          <div class="field">
-            <label for="pkgRenew" data-i18n="pkgRenew">تاريخ التجديد التلقائي</label>
-            <input type="hidden" id="pkgRenew">
-            <div class="date-seg" data-for="pkgRenew">
-              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
-              <span class="dsep">/</span>
-              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
-              <span class="dsep">/</span>
-              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
-            </div>
-          </div>
-        </div>
-        <div class="pkg-grid2">
-          <div class="field">
-            <label for="pkgAppUser" data-i18n="pkgAppUser">يوزرنيم الأبليكيشن</label>
-            <input type="text" id="pkgAppUser" dir="ltr" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="pkgAppPass" data-i18n="pkgAppPass">باسورد الأبليكيشن</label>
-            <div class="pkg-pass-wrap">
-              <input type="password" id="pkgAppPass" dir="ltr" autocomplete="new-password">
-              <button type="button" class="btn sm pkg-eye" data-eye="pkgAppPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="pkgRouterUser" data-i18n="pkgRouterUser">يوزرنيم الراوتر</label>
-            <input type="text" id="pkgRouterUser" dir="ltr" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="pkgRouterPass" data-i18n="pkgRouterPass">باسورد الراوتر</label>
-            <div class="pkg-pass-wrap">
-              <input type="password" id="pkgRouterPass" dir="ltr" autocomplete="new-password">
-              <button type="button" class="btn sm pkg-eye" data-eye="pkgRouterPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="pkgWifiUser" data-i18n="pkgWifiUser">اسم الشبكة (SSID)</label>
-            <input type="text" id="pkgWifiUser" dir="ltr" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="pkgWifiPass" data-i18n="pkgWifiPass">باسورد الواي فاي</label>
-            <div class="pkg-pass-wrap">
-              <input type="password" id="pkgWifiPass" dir="ltr" autocomplete="new-password">
-              <button type="button" class="btn sm pkg-eye" data-eye="pkgWifiPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
-            </div>
-          </div>
-        </div>
-        <div class="field">
-          <label for="pkgDetails" data-i18n="pkgDetails">تفاصيل</label>
-          <textarea id="pkgDetails" style="min-height:70px"></textarea>
-        </div>
-        <div class="error-msg" id="pkgError" role="alert"></div>
-        <div class="actions">
-          <button type="submit" class="btn primary" id="pkgSubmit" data-i18n="pkgSubmitAdd">حفظ الباقة</button>
-          <button type="button" class="btn" id="pkgCancel" hidden data-i18n="cancel">إلغاء</button>
-        </div>
-      </form>
-    </div>
   </section>
 
   <!-- ============ التذاكر ============ -->
@@ -2266,7 +2268,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.106';
+  var BUILD = '2026-12-29.107';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
