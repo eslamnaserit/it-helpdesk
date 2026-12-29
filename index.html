@@ -2555,7 +2555,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.141';
+  var BUILD = '2026-12-29.142';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -13515,7 +13515,11 @@
       if (res && res.error) { if (err) err.textContent = loginErrText(res.error); return; }
       if (res && res.data && res.data.user) {
         cpPendingPass = pass;
-        if (appStarted) { location.reload(); return; }
+        if (appStarted) {
+          try { window.sessionStorage.setItem('it_helpdesk_fresh_login', '1'); } catch (e) { /* ignore */ }
+          location.reload();
+          return;
+        }
         startSession(res.data.user);
       }
     }).catch(function (e) {
@@ -13824,11 +13828,21 @@
       showBootError(T('authSlow'));
       $('bootRetry').hidden = false;
     }, 12000);
+    var freshLogin = false;
+    try {
+      freshLogin = window.sessionStorage.getItem('it_helpdesk_fresh_login') === '1';
+      window.sessionStorage.removeItem('it_helpdesk_fresh_login');
+    } catch (e) { freshLogin = false; }
     sb.auth.getSession().then(function (res) {
       settled = true;
       var sess = (res && res.data) ? res.data.session : null;
-      if (sess && sess.user) startSession(sess.user);
-      else showScreen('login');
+      if (sess && sess.user && freshLogin) { startSession(sess.user); return; }
+      /* مفيش بقاء للدخول: أي فتح جديد للصفحة يبدأ من شاشة الدخول */
+      if (sess && sess.user) {
+        sb.auth.signOut().then(function () { cloudCache = {}; showScreen('login'); }).catch(function () { showScreen('login'); });
+        return;
+      }
+      showScreen('login');
     }).catch(function () {
       settled = true;
       showScreen('login');
