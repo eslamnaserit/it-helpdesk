@@ -700,6 +700,8 @@
   .cp-view-td { width: 56px; text-align: center; }
   .cp-view-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 6px; border-radius: 8px; }
   .cp-view-btn:hover { color: var(--accent); background: rgba(255,255,255,.06); }
+  #loginOpen { display: none; }
+  body.demo-mode #loginOpen { display: inline-flex; align-items: center; }
   .bell-wrap { position: relative; display: inline-flex; }
   .bell-btn { position: relative; display: inline-flex; align-items: center; padding: 8px 10px; line-height: 1; }
   .bell-ico { display: inline-flex; }
@@ -781,14 +783,6 @@
   body.has-netbar .demo-bar { top: 0; }
   .demo-bar { position: sticky; top: 0; z-index: 60; background: var(--accent-soft); color: var(--text-strong);
     border-bottom: 1px solid var(--accent); padding: 9px 14px; font-size: 13.5px; text-align: center; }
-  body.demo-mode #eqAddEmp, body.demo-mode #eqImport, body.demo-mode #eqDemoBtn,
-  body.demo-mode #invImport, body.demo-mode #invSubmit, body.demo-mode #invDemoBtn,
-  body.demo-mode #ticketSubmit, body.demo-mode #solSubmit,
-  body.demo-mode #empSave, body.demo-mode #itemSave,
-  body.demo-mode #btnImport, body.demo-mode #btnLocalImport,
-  body.demo-mode #impCommit, body.demo-mode #impPick,
-  body.demo-mode .row-actions, body.demo-mode .card-actions { display: none !important; }
-  body.demo-mode #eqDemoWarn, body.demo-mode #invDemoWarn { display: none !important; }
   /* وضع المشاهدة (viewer): كل حاجة تعدّل مخفية خالص */
   body.viewer-mode #eqAddEmp, body.viewer-mode #eqImport, body.viewer-mode #eqDemoBtn,
   body.viewer-mode #invAddOpen, body.viewer-mode #invImport, body.viewer-mode #invCard, body.viewer-mode #invDemoBtn,
@@ -861,6 +855,7 @@
       <span class="viewer-badge" id="viewerBadge" hidden data-i18n="viewerBadge">عرض فقط</span>
       <span class="sync-state" id="syncState" hidden></span>
       <button type="button" class="btn" id="btnLocalImport" data-i18n="btnLocalImport" hidden>استيراد بيانات الجهاز</button>
+      <button type="button" class="btn" id="loginOpen" data-i18n="loginOpen">دخول</button>
       <button type="button" class="btn" id="signOutBtn" data-i18n="signOut">تسجيل الخروج</button>
       <span class="bell-wrap" id="bellWrap">
         <button type="button" class="btn bell-btn" id="bellBtn" data-i18n-title="bellTitle" aria-label="الإشعارات" title="الإشعارات">
@@ -2560,7 +2555,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.138';
+  var BUILD = '2026-12-29.140';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -2760,7 +2755,7 @@
   function setDemoMode(v) { DEMO_MODE = !!v; }
   /* وضع المشاهدة: حساب بيقرا بس (مفيش كتابة ولا تعديل) */
   var VIEWER_MODE = false;
-  function readOnly() { return DEMO_MODE || VIEWER_MODE; }
+  function readOnly() { return VIEWER_MODE; }
   function demoBlockedNotice() { try { flashNotice('demoBar', T('demoBlocked')); } catch (e) { /* ignore */ } }
   function readOnlyNotice() {
     if (DEMO_MODE) { demoBlockedNotice(); return; }
@@ -2782,8 +2777,9 @@
   }
   /* كل إضافة/تعديل/حذف بتمر من هنا: تتحدّث في الذاكرة وتتكتب في السحابة */
   function writeKey(key, val) {
-    if (readOnly()) { demoBlockedNotice(); return; }
+    if (readOnly()) { readOnlyNotice(); return; }
     cloudCache[key] = val;
+    if (DEMO_MODE) return;   /* demo: memory only, erased on exit */
     queueWrite(key, val);
   }
   function queueWrite(key, val) {
@@ -3288,9 +3284,10 @@
     loginNotConfirmed: ['لم يتم تأكيد هذا البريد الإلكتروني بعد. أكّده أولاً.', 'This Email Is Not Confirmed Yet. Confirm It First.'],
     unknownError: ['خطأ غير معروف', 'Unknown Error'],
     demoBtn: ['عرض تجريبي', 'View Demo'],
+    loginOpen: ['دخول', 'Log In'],
     demoSignIn: ['جارٍ فتح النسخة التجريبية…', 'Opening The Demo…'],
     demoFail: ['تعذّر فتح النسخة التجريبية: {m}', 'Could Not Open The Demo: {m}'],
-    demoBanner: ['هذه نسخة تجريبية للعرض فقط — الإضافة والتعديل والحذف والاستيراد متوقفة، وبيانات العرض وهمية.', 'This Is A Demo Version For Viewing Only — Adding, Editing, Deleting And Importing Are Turned Off, And The Data Shown Is Made Up.'],
+    demoBanner: ['وضع تجريبي: البيانات فارغة تماماً، وأي شيء تضيفه أو تعدله هنا يختفي بمجرد الخروج من الوضع التجريبي أو تسجيل الدخول.', 'Demo Mode: The App Is Empty. Anything You Add Or Edit Here Is Erased As Soon As You Leave Demo Mode Or Log In.'],
     demoBlocked: ['هذه نسخة تجريبية للعرض فقط: لا يمكنك التعديل أو الإضافة أو الحذف أو الاستيراد.', 'This Is A Demo Version For Viewing Only: You Cannot Add, Edit, Delete Or Import.'],
     viewerBlocked: ['حسابك للعرض فقط: لا يمكنك الإضافة أو التعديل أو الحذف.', 'Your Account Is View-Only: You Cannot Add, Edit Or Delete.'],
     btnExport: ['تصدير نسخة احتياطية', 'Export Backup'],
@@ -12979,11 +12976,11 @@
 
   /* ---------- التشغيل ---------- */
   function ensureData() {
-    if (readRaw(KEY_E) === null) {
+    if (!DEMO_MODE && readRaw(KEY_E) === null) {
       if (readRaw(KEY_C_OLD) === null) writeKey(KEY_E, SEED_EMPLOYEES);
       else migrateLegacyCustody();
     }
-    if (readRaw(KEY_I) === null) writeKey(KEY_I, SEED_INVENTORY);
+    if (!DEMO_MODE && readRaw(KEY_I) === null) writeKey(KEY_I, SEED_INVENTORY);
     employees = readKey(KEY_E).map(sanitizeEmployee).filter(Boolean);
     inventory = readKey(KEY_I).map(sanitizeInventory).filter(Boolean);
     stock = readKey(KEY_ST).map(sanitizeInventory).filter(Boolean);
@@ -13516,13 +13513,36 @@
     sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
       $('loginBtn').disabled = false;
       if (res && res.error) { if (err) err.textContent = loginErrText(res.error); return; }
-      if (res && res.data && res.data.user) { cpPendingPass = pass; startSession(res.data.user); }
+      if (res && res.data && res.data.user) {
+        cpPendingPass = pass;
+        if (appStarted) { location.reload(); return; }
+        startSession(res.data.user);
+      }
     }).catch(function (e) {
       $('loginBtn').disabled = false;
       if (err) err.textContent = loginErrText(e);
     });
   }
+  /* visitor without a session: fully local demo, no cloud data at all */
+  function enterPublicDemo() {
+    if (appStarted || starting) return;
+    starting = true;
+    DEMO_MODE = true;
+    VIEWER_MODE = false;
+    sbUser = null;
+    cloudCache = {};
+    applyDemoMode();
+    showScreen('boot');
+    setBootText(T('loadingData'));
+    setTimeout(function () {
+      starting = false;
+      setSyncState('saved');
+      startApp();
+    }, 40);
+  }
   function startDemo() {
+    enterPublicDemo();
+    return;
     var err = $('loginError'), ok = $('loginInfo');
     if (err) err.textContent = '';
     if (ok) ok.textContent = '';
@@ -13536,12 +13556,20 @@
     sb.auth.signInWithPassword({ email: SB_CONFIG.demoEmail, password: SB_CONFIG.demoPass }).then(function (res) {
       if (b) b.disabled = false;
       if (ok) ok.textContent = '';
-      if (res && res.error) { if (err) err.textContent = T('demoFail', { m: res.error.message || '' }); return; }
-      if (res && res.data && res.data.user) startSession(res.data.user);
+      if (res && res.error) {
+        if (err) err.textContent = T('demoFail', { m: res.error.message || '' });
+        if (!appStarted) showScreen('login');
+        return;
+      }
+      if (res && res.data && res.data.user) {
+        if (appStarted) { location.reload(); return; }
+        startSession(res.data.user);
+      }
     }).catch(function (e) {
       if (b) b.disabled = false;
       if (ok) ok.textContent = '';
       if (err) err.textContent = T('demoFail', { m: (e && e.message) ? e.message : '' });
+      if (!appStarted) showScreen('login');
     });
   }
   function applyDemoMode() {
@@ -13617,6 +13645,14 @@
   }
 
   function bindAuthUi() {
+    if ($('loginOpen')) {
+      $('loginOpen').addEventListener('click', function () {
+        var db = $('demoBar');
+        if (db) db.hidden = true;
+        showScreen('login');
+        try { $('loginEmail').focus(); } catch (e) { /* ignore */ }
+      });
+    }
     $('loginForm').addEventListener('submit', function (e) { e.preventDefault(); doSignIn(); });
     $('loginReset').addEventListener('click', doReset);
     var db = $('loginDemo');
@@ -13792,10 +13828,10 @@
       settled = true;
       var sess = (res && res.data) ? res.data.session : null;
       if (sess && sess.user) startSession(sess.user);
-      else showScreen('login');
+      else enterPublicDemo();
     }).catch(function () {
       settled = true;
-      showScreen('login');
+      enterPublicDemo();
     });
     sb.auth.onAuthStateChange(function (evt, sess) {
       if (evt === 'SIGNED_IN' && sess && sess.user) {
