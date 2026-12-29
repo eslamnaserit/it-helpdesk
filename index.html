@@ -700,13 +700,14 @@
   .cp-view-td { width: 56px; text-align: center; }
   .cp-view-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 6px; border-radius: 8px; }
   .cp-view-btn:hover { color: var(--accent); background: rgba(255,255,255,.06); }
-  .rd-table th:nth-child(2), .rd-table td.rd-conn { width: 190px; text-align: center; }
+  .rd-table th:nth-child(2), .rd-table td.rd-conn { width: 130px; text-align: start; }
   .rd-table th:last-child, .rd-table td:last-child { width: 120px; text-align: center; }
   .rd-table td:last-child .row-actions { justify-content: center; }
   .rd-conn span { font-variant-numeric: tabular-nums; letter-spacing: .4px; }
-  .rd-wrap { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-inline: auto; }
-  .rd-table { width: auto; }
-  .rd-table th:first-child, .rd-table td:first-child { max-width: 380px; }
+  .rd-table { width: 100%; }
+  .rd-table th:first-child, .rd-table td:first-child { width: 300px; max-width: 300px; }
+  .rd-table td.rd-spacer, .rd-table th.rd-spacer { width: auto; padding: 0; border-bottom: 1px solid var(--border-soft); }
+  .rd-table th.rd-spacer { background: #171b14; }
   .pkg-det { max-width: 220px; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; color: var(--muted); }
   .pur-locked { background: rgba(255,255,255,.04); color: var(--text-strong); font-weight: 700; cursor: default; }
   .pur-locked.neg { color: #ff6b6b; }
@@ -2509,7 +2510,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.132';
+  var BUILD = '2026-12-29.134';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -10162,8 +10163,10 @@
     table.className = 'rd-table';
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('rdEmp'), T('rdConn'), T('thActions')].forEach(function (h) {
-      hr.appendChild(el('th', null, h));
+    [T('rdEmp'), T('rdConn'), '', T('thActions')].forEach(function (h) {
+      var th = el('th', h ? null : 'rd-spacer', h);
+      if (!h) th.setAttribute('aria-hidden', 'true');
+      hr.appendChild(th);
     });
     thead.appendChild(hr);
     table.appendChild(thead);
@@ -10180,6 +10183,10 @@
       connSpan.dir = 'ltr';
       tdC.appendChild(connSpan);
       tr.appendChild(tdC);
+      var tdSp = document.createElement('td');
+      tdSp.className = 'rd-spacer';
+      tdSp.setAttribute('aria-hidden', 'true');
+      tr.appendChild(tdSp);
       var tdAct = document.createElement('td');
       var acts = el('div', 'row-actions');
       acts.appendChild(actMenuBtn([
