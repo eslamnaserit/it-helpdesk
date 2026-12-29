@@ -891,6 +891,7 @@
       <button type="button" class="btn sm" id="navClose" aria-label="إغلاق" data-i18n-title="navClose">&#10005;</button>
     </div>
     <nav class="tabs nav-list" role="tablist">
+      <button type="button" class="tab-btn" role="tab" data-tab="activity" id="tabBtnActivity" data-i18n="tabActivity">الخطوات</button>
       <button type="button" class="tab-btn" role="tab" data-tab="tickets" id="tabBtnTickets" data-i18n="tabTickets">التذاكر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="rdp" id="tabBtnRdp" data-i18n="tabRdp">Remote Desktop</button>
       <button type="button" class="tab-btn" role="tab" data-tab="solutions" id="tabBtnSolutions" data-i18n="tabSolutions">الحلول</button>
@@ -1232,6 +1233,21 @@
       </div>
       <div class="count-line" id="cpCount"></div>
       <div id="cpListHost"></div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="panelActivity" role="tabpanel" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="actLogTitle">سجل الخطوات</h2>
+      </div>
+      <div class="hint" data-i18n="actLogHint"></div>
+      <div class="field" style="max-width:520px">
+        <label for="actSearch" data-i18n="actLogSearch">بحث في السجل</label>
+        <input type="search" id="actSearch" data-i18n-ph="actLogSearchPh">
+      </div>
+      <div class="count-line" id="actCount"></div>
+      <div id="actListHost"></div>
     </div>
   </section>
 
@@ -2555,8 +2571,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.143';
-  var BUILD_AT = '2026-12-28 17:48';
+  var BUILD = '2026-12-29.144';
+  var BUILD_AT = '2026-12-29 19:05';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2573,7 +2589,8 @@
   var KEY_CPANEL_SALT = 'it_helpdesk_cpanel_salt_v1'; /* ملح قديم — لترحيل أي قيمة مشفّرة من نسخة سابقة */
   var KEY_RDP = 'it_helpdesk_remotedesktop_v1';
   var KEY_RDP_METHODS = 'it_helpdesk_rdpmethods_v1';  /* طرق الاتصال المضافة يدوياً */
-  var KEY_NOTIF_READ = 'it_helpdesk_notifread_v1';  /* الإشعارات المقروءة */  /* اتصالات الريموت ديسكتوب */
+  var KEY_NOTIF_READ = 'it_helpdesk_notifread_v1';  /* الإشعارات المقروءة */
+  var KEY_LOG = 'it_helpdesk_activity_v1';  /* سجل الخطوات: كل إضافة أو تعديل أو حذف */
   var PUR_CO_DEFAULTS = ['ايكو لايف', 'تكنو اير جات', 'ريفيرا', 'كواركوم الهندسية', 'هامر للاعمال المدنية'];
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
@@ -2706,6 +2723,8 @@
   var rdpShown = {};
   var rdpMethods = [];
   var notifRead = {};
+  var activityLog = [];
+  var logPrev = {};   /* آخر نسخة معروفة من كل قسم، لمقارنة التغييرات */
   var RDP_METHOD_DEFAULTS = ['AnyDesk', 'RustDesk', 'TeamViewer', 'Windows Remote Desktop'];
   var purchases = [];
   var packages = [];
@@ -2778,6 +2797,7 @@
   /* كل إضافة/تعديل/حذف بتمر من هنا: تتحدّث في الذاكرة وتتكتب في السحابة */
   function writeKey(key, val) {
     if (readOnly()) { readOnlyNotice(); return; }
+    try { logDiff(key, cloudCache[key], val); } catch (e) { /* ignore */ }
     cloudCache[key] = val;
     if (DEMO_MODE) return;   /* demo: memory only, erased on exit */
     queueWrite(key, val);
@@ -3380,6 +3400,24 @@
     rdPass: ['الباسوورد', 'Password'],
     rdMethod: ['طريقة الاتصال', 'Connection Method'],
     bellTitle: ['الإشعارات', 'Notifications'],
+    tabActivity: ['الخطوات', 'Activity'],
+    actLogTitle: ['سجل الخطوات', 'Activity Log'],
+    actLogHint: ['كل إضافة أو تعديل أو حذف في البرنامج: من قام به، ومتى، وعلى أي عنصر.', 'Every Add, Edit And Delete: Who Did It, When, And On Which Item.'],
+    actLogSearch: ['بحث في السجل', 'Search The Log'],
+    actLogSearchPh: ['ابحث بالحساب أو القسم أو العنصر...', 'Search By Account, Section Or Item...'],
+    actLogCount: ['الخطوات المعروضة: {shown} من {total}', '{shown} Of {total} Entries'],
+    actLogEmpty: ['لا توجد خطوات مسجلة بعد.', 'No Activity Recorded Yet.'],
+    actLogEmptyFiltered: ['لا توجد خطوات مطابقة للبحث.', 'No Entries Match The Search.'],
+    logColWhen: ['الوقت', 'When'],
+    logColWho: ['الحساب', 'Account'],
+    logColWhat: ['العملية', 'Action'],
+    logColSection: ['القسم', 'Section'],
+    logColItem: ['العنصر', 'Item'],
+    logAdd: ['إضافة', 'Added'],
+    logEdit: ['تعديل', 'Edited'],
+    logDelete: ['حذف', 'Deleted'],
+    logGuest: ['زائر (وضع تجريبي)', 'Guest (Demo)'],
+    logOwner: ['صاحب الحساب', 'Owner'],
     bellEmpty: ['لا توجد إشعارات.', 'No Notifications.'],
     notifPkgTitle: ['تجديد باقة غداً', 'Package Renewal Tomorrow'],
     rdMethodAdd: ['إضافة طريقة أخرى...', 'Add Another Method...'],
@@ -10206,6 +10244,137 @@
     });
   }
 
+  /* ============ سجل الخطوات ============ */
+  var LOG_SECTIONS = {
+    it_helpdesk_tickets_v1: 'tabTickets', it_helpdesk_solutions_v1: 'tabSolutions',
+    it_helpdesk_inventory_v1: 'tabInventory', it_helpdesk_employees_v1: 'tabEquipment',
+    it_helpdesk_stock_v1: 'tabStock', it_helpdesk_suppliers_v1: 'tabSuppliers',
+    it_helpdesk_maintenance_v1: 'tabMaintenance', it_helpdesk_purchases_v1: 'tabPurchases',
+    it_helpdesk_packages_v1: 'tabPackages', it_helpdesk_ipdevices_v1: 'tabIp',
+    it_helpdesk_cpanel_v1: 'tabCpanel', it_helpdesk_remotedesktop_v1: 'tabRdp'
+  };
+
+  function logName(rec) {
+    if (!rec || typeof rec !== 'object') return '';
+    var keys = ['name', 'title', 'model', 'device', 'purpose', 'emp', 'user', 'company', 'number', 'type', 'serial'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = str(rec[keys[i]]).trim();
+      if (v) return v;
+    }
+    return '';
+  }
+
+  function logWho() {
+    if (DEMO_MODE || !sbUser) return T('logGuest');
+    if (SB_CONFIG && SB_CONFIG.adminUserId && sbUser.id === SB_CONFIG.adminUserId) return T('logOwner');
+    return str(sbUser.email) || str(sbUser.id);
+  }
+
+  function logPush(entries) {
+    if (!entries.length) return;
+    activityLog = entries.concat(activityLog).slice(0, 2000);
+    cloudCache[KEY_LOG] = activityLog;
+    if (!DEMO_MODE && sbUser) queueWrite(KEY_LOG, activityLog);
+  }
+
+  function logClone(v) {
+    try { return JSON.parse(JSON.stringify(v)); } catch (e) { return null; }
+  }
+
+  function logDiff(key, prev, next) {
+    if (key === KEY_LOG) return;
+    var section = LOG_SECTIONS[key];
+    if (!section) return;
+    var base = logPrev.hasOwnProperty(key) ? logPrev[key] : prev;
+    logPrev[key] = logClone(next);
+    function arr(v) {
+      if (Array.isArray(v)) return v;
+      if (v && typeof v === 'object' && Array.isArray(v.items)) return v.items;
+      return null;
+    }
+    var a = arr(base), b = arr(next);
+    if (!a || !b) return;
+    var pa = {}, pb = {}, i;
+    for (i = 0; i < a.length; i++) if (a[i] && a[i].id) pa[a[i].id] = a[i];
+    for (i = 0; i < b.length; i++) if (b[i] && b[i].id) pb[b[i].id] = b[i];
+    var who = logWho(), now = new Date().toISOString(), out = [];
+    function add(action, rec) {
+      out.push({ id: genId(), at: now, who: who, uid: sbUser ? str(sbUser.id) : '', section: section, action: action, item: logName(rec) });
+    }
+    for (i = 0; i < b.length; i++) {
+      var nb = b[i];
+      if (!nb || !nb.id) continue;
+      if (!pa[nb.id]) add('add', nb);
+      else if (JSON.stringify(pa[nb.id]) !== JSON.stringify(nb)) add('edit', nb);
+    }
+    for (i = 0; i < a.length; i++) {
+      var ob = a[i];
+      if (!ob || !ob.id) continue;
+      if (!pb[ob.id]) add('delete', ob);
+    }
+    logPush(out.slice(0, 40));
+  }
+
+  function logSectionLabel(sec) {
+    var s = str(sec);
+    if (!s) return T('tabActivity');
+    if (LOG_SECTIONS[s]) return T(LOG_SECTIONS[s]);
+    return T(s);
+  }
+
+  function logWhen(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return '\u2014';
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function renderActivity() {
+    var host = $('actListHost');
+    if (!host) return;
+    var ws = words(norm($('actSearch') ? $('actSearch').value : '').trim());
+    var list = activityLog.filter(function (e) {
+      if (!ws.length) return true;
+      var act = e.action === 'add' ? 'logAdd' : (e.action === 'edit' ? 'logEdit' : 'logDelete');
+      var txt = norm([e.who, logSectionLabel(e.section), e.item, T(act)].join(' '));
+      return allWordsIn(txt, ws);
+    });
+    list = list.slice().sort(function (a, b) { return (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0); });
+    if ($('actCount')) $('actCount').textContent = T('actLogCount', { shown: num(list.length), total: num(activityLog.length) });
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', activityLog.length ? T('actLogEmptyFiltered') : T('actLogEmpty')));
+      return;
+    }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('logColWhen'), T('logColWho'), T('logColWhat'), T('logColSection'), T('logColItem')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    list.slice(0, 500).forEach(function (e) {
+      var tr = document.createElement('tr');
+      tr.appendChild(tdText(logWhen(e.at), 'nowrap', true));
+      tr.appendChild(tdText(e.who || '\u2014', 'nowrap'));
+      var tdA = document.createElement('td');
+      tdA.className = 'nowrap';
+      var cls = e.action === 'add' ? 'b-active' : (e.action === 'delete' ? 'b-damaged' : 'b-maint');
+      var actKey = e.action === 'add' ? 'logAdd' : (e.action === 'edit' ? 'logEdit' : 'logDelete');
+      tdA.appendChild(el('span', 'badge ' + cls, T(actKey)));
+      tr.appendChild(tdA);
+      tr.appendChild(tdText(logSectionLabel(e.section), 'nowrap'));
+      tr.appendChild(tdText(e.item || '\u2014'));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+  }
+
   /* ============ جرس الإشعارات ============ */
   function tomorrowStr() {
     var d = new Date();
@@ -12687,16 +12856,16 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'ip', 'cpanel', 'rdp', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'ip', 'cpanel', 'rdp', 'activity', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
-    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', ip: 'panelIp', cpanel: 'panelCpanel', rdp: 'panelRdp', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
+    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', ip: 'panelIp', cpanel: 'panelCpanel', rdp: 'panelRdp', activity: 'panelActivity', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
-    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', ip: 'tabBtnIp', cpanel: 'tabBtnCpanel', rdp: 'tabBtnRdp', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
+    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', ip: 'tabBtnIp', cpanel: 'tabBtnCpanel', rdp: 'tabBtnRdp', activity: 'tabBtnActivity', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -12797,6 +12966,7 @@
     if (activeTab === 'ip') renderIpDevices();
     if (activeTab === 'cpanel') renderCpanel();
     if (activeTab === 'rdp') renderRdp();
+    if (activeTab === 'activity') renderActivity();
     if (activeTab === 'mtdash') renderMtDash();
     if (activeTab === 'eqdash') { renderCoGrid(); renderCoArchive(); }
   }
@@ -12820,6 +12990,7 @@
     renderInvDashboard();
     renderTicketDashboard();
     renderBell();
+    renderActivity();
   }
 
   /* ---------- النسخ الاحتياطي ---------- */
@@ -12992,6 +13163,7 @@
     ipDevices = readKey(KEY_IP).map(sanitizeIpDevice).filter(Boolean);
     cpRecords = readKey(KEY_CPANEL).map(sanitizeCp).filter(Boolean);
     rdpRecords = readKey(KEY_RDP).map(sanitizeRdp).filter(Boolean);
+    activityLog = readKey(KEY_LOG).filter(function (x) { return x && typeof x === 'object'; });
     var nr = readObj(KEY_NOTIF_READ);
     notifRead = (nr && nr.ids && typeof nr.ids === 'object') ? nr.ids : {};
     var rdpM = readObj(KEY_RDP_METHODS);
@@ -13001,6 +13173,20 @@
     reconcileLinkedChildren();
     tickets = readKey(KEY_T).map(sanitizeTicket).filter(Boolean);
     solutions = readKey(KEY_S).map(sanitizeSol).filter(Boolean);
+    /* خط الأساس لسجل الخطوات: النسخة بعد التنظيف، عشان المقارنة متحسبش كل صف كأنه تعديل */
+    logPrev = {};
+    logPrev[KEY_T] = logClone(tickets);
+    logPrev[KEY_S] = logClone(solutions);
+    logPrev[KEY_I] = logClone(inventory);
+    logPrev[KEY_E] = logClone(employees);
+    logPrev[KEY_ST] = logClone(stock);
+    logPrev[KEY_SUP] = logClone(suppliers);
+    logPrev[KEY_MT] = logClone(maintenance);
+    logPrev[KEY_PUR] = logClone(purchases);
+    logPrev[KEY_PKG] = logClone(packages);
+    logPrev[KEY_IP] = logClone(ipDevices);
+    logPrev[KEY_CPANEL] = logClone(cpRecords);
+    logPrev[KEY_RDP] = logClone(rdpRecords);
     sortEmployees();
   }
 
@@ -13301,6 +13487,7 @@
         setCpFormOpen(true);
       });
       $('cpSearch').addEventListener('input', renderCpanel);
+      if ($('actSearch')) $('actSearch').addEventListener('input', renderActivity);
       $('cpBackdrop').addEventListener('mousedown', function (e) {
         if (e.target === $('cpBackdrop')) setCpFormOpen(false);
       });
