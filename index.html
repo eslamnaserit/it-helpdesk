@@ -1392,7 +1392,7 @@
         <h2 data-i18n="pkgSumTitle">حصر الباقات</h2>
         <div class="toolbar"><span class="count-line" id="pkgSumCount"></span></div>
       </div>
-      <div class="hint" data-i18n="pkgSumHint">عدد الباقات وإجمالي السعر لكل شركة، وعدد الباقات التي تتجدد خلال 30 يوم.</div>
+      <div class="hint" data-i18n="pkgSumHint">عدد الباقات وإجمالي السعر لكل شركة، وتاريخ أقرب تجديد تلقائي.</div>
       <div id="pkgSumHost"></div>
     </div>
 
@@ -2260,7 +2260,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.102';
+  var BUILD = '2026-12-29.103';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3079,11 +3079,11 @@
     pkgCoAddTitle: ['+ إضافة شركة', '+ Add company'],
     pkgCoAddSub: ['إضافة كارت شركة جديد إلى الباقات', 'Adds a new company card to packages'],
     pkgSumTitle: ['حصر الباقات', 'Packages summary'],
-    pkgSumHint: ['عدد الباقات وإجمالي السعر لكل شركة، وعدد الباقات التي تتجدد خلال 30 يوم.', 'Packages count, total price and renewals in the next 30 days for each company.'],
+    pkgSumHint: ['عدد الباقات وإجمالي السعر لكل شركة، وتاريخ أقرب تجديد تلقائي.', 'Packages count, total price and the nearest auto-renewal date for each company.'],
     pkgSumCompany: ['الشركة', 'Company'],
     pkgSumN: ['عدد الباقات', 'Packages'],
     pkgSumPrice: ['إجمالي السعر', 'Total price'],
-    pkgSumNear: ['تتجدد خلال 30 يوم', 'Renews in 30 days'],
+    pkgSumRenewDate: ['تاريخ التجديد', 'Renewal date'],
     pkgSumOpen: ['عرض', 'Open'],
     pkgSumTotal: ['الإجمالي', 'Total'],
     pkgSumCount: ['{c} شركة — {n} باقة', '{c} companies — {n} packages'],
@@ -10990,24 +10990,32 @@
     var d = new Date(iso + 'T00:00:00');
     return isNaN(d.getTime()) ? 0 : d.getTime();
   }
+  function pkgIsoOfTs(ts) {
+    var d = new Date(ts);
+    var m = ('0' + (d.getMonth() + 1)).slice(-2);
+    var dd = ('0' + d.getDate()).slice(-2);
+    return d.getFullYear() + '-' + m + '-' + dd;
+  }
   function renderPkgSummary() {
     var host = $('pkgSumHost');
     if (!host) return;
     host.textContent = '';
     var cos = pkgCompanies();
-    var totalN = 0, totalPrice = 0, now = Date.now();
+    var totalN = 0, totalPrice = 0;
+    var todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
     var rows = cos.map(function (co) {
       var list = packages.filter(function (p) { return str(p.company) === co.name; });
-      var sum = 0, near = 0;
+      var sum = 0, nextTs = 0;
       list.forEach(function (p) {
         sum += pkgPriceNum(p);
         var ts = pkgRenewTs(p);
-        if (ts && ts >= now - 86400000 && ts <= now + 30 * 86400000) near += 1;
+        if (ts && ts >= todayStart.getTime() && (!nextTs || ts < nextTs)) nextTs = ts;
       });
       sum = Math.round(sum * 100) / 100;
       totalN += list.length;
       totalPrice += sum;
-      return { name: co.name, n: list.length, sum: sum, near: near };
+      return { name: co.name, n: list.length, sum: sum, next: nextTs ? pkgIsoOfTs(nextTs) : '' };
     });
     if ($('pkgSumCount')) $('pkgSumCount').textContent = T('pkgSumCount', { c: num(cos.length), n: num(totalN) });
     if (!rows.length) { host.appendChild(el('div', 'empty', T('pkgSumEmpty'))); return; }
@@ -11015,7 +11023,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('pkgSumCompany'), T('pkgSumN'), T('pkgSumPrice'), T('pkgSumNear'), T('thActions')].forEach(function (h) {
+    [T('pkgSumCompany'), T('pkgSumN'), T('pkgSumPrice'), T('pkgSumRenewDate'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -11026,7 +11034,7 @@
       tr.appendChild(tdText(r.name, 'nowrap'));
       tr.appendChild(tdText(num(r.n), 'nowrap'));
       tr.appendChild(tdText(fmtMoney(r.sum), 'nowrap'));
-      tr.appendChild(tdText(num(r.near), 'nowrap'));
+      tr.appendChild(tdText(r.next ? fmtDate(r.next) : '\u2014', 'nowrap'));
       var tdA = document.createElement('td');
       var b = el('button', 'btn sm', T('pkgSumOpen'));
       b.type = 'button';
