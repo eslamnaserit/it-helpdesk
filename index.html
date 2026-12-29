@@ -162,6 +162,8 @@
   }
   .co-tile .co-box .co-logo { width: 100%; height: 100%; object-fit: contain; display: block; }
   .co-tile .co-box .co-ico { width: 36px; height: 36px; }
+  .co-tile .co-del { position: absolute; top: 6px; inset-inline-start: 26px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 2px 4px; line-height: 1; }
+  .co-tile .co-del:hover { color: var(--red); }
   .co-tile .co-logo-btn { position: absolute; top: 6px; inset-inline-end: 6px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 2px 4px; line-height: 1; }
   .co-tile .co-logo-btn:hover { color: var(--accent); }
   .co-tile.co-add { border-style: dashed; background: transparent; color: var(--muted); }
@@ -2264,7 +2266,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.105';
+  var BUILD = '2026-12-29.106';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3081,6 +3083,9 @@
     pkgCredWifi: ['اسم الشبكة (SSID)', 'Network name (SSID)'],
     pkgView: ['عرض', 'View'],
     pkgViewTitle: ['بيانات الباقة', 'Package details'],
+    coDel: ['حذف الشركة', 'Delete company'],
+    coDelAsk: ['حذف شركة «{n}» نهائيًا؟\nسيُحذف معها: {p} باقة إنترنت، و{c} عهدة مصروف.\nلا يمكن الرجوع بعد التأكيد.', 'Delete company "{n}" permanently?\nThis also deletes: {p} packages and {c} expense vouchers.\nThis cannot be undone.'],
+    coDelDone: ['تم حذف الشركة', 'Company deleted'],
     pkgCoAddTitle: ['+ إضافة شركة', '+ Add company'],
     pkgCoAddSub: ['إضافة كارت شركة جديد إلى الباقات', 'Adds a new company card to packages'],
     pkgSumTitle: ['حصر الباقات', 'Packages summary'],
@@ -9331,6 +9336,39 @@
     openRec(T('tabPurchases'), T('purCoAddTitle'), wrap, null);
     setTimeout(function () { try { inp.focus(); } catch (e) { /* ignore */ } }, 60);
   }
+  function coRecordCounts(name) {
+    var nm = str(name).trim();
+    return {
+      pkgs: packages.filter(function (p) { return str(p.company) === nm; }).length,
+      purs: purchases.filter(function (p) { return str(p.company) === nm; }).length
+    };
+  }
+  function deleteCompany(name) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var nm = str(name).trim();
+    if (!nm) return;
+    var c = coRecordCounts(nm);
+    if (!window.confirm(T('coDelAsk', { n: nm, p: num(c.pkgs), c: num(c.purs) }))) return;
+    [KEY_PUR_CO, KEY_PKG_CO].forEach(function (k) {
+      var st = readObj(k);
+      if (!st || !Array.isArray(st.items)) return;
+      var keep = st.items.filter(function (x) { return str(x.name) !== nm; });
+      if (keep.length !== st.items.length) { st.items = keep; writeKey(k, st); }
+    });
+    if (c.pkgs) {
+      packages = packages.filter(function (p) { return str(p.company) !== nm; });
+      writeKey(KEY_PKG, packages);
+    }
+    if (c.purs) {
+      purchases = purchases.filter(function (p) { return str(p.company) !== nm; });
+      writeKey(KEY_PUR, purchases);
+    }
+    if (purCo === nm) purBackToGrid();
+    if (pkgCo === nm) pkgBackToGrid();
+    renderPurGrid();
+    renderPkgGrid();
+    flashNotice('pkgCount', T('coDelDone'));
+  }
   function renderPurGrid() {
     var host = $('purGrid');
     if (!host) return;
@@ -9384,6 +9422,15 @@
         purCompanyLogo(nm);
       });
       tile.appendChild(lb);
+      var dl = el('span', 'co-del', '\u2715');
+      dl.setAttribute('role', 'button');
+      dl.setAttribute('tabindex', '0');
+      dl.title = T('coDel');
+      dl.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        deleteCompany(nm);
+      });
+      tile.appendChild(dl);
       tile.addEventListener('click', function () { openPurCo(nm); });
       host.appendChild(tile);
     });
@@ -10984,6 +11031,15 @@
         pkgCompanyLogo(nm);
       });
       tile.appendChild(lb);
+      var dl = el('span', 'co-del', '\u2715');
+      dl.setAttribute('role', 'button');
+      dl.setAttribute('tabindex', '0');
+      dl.title = T('coDel');
+      dl.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        deleteCompany(nm);
+      });
+      tile.appendChild(dl);
       tile.addEventListener('click', function () { openPkgCo(nm); });
       host.appendChild(tile);
     });
