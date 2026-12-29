@@ -700,13 +700,19 @@
   .cp-view-td { width: 56px; text-align: center; }
   .cp-view-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 6px; border-radius: 8px; }
   .cp-view-btn:hover { color: var(--accent); background: rgba(255,255,255,.06); }
-  .rd-table th:nth-child(2), .rd-table td.rd-conn { width: 130px; text-align: start; }
+  .rd-table td.rd-conn { text-align: start; }
   .rd-table th:last-child, .rd-table td:last-child { width: 120px; text-align: center; }
   .rd-table td:last-child .row-actions { justify-content: center; }
   .rd-conn span { font-variant-numeric: tabular-nums; letter-spacing: .4px; }
-  .rd-table { width: 100%; }
-  .rd-table th:first-child, .rd-table td:first-child { width: 300px; max-width: 300px; }
-  .rd-table td.rd-spacer, .rd-table th.rd-spacer { width: auto; padding: 0; border-bottom: 1px solid var(--border-soft); }
+  .rd-table { width: 100%; table-layout: fixed; }
+  .rd-table th:first-child { width: 300px; }
+  .rd-table th:nth-child(2) { width: 130px; }
+  .rd-table th:nth-child(3) { width: 160px; }
+  .rd-table th.rd-spacer { width: auto; }
+  .rd-table th:last-child { width: 120px; }
+  .rd-table td:first-child, .rd-table th:first-child { padding-inline-end: 4px; }
+  .rd-table td.rd-conn, .rd-table th:nth-child(2) { padding-inline-start: 4px; }
+  .rd-table td.rd-spacer, .rd-table th.rd-spacer { padding: 0; border-bottom: 1px solid var(--border-soft); }
   .rd-table th.rd-spacer { background: #171b14; }
   .pkg-det { max-width: 220px; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; color: var(--muted); }
   .pur-locked { background: rgba(255,255,255,.04); color: var(--text-strong); font-weight: 700; cursor: default; }
@@ -2197,7 +2203,7 @@
     </div>
     <div class="modal-body">
       <form id="rdForm" novalidate autocomplete="off">
-        <div class="pur-grid2">
+        <div class="pur-grid3">
           <div class="field">
             <label for="rdEmp"><span data-i18n="rdEmp">الموظف</span> <span class="req">*</span></label>
             <input type="text" id="rdEmp" list="rdEmpList" autocomplete="off">
@@ -2206,6 +2212,13 @@
           <div class="field">
             <label for="rdConn" data-i18n="rdConn">رقم الاتصال</label>
             <input type="text" id="rdConn" dir="ltr">
+          </div>
+          <div class="field">
+            <label for="rdPass" data-i18n="rdPass">الباسوورد</label>
+            <div class="pkg-pass-wrap">
+              <input type="password" id="rdPass" dir="ltr" autocomplete="new-password">
+              <button type="button" class="btn sm cp-eye" data-eye="rdPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
+            </div>
           </div>
         </div>
         <div class="error-msg" id="rdError" role="alert"></div>
@@ -2510,7 +2523,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.134';
+  var BUILD = '2026-12-29.135';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -2656,6 +2669,7 @@
   var cpShown = {};
   var cpPendingPass = '';
   var rdpRecords = [];
+  var rdpShown = {};
   var purchases = [];
   var packages = [];
   var maintenance = [];
@@ -3324,6 +3338,7 @@
     rdEmptyFiltered: ['لا توجد اتصالات مطابقة للبحث.', 'No Connections Match The Search.'],
     rdEmp: ['الموظف', 'Employee'],
     rdConn: ['رقم الاتصال', 'Connection Number'],
+    rdPass: ['الباسوورد', 'Password'],
     rdSubmitAdd: ['إضافة الاتصال', 'Add Connection'],
     rdSubmitSave: ['حفظ التعديلات', 'Save Changes'],
     rdSaved: ['تم حفظ الاتصال.', 'Connection Saved.'],
@@ -10114,11 +10129,12 @@
       id: str(r.id) || genId(),
       createdAt: typeof r.createdAt === 'number' ? r.createdAt : Date.now(),
       emp: emp,
-      conn: conn
+      conn: conn,
+      pass: str(r.pass).trim()
     };
   }
 
-  function rdpHay(d) { return norm([d.emp, d.conn].join(' ')); }
+  function rdpHay(d) { return norm([d.emp, d.conn, d.pass].join(' ')); }
 
   function fillRdpEmployees() {
     var dl = $('rdEmpList');
@@ -10163,7 +10179,7 @@
     table.className = 'rd-table';
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('rdEmp'), T('rdConn'), '', T('thActions')].forEach(function (h) {
+    [T('rdEmp'), T('rdConn'), T('rdPass'), '', T('thActions')].forEach(function (h) {
       var th = el('th', h ? null : 'rd-spacer', h);
       if (!h) th.setAttribute('aria-hidden', 'true');
       hr.appendChild(th);
@@ -10183,6 +10199,24 @@
       connSpan.dir = 'ltr';
       tdC.appendChild(connSpan);
       tr.appendChild(tdC);
+      var tdP = document.createElement('td');
+      var pLine = el('div', 'pkg-cred-p');
+      var passShown = !!rdpShown[d.id];
+      var passVal = str(d.pass).trim();
+      pLine.appendChild(el('span', 'pkg-pass', passVal ? (passShown ? passVal : '\u2022\u2022\u2022\u2022\u2022\u2022') : '\u2014'));
+      if (passVal) {
+        var pEye = el('button', 'pkg-eye-btn', passShown ? '\ud83d\ude48' : '\ud83d\udc41');
+        pEye.type = 'button';
+        pEye.title = T(passShown ? 'pkgHide' : 'pkgShow');
+        pEye.setAttribute('aria-label', T(passShown ? 'pkgHide' : 'pkgShow'));
+        pEye.addEventListener('click', function () {
+          rdpShown[d.id] = !rdpShown[d.id];
+          renderRdp();
+        });
+        pLine.appendChild(pEye);
+      }
+      tdP.appendChild(pLine);
+      tr.appendChild(tdP);
       var tdSp = document.createElement('td');
       tdSp.className = 'rd-spacer';
       tdSp.setAttribute('aria-hidden', 'true');
@@ -10211,7 +10245,8 @@
 
   function resetRdpForm() {
     editingRdpId = null;
-    ['rdEmp', 'rdConn'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+    ['rdEmp', 'rdConn', 'rdPass'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+    if ($('rdPass')) $('rdPass').type = 'password';
     if ($('rdError')) $('rdError').textContent = '';
     if ($('rdFormTitle')) $('rdFormTitle').textContent = T('rdFormAdd');
     if ($('rdSubmit')) $('rdSubmit').textContent = T('rdSubmitAdd');
@@ -10225,6 +10260,8 @@
     editingRdpId = id;
     $('rdEmp').value = d.emp || '';
     $('rdConn').value = d.conn || '';
+    $('rdPass').value = d.pass || '';
+    if ($('rdPass')) $('rdPass').type = 'password';
     $('rdError').textContent = '';
     $('rdFormTitle').textContent = T('rdFormEdit');
     $('rdSubmit').textContent = T('rdSubmitSave');
@@ -10236,7 +10273,7 @@
     if (e) e.preventDefault();
     var emp = $('rdEmp').value.trim();
     if (!emp) { $('rdError').textContent = T('errRdEmp'); $('rdEmp').focus(); return; }
-    var data = { emp: emp, conn: $('rdConn').value.trim() };
+    var data = { emp: emp, conn: $('rdConn').value.trim(), pass: $('rdPass').value.trim() };
     if (editingRdpId) {
       for (var i = 0; i < rdpRecords.length; i++) {
         if (rdpRecords[i].id === editingRdpId) {
