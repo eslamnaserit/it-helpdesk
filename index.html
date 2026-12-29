@@ -812,7 +812,7 @@
   <form class="auth-card" id="loginForm" novalidate>
     <h1 data-i18n="appTitle">ESLAM IT</h1>
     <p class="auth-sub" data-i18n="loginSub">سجّل الدخول لتبقى بياناتك في السحابة وتظهر على أي جهاز.</p>
-    <label class="auth-label" for="loginEmail" data-i18n="loginEmail">البريد الإلكتروني</label>
+    <label class="auth-label" for="loginEmail" data-i18n="loginEmail">اسم المستخدم أو البريد الإلكتروني</label>
     <input class="auth-input" id="loginEmail" type="email" autocomplete="username" dir="ltr" spellcheck="false">
     <label class="auth-label" for="loginPass" data-i18n="loginPass">كلمة المرور</label>
     <input class="auth-input" id="loginPass" type="password" autocomplete="current-password" dir="ltr">
@@ -2555,7 +2555,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.140';
+  var BUILD = '2026-12-29.141';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3246,7 +3246,7 @@
     loadFail: ['تعذّر تحميل البيانات من السحابة: {m}', 'Could Not Load Your Data From The Cloud: {m}'],
     fbInitFail: ['تعذّر تشغيل الاتصال بالسحابة: {m}', 'Could Not Start The Cloud Connection: {m}'],
     loginSub: ['سجّل الدخول لتبقى بياناتك في السحابة وتظهر على أي جهاز.', 'Sign In So Your Data Lives In The Cloud And Shows Up On Any Device.'],
-    loginEmail: ['البريد الإلكتروني', 'Email'],
+    loginEmail: ['اسم المستخدم أو البريد الإلكتروني', 'Username Or Email'],
     loginPass: ['كلمة المرور', 'Password'],
     loginBtn: ['دخول', 'Sign In'],
     loginForgot: ['نسيت كلمة المرور؟', 'Forgot Password?'],
@@ -13828,10 +13828,10 @@
       settled = true;
       var sess = (res && res.data) ? res.data.session : null;
       if (sess && sess.user) startSession(sess.user);
-      else enterPublicDemo();
+      else showScreen('login');
     }).catch(function () {
       settled = true;
-      enterPublicDemo();
+      showScreen('login');
     });
     sb.auth.onAuthStateChange(function (evt, sess) {
       if (evt === 'SIGNED_IN' && sess && sess.user) {
