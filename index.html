@@ -673,6 +673,20 @@
   .pur-credit { color: var(--green) !important; font-weight: 700; }
   .pur-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
   .pur-grid3 .field { margin: 0; }
+  /* ===== الباقات ===== */
+  input[type=password] { font: inherit; font-size: 15px; color: var(--text); background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; width: 100%; }
+  input[type=password]::placeholder { color: #7f897a; }
+  .pkg-pass-wrap { display: flex; gap: 8px; align-items: center; }
+  .pkg-pass-wrap input { flex: 1 1 auto; min-width: 0; }
+  .pkg-pass-wrap .pkg-eye { flex: 0 0 auto; padding: 7px 11px; line-height: 1; }
+  .pkg-cred { display: flex; flex-direction: column; gap: 2px; }
+  .pkg-cred-u { font-size: 12.5px; }
+  .pkg-cred-p { display: flex; align-items: center; gap: 6px; direction: ltr; justify-content: flex-start; }
+  html[dir="rtl"] .pkg-cred-p { justify-content: flex-end; }
+  .pkg-pass { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); letter-spacing: .5px; }
+  .pkg-eye-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 2px; line-height: 1; }
+  .pkg-eye-btn:hover { color: var(--accent); }
+  .pkg-det { max-width: 220px; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; color: var(--muted); }
   .pur-locked { background: rgba(255,255,255,.04); color: var(--text-strong); font-weight: 700; cursor: default; }
   .pur-locked.neg { color: #ff6b6b; }
   @media (max-width: 860px) { .pur-grid3 { grid-template-columns: 1fr; } }
@@ -830,6 +844,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="suppliers" id="tabBtnSuppliers" data-i18n="tabSuppliers">الموردين</button>
       <button type="button" class="tab-btn" role="tab" data-tab="maintenance" id="tabBtnMaintenance" data-i18n="tabMaintenance">الصيانة</button>
       <button type="button" class="tab-btn" role="tab" data-tab="purchases" id="tabBtnPurchases" data-i18n="tabPurchases">المشتريات</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="packages" id="tabBtnPackages" data-i18n="tabPackages">الباقات</button>
       <div class="nav-sep" aria-hidden="true"></div>
       <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
       <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
@@ -1351,6 +1366,112 @@
         <div class="actions">
           <button type="submit" class="btn primary" id="purSubmit" data-i18n="purSubmitAdd">حفظ العهدة</button>
           <button type="button" class="btn" id="purCancel" hidden data-i18n="cancel">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ الباقات (باقات الإنترنت) ============ -->
+  <section class="tab-panel" id="panelPackages" role="tabpanel" hidden>
+    <div class="card" id="pkgGridCard">
+      <div class="card-head">
+        <h2 data-i18n="tabPackages">الباقات</h2>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="pkgCoAdd" data-i18n="pkgCoAddTitle">+ إضافة شركة</button>
+        </div>
+      </div>
+      <div class="hint" data-i18n="pkgGridHint">اختر الشركة لعرض باقات الإنترنت الخاصة بها.</div>
+      <div class="co-grid" id="pkgGrid"></div>
+    </div>
+
+    <div class="card" id="pkgSumCard">
+      <div class="card-head">
+        <h2 data-i18n="pkgSumTitle">حصر الباقات</h2>
+        <div class="toolbar"><span class="count-line" id="pkgSumCount"></span></div>
+      </div>
+      <div class="hint" data-i18n="pkgSumHint">عدد الباقات وإجمالي السعر لكل شركة، وعدد الباقات التي تتجدد خلال 30 يوم.</div>
+      <div id="pkgSumHost"></div>
+    </div>
+
+    <div class="card" id="pkgCoView" hidden>
+      <div class="card-head">
+        <h2 id="pkgCoTitle">الباقات</h2>
+        <div class="toolbar">
+          <button type="button" class="btn" id="pkgBack" data-i18n="pkgBack">رجوع للشركات</button>
+          <button type="button" class="btn primary" id="pkgAddOpen" data-i18n="pkgAddNew">+ باقة جديدة</button>
+        </div>
+      </div>
+      <div class="field" style="max-width:520px">
+        <label for="pkgSearch" data-i18n="pkgSearch">بحث في الباقات</label>
+        <input type="search" id="pkgSearch" data-i18n-ph="pkgSearchPh" placeholder="ابحث بالباقة أو الموقع أو الرقم...">
+      </div>
+      <div class="count-line" id="pkgCount"></div>
+      <div id="pkgListHost"></div>
+    </div>
+
+    <div class="card" id="pkgCard" hidden>
+      <h2 id="pkgFormTitle" data-i18n="pkgFormAdd">باقة إنترنت جديدة</h2>
+      <form id="pkgForm" novalidate autocomplete="off">
+        <input type="hidden" id="pkgCompany">
+        <div class="pur-grid3">
+          <div class="field">
+            <label for="pkgNumber" data-i18n="pkgNumber">الرقم</label>
+            <input type="text" id="pkgNumber" dir="auto">
+          </div>
+          <div class="field">
+            <label for="pkgName"><span data-i18n="pkgName">الباقة</span> <span class="req">*</span></label>
+            <input type="text" id="pkgName">
+          </div>
+          <div class="field">
+            <label for="pkgPrice" data-i18n="pkgPrice">السعر</label>
+            <input type="text" id="pkgPrice" dir="auto">
+          </div>
+          <div class="field">
+            <label for="pkgLocation" data-i18n="pkgLocation">الموقع</label>
+            <input type="text" id="pkgLocation">
+          </div>
+          <div class="field">
+            <label for="pkgRenew" data-i18n="pkgRenew">تاريخ التجديد التلقائي</label>
+            <input type="hidden" id="pkgRenew">
+            <div class="date-seg" data-for="pkgRenew">
+              <input type="text" data-part="d" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="DD">
+              <span class="dsep">/</span>
+              <input type="text" data-part="m" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="MM">
+              <span class="dsep">/</span>
+              <input type="text" data-part="y" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="YYYY">
+            </div>
+          </div>
+          <div class="field">
+            <label for="pkgAppUser" data-i18n="pkgAppUser">يوزرنيم الأبليكيشن</label>
+            <input type="text" id="pkgAppUser" dir="ltr" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="pkgAppPass" data-i18n="pkgAppPass">باسورد الأبليكيشن</label>
+            <div class="pkg-pass-wrap">
+              <input type="password" id="pkgAppPass" dir="ltr" autocomplete="new-password">
+              <button type="button" class="btn sm pkg-eye" data-eye="pkgAppPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pkgWifiUser" data-i18n="pkgWifiUser">يوزرنيم الواي فاي</label>
+            <input type="text" id="pkgWifiUser" dir="ltr" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="pkgWifiPass" data-i18n="pkgWifiPass">باسورد الواي فاي</label>
+            <div class="pkg-pass-wrap">
+              <input type="password" id="pkgWifiPass" dir="ltr" autocomplete="new-password">
+              <button type="button" class="btn sm pkg-eye" data-eye="pkgWifiPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pkgDetails" data-i18n="pkgDetails">تفاصيل</label>
+          <textarea id="pkgDetails" style="min-height:70px"></textarea>
+        </div>
+        <div class="error-msg" id="pkgError" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="pkgSubmit" data-i18n="pkgSubmitAdd">حفظ الباقة</button>
+          <button type="button" class="btn" id="pkgCancel" hidden data-i18n="cancel">إلغاء</button>
         </div>
       </form>
     </div>
@@ -2121,7 +2242,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-28.100';
+  var BUILD = '2026-12-29.101';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -2132,6 +2253,8 @@
   var KEY_SUP = 'it_helpdesk_suppliers_v1';    /* الموردين */
   var KEY_PUR = 'it_helpdesk_purchases_v1';    /* المشتريات (عهد المصروفات) */
   var KEY_PUR_CO = 'it_helpdesk_purcompanies_v1'; /* شركات لوحة المشتريات */
+  var KEY_PKG = 'it_helpdesk_packages_v1';       /* باقات الإنترنت */
+  var KEY_PKG_CO = 'it_helpdesk_pkgcompanies_v1'; /* شركات لوحة الباقات */
   var PUR_CO_DEFAULTS = ['ايكو لايف', 'تكنو اير جات', 'ريفيرا', 'كواركوم الهندسية', 'هامر للاعمال المدنية'];
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
@@ -2248,6 +2371,7 @@
   var stock = [];
   var suppliers = [];
   var purchases = [];
+  var packages = [];
   var maintenance = [];
   var employees = [];
   var customLists = {};
@@ -2897,6 +3021,50 @@
     purThAdv: ['مبلغ العهدة', 'Advance'],
     purThInvoice: ['إجمالي الفاتورة', 'Invoice'],
     purThRemaining: ['الباقي', 'Remaining'],
+    tabPackages: ['الباقات', 'Packages'],
+    pkgGridHint: ['اختر الشركة لعرض باقات الإنترنت الخاصة بها.', 'Pick a company to see its internet packages.'],
+    pkgBack: ['رجوع للشركات', 'Back to companies'],
+    pkgAddNew: ['+ باقة جديدة', '+ New package'],
+    pkgFormAdd: ['باقة إنترنت جديدة', 'New internet package'],
+    pkgFormEdit: ['تعديل الباقة', 'Edit package'],
+    pkgSubmitAdd: ['حفظ الباقة', 'Save package'],
+    pkgSubmitSave: ['حفظ التعديل', 'Save changes'],
+    pkgNumber: ['الرقم', 'Number'],
+    pkgName: ['الباقة', 'Package'],
+    pkgPrice: ['السعر', 'Price'],
+    pkgLocation: ['الموقع', 'Location'],
+    pkgRenew: ['تاريخ التجديد التلقائي', 'Auto-renewal date'],
+    pkgAppUser: ['يوزرنيم الأبليكيشن', 'App username'],
+    pkgAppPass: ['باسورد الأبليكيشن', 'App password'],
+    pkgWifiUser: ['يوزرنيم الواي فاي', 'Wi-Fi username'],
+    pkgWifiPass: ['باسورد الواي فاي', 'Wi-Fi password'],
+    pkgDetails: ['تفاصيل', 'Details'],
+    pkgSearch: ['بحث في الباقات', 'Search packages'],
+    pkgSearchPh: ['ابحث بالباقة أو الموقع أو الرقم...', 'Search by package, location or number...'],
+    pkgCount: ['{shown} من {total} باقة', '{shown} of {total} packages'],
+    pkgCoCount: ['{n} باقة', '{n} packages'],
+    pkgCoNone: ['لا توجد باقات', 'No packages'],
+    pkgEmptyNone: ['لا توجد باقات مسجلة لهذه الشركة بعد.', 'No packages for this company yet.'],
+    pkgEmptyFiltered: ['لا توجد نتائج مطابقة للبحث.', 'No matches for this search.'],
+    pkgSaved: ['تم حفظ الباقة', 'Package saved'],
+    pkgDelAsk: ['هل تريد حذف هذه الباقة؟', 'Delete this package?'],
+    pkgErrName: ['اكتب اسم الباقة.', 'Enter the package name.'],
+    pkgShow: ['إظهار الباسورد', 'Show password'],
+    pkgHide: ['إخفاء الباسورد', 'Hide password'],
+    pkgCredApp: ['الأبليكيشن', 'App'],
+    pkgCredWifi: ['الواي فاي', 'Wi-Fi'],
+    pkgCoAddTitle: ['+ إضافة شركة', '+ Add company'],
+    pkgCoAddSub: ['إضافة كارت شركة جديد إلى الباقات', 'Adds a new company card to packages'],
+    pkgSumTitle: ['حصر الباقات', 'Packages summary'],
+    pkgSumHint: ['عدد الباقات وإجمالي السعر لكل شركة، وعدد الباقات التي تتجدد خلال 30 يوم.', 'Packages count, total price and renewals in the next 30 days for each company.'],
+    pkgSumCompany: ['الشركة', 'Company'],
+    pkgSumN: ['عدد الباقات', 'Packages'],
+    pkgSumPrice: ['إجمالي السعر', 'Total price'],
+    pkgSumNear: ['تتجدد خلال 30 يوم', 'Renews in 30 days'],
+    pkgSumOpen: ['عرض', 'Open'],
+    pkgSumTotal: ['الإجمالي', 'Total'],
+    pkgSumCount: ['{c} شركة — {n} باقة', '{c} companies — {n} packages'],
+    pkgSumEmpty: ['لا توجد باقات مسجلة بعد.', 'No packages yet.'],
     tabMtDash: ['لوحة الصيانات', 'Maintenance dashboard'],
     tabEqDash: ['طباعة عهد الشركات', 'Company custody printing'],
     eqDashSoon: ['هذه الصفحة فارغة مؤقتاً. أخبرني بما تريد وضعه فيها وسأقوم به.', 'This page is intentionally empty for now.'],
@@ -10599,17 +10767,492 @@
     else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
   }
 
+  /* ============================================================
+     الباقات (باقات الإنترنت) — لوحة لكل شركة
+     ============================================================ */
+  var editingPkgId = null;
+  var pkgCo = '';
+  var pkgShown = {};            /* id:app / id:wifi -> إظهار الباسورد */
+
+  function sanitizePackage(p) {
+    if (!p || typeof p !== 'object') return null;
+    var nm = str(p.name).trim();
+    if (!nm) return null;
+    return {
+      id: str(p.id) || genId(),
+      company: str(p.company).trim(),
+      number: str(p.number).trim(),
+      name: nm,
+      price: str(p.price).trim(),
+      location: str(p.location).trim(),
+      renew: str(p.renew).trim(),
+      appUser: str(p.appUser).trim(),
+      appPass: str(p.appPass),
+      wifiUser: str(p.wifiUser).trim(),
+      wifiPass: str(p.wifiPass),
+      details: str(p.details).trim(),
+      createdAt: Number(p.createdAt) || Date.now()
+    };
+  }
+  function pkgCoStore() {
+    var o = readObj(KEY_PKG_CO);
+    if (!o) return null;
+    if (Array.isArray(o.items)) return o;
+    if (Array.isArray(o.names)) {
+      o.items = o.names.map(function (n) { return { id: genId(), name: str(n).trim(), logo: '' }; });
+      delete o.names;
+      return o;
+    }
+    return null;
+  }
+  var pkgCoMemo = null;
+  function pkgCoSeed() {
+    var o = pkgCoStore();
+    if (o) { pkgCoMemo = o; return o; }
+    if (pkgCoMemo) return pkgCoMemo;
+    var made = { items: PUR_CO_DEFAULTS.map(function (n) { return { id: genId(), name: n, logo: '' }; }) };
+    pkgCoMemo = made;
+    writeKey(KEY_PKG_CO, made);
+    return made;
+  }
+  function pkgCoSave(st) { writeKey(KEY_PKG_CO, st); }
+  function pkgCompanies() {
+    var st = pkgCoSeed();
+    var out = [];
+    st.items.forEach(function (it) {
+      var nm = str(it.name).trim();
+      if (nm) out.push({ id: it.id, name: nm, logo: it.logo || '' });
+    });
+    packages.forEach(function (p) {
+      var nm = str(p.company).trim();
+      if (nm && !out.some(function (x) { return x.name === nm; })) out.push({ id: '', name: nm, logo: '' });
+    });
+    return out;
+  }
+  function pkgAddCompany(name, done) {
+    var nm = str(name).trim();
+    if (!nm) return;
+    var st = pkgCoSeed();
+    if (!st.items.some(function (x) { return str(x.name) === nm; })) {
+      st.items.push({ id: genId(), name: nm, logo: '' });
+      pkgCoSave(st);
+    }
+    renderPkgGrid();
+    if (done) done(nm);
+  }
+  function pkgRenameCompany(oldName, newName, logo) {
+    var nm = str(newName).trim();
+    if (!nm) return;
+    var st = pkgCoSeed();
+    var hit = null;
+    st.items.forEach(function (x) { if (str(x.name) === oldName) hit = x; });
+    if (!hit) { hit = { id: genId(), name: oldName, logo: '' }; st.items.push(hit); }
+    hit.name = nm;
+    if (logo !== undefined) hit.logo = logo;
+    pkgCoSave(st);
+    if (oldName !== nm) {
+      var changed = false;
+      packages.forEach(function (p) { if (str(p.company) === oldName) { p.company = nm; changed = true; } });
+      if (changed) writeKey(KEY_PKG, packages);
+      if (pkgCo === oldName) pkgCo = nm;
+    }
+    renderPkgGrid();
+    if (pkgCo) {
+      if ($('pkgCoTitle')) $('pkgCoTitle').textContent = T('tabPackages') + ' — ' + pkgCo;
+      renderPackages();
+    }
+  }
+  function pkgCompanyLogo(name) {
+    var st = pkgCoSeed();
+    var hit = null;
+    st.items.forEach(function (x) { if (str(x.name) === name) hit = x; });
+    if (!hit) { hit = { id: genId(), name: name, logo: '' }; st.items.push(hit); }
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      readDocFile(f, function (res) {
+        if (typeof coCleanLogo === 'function') {
+          coCleanLogo(res.data, function (clean) { pkgRenameCompany(name, name, clean || res.data); });
+        } else {
+          pkgRenameCompany(name, name, res.data);
+        }
+      });
+    });
+    inp.click();
+  }
+  function pkgCompanyDialog() {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var wrap = el('div', 'prof-wrap');
+    var f = el('div', 'field');
+    var lab = document.createElement('label');
+    lab.textContent = T('purCoName');
+    lab.setAttribute('for', 'pkgNewCoInp');
+    f.appendChild(lab);
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.id = 'pkgNewCoInp';
+    f.appendChild(inp);
+    wrap.appendChild(f);
+    var btn = el('button', 'btn primary', T('purCoAdd'));
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      var nm = str(inp.value).trim();
+      if (!nm) { inp.focus(); return; }
+      closeRec();
+      pkgAddCompany(nm, function (name) { openPkgCo(name); });
+    });
+    wrap.appendChild(btn);
+    openRec(T('tabPackages'), T('pkgCoAddTitle'), wrap, null);
+    setTimeout(function () { try { inp.focus(); } catch (e) { /* ignore */ } }, 60);
+  }
+  function renderPkgGrid() {
+    var host = $('pkgGrid');
+    if (!host) return;
+    host.textContent = '';
+    pkgCompanies().forEach(function (co) {
+      var nm = co.name;
+      var rows = packages.filter(function (p) { return str(p.company) === nm; });
+      var tile = el('button', 'co-tile');
+      tile.type = 'button';
+      var box = el('div', 'co-box');
+      if (co.logo) {
+        var lg = document.createElement('img');
+        lg.className = 'co-logo';
+        lg.src = co.logo;
+        lg.alt = nm;
+        box.appendChild(lg);
+      } else if (typeof CO_ICON === 'string') {
+        box.innerHTML = CO_ICON;
+      }
+      tile.appendChild(box);
+      tile.appendChild(el('div', 'co-name', nm));
+      if (rows.length) tile.appendChild(el('div', 'co-sub', T('pkgCoCount', { n: num(rows.length) })));
+      else tile.appendChild(el('div', 'co-sub pur-owed-none', T('pkgCoNone')));
+      var ed = el('span', 'co-edit', '\u270e');
+      ed.setAttribute('role', 'button');
+      ed.setAttribute('tabindex', '0');
+      ed.title = T('purCoRename');
+      ed.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (readOnly()) { readOnlyNotice(); return; }
+        var nn = window.prompt(T('purCoRenameAsk'), nm);
+        if (nn === null) return;
+        pkgRenameCompany(nm, nn);
+      });
+      tile.appendChild(ed);
+      var lb = el('span', 'co-logo-btn', '\ud83d\uddbc');
+      lb.setAttribute('role', 'button');
+      lb.setAttribute('tabindex', '0');
+      lb.title = T('purCoLogo');
+      lb.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (readOnly()) { readOnlyNotice(); return; }
+        pkgCompanyLogo(nm);
+      });
+      tile.appendChild(lb);
+      tile.addEventListener('click', function () { openPkgCo(nm); });
+      host.appendChild(tile);
+    });
+    renderPkgSummary();
+  }
+  function pkgPriceNum(p) { return parseMoney(str(p && p.price)); }
+  function pkgRenewTs(p) {
+    var iso = parseDateInput(str(p && p.renew));
+    if (!iso) return 0;
+    var d = new Date(iso + 'T00:00:00');
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+  }
+  function renderPkgSummary() {
+    var host = $('pkgSumHost');
+    if (!host) return;
+    host.textContent = '';
+    var cos = pkgCompanies();
+    var totalN = 0, totalPrice = 0, now = Date.now();
+    var rows = cos.map(function (co) {
+      var list = packages.filter(function (p) { return str(p.company) === co.name; });
+      var sum = 0, near = 0;
+      list.forEach(function (p) {
+        sum += pkgPriceNum(p);
+        var ts = pkgRenewTs(p);
+        if (ts && ts >= now - 86400000 && ts <= now + 30 * 86400000) near += 1;
+      });
+      sum = Math.round(sum * 100) / 100;
+      totalN += list.length;
+      totalPrice += sum;
+      return { name: co.name, n: list.length, sum: sum, near: near };
+    });
+    if ($('pkgSumCount')) $('pkgSumCount').textContent = T('pkgSumCount', { c: num(cos.length), n: num(totalN) });
+    if (!rows.length) { host.appendChild(el('div', 'empty', T('pkgSumEmpty'))); return; }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('pkgSumCompany'), T('pkgSumN'), T('pkgSumPrice'), T('pkgSumNear'), T('thActions')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.appendChild(tdText(r.name, 'nowrap'));
+      tr.appendChild(tdText(num(r.n), 'nowrap'));
+      tr.appendChild(tdText(fmtMoney(r.sum), 'nowrap'));
+      tr.appendChild(tdText(num(r.near), 'nowrap'));
+      var tdA = document.createElement('td');
+      var b = el('button', 'btn sm', T('pkgSumOpen'));
+      b.type = 'button';
+      b.addEventListener('click', function () { openPkgCo(r.name); });
+      tdA.appendChild(b);
+      tr.appendChild(tdA);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    var tfoot = document.createElement('tfoot');
+    var fr = document.createElement('tr');
+    fr.appendChild(el('th', null, T('pkgSumTotal')));
+    fr.appendChild(el('th', null, num(totalN)));
+    fr.appendChild(el('th', null, fmtMoney(Math.round(totalPrice * 100) / 100)));
+    fr.appendChild(el('th', null, ''));
+    fr.appendChild(el('th', null, ''));
+    tfoot.appendChild(fr);
+    table.appendChild(tfoot);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+  }
+  function openPkgCo(name) {
+    pkgCo = name;
+    if ($('pkgGridCard')) $('pkgGridCard').hidden = true;
+    if ($('pkgSumCard')) $('pkgSumCard').hidden = true;
+    if ($('pkgCoView')) $('pkgCoView').hidden = false;
+    if ($('pkgCoTitle')) $('pkgCoTitle').textContent = T('tabPackages') + ' — ' + name;
+    if ($('pkgSearch')) $('pkgSearch').value = '';
+    renderPackages();
+  }
+  function pkgBackToGrid() {
+    pkgCo = '';
+    resetPkgForm();
+    setPkgFormOpen(false);
+    if ($('pkgCoView')) $('pkgCoView').hidden = true;
+    if ($('pkgGridCard')) $('pkgGridCard').hidden = false;
+    if ($('pkgSumCard')) $('pkgSumCard').hidden = false;
+    renderPkgGrid();
+  }
+  function setPkgFormOpen(open) {
+    var card = $('pkgCard');
+    if (!card) return;
+    card.hidden = !open;
+    if ($('pkgAddOpen')) $('pkgAddOpen').hidden = !!open;
+    if (open) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
+    }
+  }
+  function pkgPassPaint() {
+    [].forEach.call(document.querySelectorAll('.pkg-eye'), function (b) {
+      var inp = $(b.getAttribute('data-eye'));
+      if (!inp) return;
+      var shown = inp.type === 'text';
+      b.setAttribute('data-i18n-title', shown ? 'pkgHide' : 'pkgShow');
+      b.title = T(shown ? 'pkgHide' : 'pkgShow');
+    });
+  }
+  function resetPkgForm() {
+    editingPkgId = null;
+    ['pkgNumber', 'pkgName', 'pkgPrice', 'pkgLocation', 'pkgAppUser', 'pkgAppPass', 'pkgWifiUser', 'pkgWifiPass', 'pkgDetails'].forEach(function (id) {
+      if ($(id)) $(id).value = '';
+    });
+    ['pkgAppPass', 'pkgWifiPass'].forEach(function (id) { if ($(id)) $(id).type = 'password'; });
+    pkgPassPaint();
+    if ($('pkgCompany')) $('pkgCompany').value = pkgCo || '';
+    if ($('pkgRenew')) $('pkgRenew').value = '';
+    dateSegSet('pkgRenew', '');
+    if ($('pkgError')) $('pkgError').textContent = '';
+    if ($('pkgFormTitle')) $('pkgFormTitle').textContent = T('pkgFormAdd');
+    if ($('pkgSubmit')) $('pkgSubmit').textContent = T('pkgSubmitAdd');
+    if ($('pkgCancel')) $('pkgCancel').hidden = true;
+  }
+  function startEditPkg(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var rec = null;
+    for (var i = 0; i < packages.length; i++) if (packages[i].id === id) rec = packages[i];
+    if (!rec) return;
+    editingPkgId = id;
+    pkgCo = str(rec.company) || pkgCo;
+    if ($('pkgCompany')) $('pkgCompany').value = pkgCo;
+    $('pkgNumber').value = rec.number || '';
+    $('pkgName').value = rec.name || '';
+    $('pkgPrice').value = rec.price || '';
+    $('pkgLocation').value = rec.location || '';
+    $('pkgRenew').value = rec.renew || '';
+    dateSegSet('pkgRenew', rec.renew || '');
+    $('pkgAppUser').value = rec.appUser || '';
+    $('pkgAppPass').value = rec.appPass || '';
+    $('pkgWifiUser').value = rec.wifiUser || '';
+    $('pkgWifiPass').value = rec.wifiPass || '';
+    $('pkgDetails').value = rec.details || '';
+    ['pkgAppPass', 'pkgWifiPass'].forEach(function (id2) { if ($(id2)) $(id2).type = 'password'; });
+    pkgPassPaint();
+    $('pkgError').textContent = '';
+    $('pkgFormTitle').textContent = T('pkgFormEdit');
+    $('pkgSubmit').textContent = T('pkgSubmitSave');
+    $('pkgCancel').hidden = false;
+    setPkgFormOpen(true);
+    $('pkgName').focus();
+  }
+  function savePkg(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (e) e.preventDefault();
+    var nm = str($('pkgName').value).trim();
+    if (!nm) { $('pkgError').textContent = T('pkgErrName'); $('pkgName').focus(); return; }
+    var data = {
+      id: editingPkgId || genId(),
+      company: pkgCo || str($('pkgCompany').value).trim(),
+      number: str($('pkgNumber').value).trim(),
+      name: nm,
+      price: str($('pkgPrice').value).trim(),
+      location: str($('pkgLocation').value).trim(),
+      renew: str($('pkgRenew').value).trim(),
+      appUser: str($('pkgAppUser').value).trim(),
+      appPass: str($('pkgAppPass').value),
+      wifiUser: str($('pkgWifiUser').value).trim(),
+      wifiPass: str($('pkgWifiPass').value),
+      details: str($('pkgDetails').value).trim(),
+      createdAt: Date.now()
+    };
+    if (editingPkgId) {
+      for (var i = 0; i < packages.length; i++) {
+        if (packages[i].id === editingPkgId) { data.createdAt = packages[i].createdAt || Date.now(); packages[i] = data; break; }
+      }
+    } else {
+      packages.push(data);
+    }
+    writeKey(KEY_PKG, packages);
+    resetPkgForm();
+    setPkgFormOpen(false);
+    renderPackages();
+    renderPkgGrid();
+    flashNotice('pkgCount', T('pkgSaved'));
+  }
+  function deletePkg(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (!window.confirm(T('pkgDelAsk'))) return;
+    packages = packages.filter(function (x) { return x.id !== id; });
+    writeKey(KEY_PKG, packages);
+    if (editingPkgId === id) { resetPkgForm(); setPkgFormOpen(false); }
+    renderPackages();
+    renderPkgGrid();
+  }
+  function pkgHay(p) {
+    return norm([p.number, p.name, p.price, p.location, p.renew, p.appUser, p.wifiUser, p.details].join(' '));
+  }
+  function pkgCredCell(user, pass, key) {
+    var td = document.createElement('td');
+    var wrap = el('div', 'pkg-cred');
+    wrap.appendChild(el('div', 'pkg-cred-u', user || '\u2014'));
+    var line = el('div', 'pkg-cred-p');
+    var shown = !!pkgShown[key];
+    line.appendChild(el('span', 'pkg-pass', pass ? (shown ? pass : '\u2022\u2022\u2022\u2022\u2022\u2022') : '\u2014'));
+    if (pass) {
+      var b = el('button', 'pkg-eye-btn', shown ? '\ud83d\ude48' : '\ud83d\udc41');
+      b.type = 'button';
+      b.title = T(shown ? 'pkgHide' : 'pkgShow');
+      b.addEventListener('click', function () {
+        pkgShown[key] = !pkgShown[key];
+        renderPackages();
+      });
+      line.appendChild(b);
+    }
+    wrap.appendChild(line);
+    td.appendChild(wrap);
+    return td;
+  }
+  function renderPackagesTab() {
+    if (!pkgCo) {
+      if ($('pkgGridCard')) $('pkgGridCard').hidden = false;
+      if ($('pkgSumCard')) $('pkgSumCard').hidden = false;
+      if ($('pkgCoView')) $('pkgCoView').hidden = true;
+      if ($('pkgCard')) $('pkgCard').hidden = true;
+      renderPkgGrid();
+      return;
+    }
+    if ($('pkgGridCard')) $('pkgGridCard').hidden = true;
+    if ($('pkgCoView')) $('pkgCoView').hidden = false;
+    if ($('pkgCoTitle')) $('pkgCoTitle').textContent = T('tabPackages') + ' — ' + pkgCo;
+    if ($('pkgCompany')) $('pkgCompany').value = pkgCo;
+    renderPackages();
+  }
+  function renderPackages() {
+    var box = $('pkgSearch');
+    if (!box) return;
+    var ws = words(norm(box.value).trim());
+    var all = packages.filter(function (p) { return !pkgCo || str(p.company) === pkgCo; });
+    var list = all.filter(function (p) { return !ws.length || allWordsIn(pkgHay(p), ws); });
+    list.sort(function (a, b) {
+      var da = str(a.renew), db = str(b.renew);
+      if (da === db) return (a.createdAt || 0) - (b.createdAt || 0);
+      if (!da) return 1;
+      if (!db) return -1;
+      return da < db ? -1 : 1;
+    });
+    if ($('pkgCount')) $('pkgCount').textContent = T('pkgCount', { shown: num(list.length), total: num(all.length) });
+    var host = $('pkgListHost');
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', all.length ? T('pkgEmptyFiltered') : T('pkgEmptyNone')));
+      return;
+    }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('pkgNumber'), T('pkgName'), T('pkgPrice'), T('pkgLocation'), T('pkgRenew'), T('pkgCredApp'), T('pkgCredWifi'), T('pkgDetails'), T('thActions')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    list.forEach(function (p) {
+      var tr = document.createElement('tr');
+      tr.appendChild(tdText(p.number || '\u2014', 'nowrap'));
+      tr.appendChild(tdText(p.name, 'nowrap'));
+      tr.appendChild(tdText(p.price || '\u2014', 'nowrap'));
+      tr.appendChild(tdText(p.location || '\u2014'));
+      tr.appendChild(tdText(p.renew ? fmtDate(p.renew) : '\u2014', 'nowrap'));
+      tr.appendChild(pkgCredCell(p.appUser, p.appPass, p.id + ':app'));
+      tr.appendChild(pkgCredCell(p.wifiUser, p.wifiPass, p.id + ':wifi'));
+      var tdD = document.createElement('td');
+      tdD.className = 'pkg-det';
+      tdD.textContent = p.details || '\u2014';
+      tr.appendChild(tdD);
+      var tdAct = document.createElement('td');
+      var acts = el('div', 'row-actions');
+      acts.appendChild(actMenuBtn([
+        { label: T('actEdit'), onSelect: function () { startEditPkg(p.id); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deletePkg(p.id); } }
+      ]));
+      tdAct.appendChild(acts);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+  }
+
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
-    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
+    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
-    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
+    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -10706,6 +11349,7 @@
     if (activeTab === 'suppliers') renderSuppliers();
     if (activeTab === 'maintenance') renderMaintenance();
     if (activeTab === 'purchases') renderPurchasesTab();
+    if (activeTab === 'packages') renderPackagesTab();
     if (activeTab === 'mtdash') renderMtDash();
     if (activeTab === 'eqdash') { renderCoGrid(); renderCoArchive(); }
   }
@@ -10718,6 +11362,7 @@
     renderSuppliers();
     renderMaintenance();
     renderPurchasesTab();
+    renderPackagesTab();
     renderMtDash();
     renderEmployees();
     renderMonthReport();
@@ -10888,6 +11533,8 @@
     suppliers = readKey(KEY_SUP).map(sanitizeSupplier).filter(Boolean);
     purchases = readKey(KEY_PUR).map(sanitizePurchase).filter(Boolean);
     try { purCoSeed(); } catch (e) { /* ignore */ }
+    packages = readKey(KEY_PKG).map(sanitizePackage).filter(Boolean);
+    try { pkgCoSeed(); } catch (e) { /* ignore */ }
     maintenance = readKey(KEY_MT).map(sanitizeMaint).filter(Boolean);
     reconcileLinkedChildren();
     tickets = readKey(KEY_T).map(sanitizeTicket).filter(Boolean);
@@ -11144,6 +11791,27 @@
     });
     $('purSearch').addEventListener('input', renderPurchases);
     $('purAdvAmount').addEventListener('input', purRecalc);
+
+    /* الباقات */
+    $('pkgForm').addEventListener('submit', savePkg);
+    $('pkgAddOpen').addEventListener('click', function () {
+      if (readOnly()) { readOnlyNotice(); return; }
+      resetPkgForm();
+      setPkgFormOpen(true);
+      $('pkgName').focus();
+    });
+    $('pkgCoAdd').addEventListener('click', pkgCompanyDialog);
+    $('pkgBack').addEventListener('click', pkgBackToGrid);
+    $('pkgCancel').addEventListener('click', function () { resetPkgForm(); setPkgFormOpen(false); });
+    $('pkgSearch').addEventListener('input', renderPackages);
+    [].forEach.call(document.querySelectorAll('.pkg-eye'), function (b) {
+      b.addEventListener('click', function () {
+        var inp = $(b.getAttribute('data-eye'));
+        if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        pkgPassPaint();
+      });
+    });
     $('supForm').addEventListener('submit', saveSup);
     $('supCancel').addEventListener('click', function () { resetSupForm(); setSupFormOpen(false); });
     $('supAddOpen').addEventListener('click', function () {
