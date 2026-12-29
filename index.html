@@ -1177,7 +1177,6 @@
       <div class="card-head">
         <h2 data-i18n="cpListTitle">سجلات C-Panel</h2>
         <div class="toolbar">
-          <button type="button" class="btn sm" id="cpLockBtn"></button>
           <button type="button" class="btn primary" id="cpAddOpen" data-i18n="cpAddOpen">+ إضافة سجل</button>
         </div>
       </div>
@@ -2158,29 +2157,6 @@
   </div>
 </div>
 
-<!-- ============ مودال فتح باسووردات C-Panel ============ -->
-<div class="modal-backdrop" id="cpUnlockBackdrop" hidden>
-  <div class="modal" id="cpUnlockModal" role="dialog" aria-modal="true" aria-labelledby="cpUnlockTitle">
-    <div class="modal-head">
-      <h2 id="cpUnlockTitle" data-i18n="cpUnlockTitle">فتح باسووردات C-Panel</h2>
-      <div class="modal-sub" data-i18n="cpUnlockSub">اكتب كلمة مرور الدخول للبرنامج لفتح الباسووردات في هذه الجلسة.</div>
-    </div>
-    <div class="modal-body">
-      <div class="field">
-        <label for="cpUnlockPass" data-i18n="cpUnlockPass">كلمة مرور الدخول</label>
-        <input type="password" id="cpUnlockPass" dir="ltr" autocomplete="current-password">
-      </div>
-      <div class="error-msg" id="cpUnlockError" role="alert"></div>
-      <div class="hint" data-i18n="cpUnlockHint">الباسووردات محفوظة مشفّرة، ومفتاحها بيتبني من كلمة المرور دي في الذاكرة فقط، ومش بيتخزن في أي مكان.</div>
-    </div>
-    <div class="modal-foot">
-      <button type="button" class="btn primary" id="cpUnlockGo" data-i18n="cpUnlockGo">فتح</button>
-      <button type="button" class="btn gold" id="cpUnlockInit" data-i18n="cpUnlockInit" hidden>تفعيل بكلمة المرور دي</button>
-      <button type="button" class="btn" id="cpUnlockCancel" data-i18n="cancel">إلغاء</button>
-    </div>
-  </div>
-</div>
-
 <!-- ============ مودال C-Panel ============ -->
 <div class="modal-backdrop" id="cpBackdrop" hidden>
   <div class="modal" id="cpModal" role="dialog" aria-modal="true" aria-labelledby="cpFormTitle">
@@ -2473,7 +2449,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.126';
+  var BUILD = '2026-12-29.127';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -2488,8 +2464,7 @@
   var KEY_PKG_CO = 'it_helpdesk_pkgcompanies_v1'; /* شركات لوحة الباقات */
   var KEY_IP = 'it_helpdesk_ipdevices_v1';       /* أجهزة بعنوان IP ثابت */
   var KEY_CPANEL = 'it_helpdesk_cpanel_v1';      /* بيانات الدخول للوحات التحكم */
-  var KEY_CPANEL_SALT = 'it_helpdesk_cpanel_salt_v1';   /* ملح التشفير (عام، مش سر) */
-  var KEY_CPANEL_CHECK = 'it_helpdesk_cpanel_check_v1'; /* علامة تحقق مشفّرة لكلمة مرور الدخول */
+  var KEY_CPANEL_SALT = 'it_helpdesk_cpanel_salt_v1'; /* ملح قديم — لترحيل أي قيمة مشفّرة من نسخة سابقة */
   var PUR_CO_DEFAULTS = ['ايكو لايف', 'تكنو اير جات', 'ريفيرا', 'كواركوم الهندسية', 'هامر للاعمال المدنية'];
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
@@ -2617,6 +2592,7 @@
   var ipDevices = [];
   var cpRecords = [];
   var cpShown = {};
+  var cpPendingPass = '';
   var purchases = [];
   var packages = [];
   var maintenance = [];
@@ -3286,21 +3262,6 @@
     cpUser: ['اليوزرنيم', 'Username'],
     cpPass: ['الباسوورد', 'Password'],
     cpDetails: ['تفاصيل', 'Details'],
-    cpLockOpen: ['الباسووردات مفتوحة', 'Passwords Unlocked'],
-    cpLockOpenTitle: ['اضغط لقفل الباسووردات في هذه الجلسة', 'Click To Lock The Passwords For This Session'],
-    cpLockLocked: ['الباسووردات مقفولة', 'Passwords Locked'],
-    cpLockLockedTitle: ['اضغط لفتح الباسووردات بكلمة مرور الدخول', 'Click To Unlock With Your Login Password'],
-    cpUnlockTitle: ['فتح باسووردات C-Panel', 'Unlock C-Panel Passwords'],
-    cpUnlockSub: ['اكتب كلمة مرور الدخول للبرنامج لفتح الباسووردات في هذه الجلسة.', 'Enter Your Login Password To Unlock The Passwords For This Session.'],
-    cpUnlockPass: ['كلمة مرور الدخول', 'Login Password'],
-    cpUnlockHint: ['الباسووردات محفوظة مشفّرة، والمفتاح بيتكوّن من كلمة المرور دي في الذاكرة فقط، ومش بيتخزن في أي مكان. لو غيّرت كلمة مرور الدخول، الباسووردات القديمة مش هتتفتح.', 'Passwords Are Stored Encrypted. The Key Is Built From This Password In Memory Only And Is Never Stored. If You Change Your Login Password, The Old Passwords Cannot Be Opened.'],
-    cpUnlockGo: ['فتح', 'Unlock'],
-    cpUnlockNoInit: ['الخزنة لسه مش متفعّلة. سجّل الخروج وادخل تاني بكلمة مرورك عشان تتفعّل، أو اضغط «تفعيل بكلمة المرور دي» وتكون هي اللي تفتحها بعد كده.', 'The Vault Is Not Activated Yet. Sign Out And Sign In Again With Your Password, Or Press "Activate With This Password" And That Password Will Open It From Now On.'],
-    cpUnlockInit: ['تفعيل بكلمة المرور دي', 'Activate With This Password'],
-    cpUnlockNeedPass: ['اكتب كلمة مرور الدخول.', 'Enter Your Login Password.'],
-    cpUnlockWrong: ['كلمة المرور غير صحيحة.', 'That Password Is Not Correct.'],
-    cpNeedUnlockFirst: ['افتح الباسووردات بكلمة مرور الدخول الأول قبل الحفظ.', 'Unlock The Passwords With Your Login Password Before Saving.'],
-    cpEncryptFailed: ['تعذر تشفير الباسوورد. حاول مرة أخرى.', 'Could Not Encrypt The Password. Try Again.'],
     cpSubmitAdd: ['إضافة السجل', 'Add Record'],
     cpSubmitSave: ['حفظ التعديلات', 'Save Changes'],
     cpSaved: ['تم حفظ السجل.', 'Record Saved.'],
@@ -9798,155 +9759,42 @@
   var editingCpId = null;
   var cpFormOpener = null;
 
-  /* ---------- تشفير باسووردات C-Panel ----------
-     المفتاح بيتكوّن من كلمة مرور الدخول (PBKDF2) ويفضل في الذاكرة بس،
-     والمخزَّن في السحابة بيبقى نص مشفّر AES-GCM مش باسوورد صريح. */
-  var cpKey = null;        /* CryptoKey في الذاكرة فقط */
-  var cpPlain = {};        /* id -> الباسوورد مفكوك للتsession الحالية */
-  var cpUnlockOpener = null;
-
-  function cpHasCrypto() {
-    return !!(window.crypto && window.crypto.subtle && window.isSecureContext !== false);
-  }
-  function cpB64(buf) {
-    var bytes = new Uint8Array(buf), bin = '';
-    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return window.btoa(bin);
-  }
-  function cpUnb64(str64) {
-    var bin = window.atob(str64), out = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-  function cpEnsureSalt() {
-    var cur = readObj(KEY_CPANEL_SALT);
-    if (cur && str(cur.v).trim()) return str(cur.v).trim();
-    var rnd = new Uint8Array(16);
-    window.crypto.getRandomValues(rnd);
-    var b64 = cpB64(rnd.buffer);
-    writeKey(KEY_CPANEL_SALT, { v: b64 });
-    return b64;
-  }
-  function cpDeriveKey(pass) {
-    if (!cpHasCrypto()) return Promise.reject(new Error('no-crypto'));
-    var saltB64 = cpEnsureSalt();
-    var enc = new TextEncoder();
-    return window.crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
-      return window.crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: cpUnb64(saltB64), iterations: 150000, hash: 'SHA-256' },
-        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    });
-  }
-  function cpEncryptText(txt) {
-    if (!cpKey) return Promise.reject(new Error('locked'));
-    var iv = new Uint8Array(12);
-    window.crypto.getRandomValues(iv);
-    return window.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, cpKey, new TextEncoder().encode(txt)).then(function (ct) {
-      return 'enc1:' + cpB64(iv.buffer) + ':' + cpB64(ct);
-    });
-  }
-  function cpDecryptText(v) {
-    var t = str(v);
-    if (!cpKey || t.indexOf('enc1:') !== 0) return Promise.resolve('');
-    var parts = t.split(':');
-    if (parts.length !== 3) return Promise.resolve('');
-    return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: cpUnb64(parts[1]) }, cpKey, cpUnb64(parts[2]))
-      .then(function (pt) { return new TextDecoder().decode(pt); })
-      .catch(function () { return ''; });
-  }
-  function cpIsEnc(v) { return str(v).indexOf('enc1:') === 0; }
-
-  /* فتح الخزنة بكلمة مرور الدخول */
-  function cpUnlock(pass, allowInit) {
+  /* ترحيل: أي باسوورد C-Panel اتشفّر في نسخة سابقة بيرجع نص عادي عند أول تسجيل دخول */
+  function cpMigrateEncrypted(pass) {
     var p = str(pass);
-    if (!p) return Promise.resolve(false);
-    if (!cpHasCrypto()) return Promise.resolve(false);
-    return cpDeriveKey(p).then(function (key) {
-      cpKey = key;
-      var check = readObj(KEY_CPANEL_CHECK);
-      if (!check || !str(check.v).trim()) {
-        /* أول مرة: الخزنة بتتفعّل بس من تسجيل دخول ناجح، مش من نافذة الفتح */
-        if (!allowInit) { cpKey = null; throw new Error('no-init'); }
-        return cpEncryptText('cpanel-ok').then(function (v) {
-          writeKey(KEY_CPANEL_CHECK, { v: v });
+    if (!p || !window.crypto || !window.crypto.subtle) return Promise.resolve(false);
+    var hasEnc = cpRecords.some(function (r) { return str(r.pass).indexOf('enc1:') === 0; });
+    if (!hasEnc) return Promise.resolve(false);
+    var saltObj = readObj(KEY_CPANEL_SALT);
+    if (!saltObj || !str(saltObj.v).trim()) return Promise.resolve(false);
+    function b64d(t) {
+      var bin = window.atob(t), out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    return window.crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return window.crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64d(str(saltObj.v).trim()), iterations: 150000, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      })
+      .then(function (key) {
+        var jobs = cpRecords.map(function (r) {
+          var v = str(r.pass);
+          if (v.indexOf('enc1:') !== 0) return Promise.resolve();
+          var parts = v.split(':');
+          if (parts.length !== 3) return Promise.resolve();
+          return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(parts[1]) }, key, b64d(parts[2]))
+            .then(function (pt) { r.pass = new TextDecoder().decode(pt); })
+            .catch(function () { /* ignore */ });
+        });
+        return Promise.all(jobs).then(function () {
+          writeKey(KEY_CPANEL, cpRecords);
+          try { renderCpanel(); } catch (e) { /* ignore */ }
           return true;
         });
-      }
-      return cpDecryptText(str(check.v)).then(function (txt) {
-        if (txt === 'cpanel-ok') return true;
-        cpKey = null;
-        return false;
-      });
-    }).then(function (ok) {
-      if (!ok) return false;
-      return cpLoadAll().then(function () { return true; });
-    }).catch(function (err) { cpKey = null; if (err && err.message === 'no-init') throw err; return false; });
-  }
-  /* فك تشفير كل الباسووردات للجلسة + ترحيل أي نص صريح قديم */
-  function cpLoadAll() {
-    cpPlain = {};
-    if (!cpKey) return Promise.resolve();
-    var jobs = cpRecords.map(function (r) {
-      var v = str(r.pass);
-      if (!v) return Promise.resolve();
-      if (cpIsEnc(v)) {
-        return cpDecryptText(v).then(function (txt) { cpPlain[r.id] = txt; });
-      }
-      /* قيمة قديمة نص صريح: بتتشفر وتتكتب */
-      return cpEncryptText(v).then(function (enc) {
-        r.pass = enc;
-        cpPlain[r.id] = v;
-      });
-    });
-    return Promise.all(jobs).then(function () {
-      var changed = cpRecords.some(function (r) { return cpIsEnc(r.pass); });
-      if (changed) writeKey(KEY_CPANEL, cpRecords);
-    });
-  }
-  function cpLocked() { return !cpKey; }
-  function cpPaintLock() {
-    var b = $('cpLockBtn');
-    if (!b) return;
-    var locked = cpLocked();
-    b.textContent = T(locked ? 'cpLockLocked' : 'cpLockOpen');
-    b.title = T(locked ? 'cpLockLockedTitle' : 'cpLockOpenTitle');
-    b.className = 'btn sm' + (locked ? ' gold' : '');
-  }
-  function cpOpenUnlock(opener) {
-    cpUnlockOpener = opener || null;
-    if ($('cpUnlockInit')) $('cpUnlockInit').hidden = true;
-    if ($('cpUnlockPass')) $('cpUnlockPass').value = '';
-    if ($('cpUnlockError')) $('cpUnlockError').textContent = '';
-    openModal('cpUnlockBackdrop', opener || $('cpLockBtn'));
-    if ($('cpUnlockPass')) { try { $('cpUnlockPass').focus(); } catch (e) { /* ignore */ } }
-  }
-  function cpCloseUnlock() { closeModal('cpUnlockBackdrop'); }
-  var cpAttempt = 0;
-  function cpDoUnlock() {
-    var pass = $('cpUnlockPass') ? $('cpUnlockPass').value : '';
-    if (!str(pass)) { $('cpUnlockError').textContent = T('cpUnlockNeedPass'); return; }
-    $('cpUnlockGo').disabled = true;
-    var mine = ++cpAttempt;
-    cpUnlock(pass, false).then(function (ok) {
-      if (mine !== cpAttempt) return;   /* محاولة أقدم: نتيجتها بتتجاهل */
-      $('cpUnlockGo').disabled = false;
-      if (!ok) {
-        $('cpUnlockError').textContent = T('cpUnlockWrong');
-        return;
-      }
-      cpCloseUnlock();
-      cpPaintLock();
-      renderCpanel();
-    }).catch(function (err) {
-      if (mine !== cpAttempt) return;
-      $('cpUnlockGo').disabled = false;
-      if (err && err.message === 'no-init') {
-        $('cpUnlockError').textContent = T('cpUnlockNoInit');
-        if ($('cpUnlockInit')) $('cpUnlockInit').hidden = false;
-      } else {
-        $('cpUnlockError').textContent = T('cpUnlockWrong');
-      }
-    });
+      })
+      .catch(function () { return false; });
   }
 
   function sanitizeCp(r) {
@@ -10028,20 +9876,8 @@
       var tdP = document.createElement('td');
       var line = el('div', 'pkg-cred-p');
       var shown = !!cpShown[d.id];
-      var hasPass = !!str(d.pass);
-      var plain = cpPlain[d.id] || '';
-      if (hasPass && cpLocked()) {
-        line.appendChild(el('span', 'pkg-pass', '\ud83d\udd12'));
-      } else {
-        line.appendChild(el('span', 'pkg-pass', hasPass ? (shown ? plain : '\u2022\u2022\u2022\u2022\u2022\u2022') : '\u2014'));
-      }
-      if (hasPass && cpLocked()) {
-        var lb = el('button', 'pkg-eye-btn', '\ud83d\udd13');
-        lb.type = 'button';
-        lb.title = T('cpUnlockTitle');
-        lb.addEventListener('click', function () { cpOpenUnlock(lb); });
-        line.appendChild(lb);
-      } else if (hasPass) {
+      line.appendChild(el('span', 'pkg-pass', d.pass ? (shown ? d.pass : '\u2022\u2022\u2022\u2022\u2022\u2022') : '\u2014'));
+      if (d.pass) {
         var eb = el('button', 'pkg-eye-btn', shown ? '\ud83d\ude48' : '\ud83d\udc41');
         eb.type = 'button';
         eb.title = T(shown ? 'pkgHide' : 'pkgShow');
@@ -10068,7 +9904,6 @@
     wrap.appendChild(table);
     host.appendChild(wrap);
     fillCpCompanies();
-    cpPaintLock();
   }
 
   function setCpFormOpen(open) {
@@ -10107,7 +9942,7 @@
     $('cpCompany').value = d.company || '';
     $('cpDomain').value = d.domain || '';
     $('cpUser').value = d.user || '';
-    $('cpPass').value = cpPlain[d.id] || '';
+    $('cpPass').value = d.pass || '';
     $('cpDetails').value = d.details || '';
     $('cpPass').type = 'password';
     cpPassPaint();
@@ -10122,17 +9957,11 @@
     if (e) e.preventDefault();
     var company = $('cpCompany').value.trim();
     if (!company) { $('cpError').textContent = T('errCpCompany'); $('cpCompany').focus(); return; }
-    var passPlain = $('cpPass').value;
-    if (str(passPlain) && cpLocked()) {
-      $('cpError').textContent = T('cpNeedUnlockFirst');
-      cpOpenUnlock($('cpSubmit'));
-      return;
-    }
     var data = {
       company: company,
       domain: $('cpDomain').value.trim(),
       user: $('cpUser').value.trim(),
-      pass: '',
+      pass: $('cpPass').value,
       details: $('cpDetails').value.trim()
     };
     if (editingCpId) {
@@ -10149,24 +9978,11 @@
       data.createdAt = Date.now();
       cpRecords.push(data);
     }
-    var newId = data.id;
-    var finish = function () {
-      writeKey(KEY_CPANEL, cpRecords);
-      resetCpForm();
-      setCpFormOpen(false);
-      renderCpanel();
-      flashNotice('cpCount', T('cpSaved'));
-    };
-    if (!str(passPlain)) { finish(); return; }
-    cpEncryptText(passPlain).then(function (enc) {
-      for (var j = 0; j < cpRecords.length; j++) {
-        if (cpRecords[j].id === newId) { cpRecords[j].pass = enc; break; }
-      }
-      cpPlain[newId] = passPlain;
-      finish();
-    }).catch(function () {
-      $('cpError').textContent = T('cpEncryptFailed');
-    });
+    writeKey(KEY_CPANEL, cpRecords);
+    resetCpForm();
+    setCpFormOpen(false);
+    renderCpanel();
+    flashNotice('cpCount', T('cpSaved'));
   }
 
   function deleteCp(id) {
@@ -11780,7 +11596,7 @@
   var recOpener = null;
 
   function anyModalOpen() {
-    return !$('empBackdrop').hidden || !$('itemBackdrop').hidden || !$('impBackdrop').hidden || !$('recBackdrop').hidden || !$('ipBackdrop').hidden || !$('cpBackdrop').hidden || !$('cpUnlockBackdrop').hidden;
+    return !$('empBackdrop').hidden || !$('itemBackdrop').hidden || !$('impBackdrop').hidden || !$('recBackdrop').hidden || !$('ipBackdrop').hidden || !$('cpBackdrop').hidden;
   }
   function openModal(id, opener) {
     modalOpeners[id] = opener || null;
@@ -12713,6 +12529,7 @@
     applyStaticLang();
     loadCustomLists();
     ensureData();
+    if (cpPendingPass) { var cpP = cpPendingPass; cpPendingPass = ''; try { cpMigrateEncrypted(cpP); } catch (e) { /* ignore */ } }
     normalizeStoredDates();
     bindDateSegs();
     initCombos();
@@ -12986,30 +12803,6 @@
           cpPassPaint();
         });
       });
-      $('cpLockBtn').addEventListener('click', function () {
-        if (cpLocked()) cpOpenUnlock($('cpLockBtn'));
-        else { cpKey = null; cpPlain = {}; cpPaintLock(); renderCpanel(); }
-      });
-      $('cpUnlockGo').addEventListener('click', cpDoUnlock);
-      $('cpUnlockInit').addEventListener('click', function () {
-        var pass = $('cpUnlockPass') ? $('cpUnlockPass').value : '';
-        if (!str(pass)) { $('cpUnlockError').textContent = T('cpUnlockNeedPass'); return; }
-        $('cpUnlockInit').disabled = true;
-        cpUnlock(pass, true).then(function (ok) {
-          $('cpUnlockInit').disabled = false;
-          if (!ok) { $('cpUnlockError').textContent = T('cpUnlockWrong'); return; }
-          cpCloseUnlock();
-          cpPaintLock();
-          renderCpanel();
-        }).catch(function () { $('cpUnlockInit').disabled = false; });
-      });
-      $('cpUnlockCancel').addEventListener('click', function () { cpCloseUnlock(); });
-      $('cpUnlockPass').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); cpDoUnlock(); }
-      });
-      $('cpUnlockBackdrop').addEventListener('mousedown', function (e) {
-        if (e.target === $('cpUnlockBackdrop')) cpCloseUnlock();
-      });
     }
     $('supCancel').addEventListener('click', function () { resetSupForm(); setSupFormOpen(false); });
     $('supAddOpen').addEventListener('click', function () {
@@ -13086,13 +12879,11 @@
       var openTr = !$('trBackdrop').hidden;
       var openIp = !$('ipBackdrop').hidden;
       var openCp = !$('cpBackdrop').hidden;
-      var openCpUnlock = !$('cpUnlockBackdrop').hidden;
-      if (!openImp && !openRecM && !openEmp && !openItem && !openTr && !openIp && !openCp && !openCpUnlock) return;
+      if (!openImp && !openRecM && !openEmp && !openItem && !openTr && !openIp && !openCp) return;
       if (e.key === 'Escape' || e.key === 'Esc') {
         if (activeCombo && activeCombo.open) return;
         e.preventDefault();
-        if (openCpUnlock) { cpCloseUnlock(); }
-        else if (openCp) { resetCpForm(); setCpFormOpen(false); }
+        if (openCp) { resetCpForm(); setCpFormOpen(false); }
         else if (openIp) { resetIpForm(); setIpFormOpen(false); }
         else if (openTr) closeModal('trBackdrop');
         else if (openItem) closeModal('itemBackdrop');
@@ -13101,8 +12892,7 @@
         else closeRec();
         return;
       }
-      if (openCpUnlock) trapFocusIn($('cpUnlockModal'), e);
-      else if (openCp) trapFocusIn($('cpModal'), e);
+      if (openCp) trapFocusIn($('cpModal'), e);
       else if (openIp) trapFocusIn($('ipModal'), e);
       else if (openTr) trapFocusIn($('trModal'), e);
       else if (openItem) trapFocusIn($('itemModal'), e);
@@ -13183,7 +12973,7 @@
     sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
       $('loginBtn').disabled = false;
       if (res && res.error) { if (err) err.textContent = loginErrText(res.error); return; }
-      if (res && res.data && res.data.user) { try { cpUnlock(pass, true); } catch (e) { /* ignore */ } startSession(res.data.user); }
+      if (res && res.data && res.data.user) { cpPendingPass = pass; startSession(res.data.user); }
     }).catch(function (e) {
       $('loginBtn').disabled = false;
       if (err) err.textContent = loginErrText(e);
