@@ -675,6 +675,9 @@
   .pur-credit { color: var(--green) !important; font-weight: 700; }
   .pur-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
   .pur-grid3 .field { margin: 0; }
+  .mac-box { display: flex; align-items: center; gap: 3px; direction: ltr; }
+  .mac-box .mac-seg { width: 100%; min-width: 30px; text-align: center; padding: 8px 2px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .mac-box .mac-colon { color: var(--muted); font-weight: 700; }
   /* ===== الباقات ===== */
   input[type=password] { font: inherit; font-size: 15px; color: var(--text); background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; width: 100%; }
   input[type=password]::placeholder { color: #7f897a; }
@@ -2175,8 +2178,20 @@
             <input type="text" id="ipAddr" dir="ltr" placeholder="192.168.1.10">
           </div>
           <div class="field">
-            <label for="ipMac" data-i18n="ipMac">MAC</label>
-            <input type="text" id="ipMac" dir="ltr" placeholder="AA:BB:CC:DD:EE:FF">
+            <label for="ipMac1" data-i18n="ipMac">MAC</label>
+            <div class="mac-box" id="ipMacBox" dir="ltr">
+              <input type="text" class="mac-seg" id="ipMac1" maxlength="2" autocomplete="off" spellcheck="false">
+              <span class="mac-colon">:</span>
+              <input type="text" class="mac-seg" id="ipMac2" maxlength="2" autocomplete="off" spellcheck="false">
+              <span class="mac-colon">:</span>
+              <input type="text" class="mac-seg" id="ipMac3" maxlength="2" autocomplete="off" spellcheck="false">
+              <span class="mac-colon">:</span>
+              <input type="text" class="mac-seg" id="ipMac4" maxlength="2" autocomplete="off" spellcheck="false">
+              <span class="mac-colon">:</span>
+              <input type="text" class="mac-seg" id="ipMac5" maxlength="2" autocomplete="off" spellcheck="false">
+              <span class="mac-colon">:</span>
+              <input type="text" class="mac-seg" id="ipMac6" maxlength="2" autocomplete="off" spellcheck="false">
+            </div>
           </div>
         </div>
         <div class="pur-grid3">
@@ -2362,7 +2377,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.116';
+  var BUILD = '2026-12-29.117';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -9402,6 +9417,52 @@
      ============================================================ */
   var editingIpId = null;
 
+  function ipMacSegs() {
+    var out = [];
+    for (var i = 1; i <= 6; i++) { var n = $('ipMac' + i); if (n) out.push(n); }
+    return out;
+  }
+  function ipMacGet() {
+    var parts = ipMacSegs().map(function (n) { return str(n.value).replace(/[^0-9a-fA-F]/g, '').toUpperCase(); });
+    var out = parts.join(':');
+    while (out.charAt(out.length - 1) === ':') out = out.slice(0, -1);
+    return out;
+  }
+  function ipMacSet(v) {
+    var hex = str(v).replace(/[^0-9a-fA-F]/g, '').toUpperCase().slice(0, 12);
+    ipMacSegs().forEach(function (n, i) { n.value = hex.substr(i * 2, 2); });
+  }
+  function ipMacClear() {
+    ipMacSegs().forEach(function (n) { n.value = ''; });
+  }
+  function wireIpMac() {
+    var segs = ipMacSegs();
+    if (!segs.length) return;
+    segs.forEach(function (seg, idx) {
+      seg.addEventListener('input', function () {
+        var v = str(seg.value).replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+        if (v.length > 2) {
+          var before = segs.slice(0, idx).map(function (n2) { return str(n2.value).replace(/[^0-9a-fA-F]/g, ''); }).join('');
+          var rest = segs.slice(idx + 1).map(function (n2) { return str(n2.value).replace(/[^0-9a-fA-F]/g, ''); }).join('');
+          ipMacSet(before + v + rest);
+          segs[segs.length - 1].focus();
+          return;
+        }
+        seg.value = v;
+        if (v.length === 2 && idx < segs.length - 1) segs[idx + 1].focus();
+      });
+      seg.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace' && !seg.value && idx > 0) { segs[idx - 1].focus(); e.preventDefault(); }
+        else if (e.key === ':' || e.key === '-' || e.key === '.') { e.preventDefault(); if (idx < segs.length - 1) segs[idx + 1].focus(); }
+      });
+      seg.addEventListener('paste', function (e) {
+        var cb = e.clipboardData || window.clipboardData;
+        var t = cb ? cb.getData('text') : '';
+        if (t) { e.preventDefault(); ipMacSet(t); segs[segs.length - 1].focus(); }
+      });
+    });
+  }
+
   function sanitizeIpDevice(r) {
     if (!r || typeof r !== 'object') return null;
     var name = str(r.name).trim();
@@ -9516,9 +9577,10 @@
 
   function resetIpForm() {
     editingIpId = null;
-    ['ipName', 'ipType', 'ipAddr', 'ipMac', 'ipCompany', 'ipLocation', 'ipNotes'].forEach(function (id) {
+    ['ipName', 'ipType', 'ipAddr', 'ipCompany', 'ipLocation', 'ipNotes'].forEach(function (id) {
       if ($(id)) $(id).value = '';
     });
+    ipMacClear();
     if ($('ipError')) $('ipError').textContent = '';
     if ($('ipFormTitle')) $('ipFormTitle').textContent = T('ipFormAdd');
     if ($('ipSubmit')) $('ipSubmit').textContent = T('ipSubmitAdd');
@@ -9533,7 +9595,7 @@
     $('ipName').value = d.name || '';
     $('ipType').value = IP_TYPE_LABEL[str(d.type).trim()] ? str(d.type).trim() : '';
     $('ipAddr').value = d.addr || '';
-    $('ipMac').value = d.mac || '';
+    ipMacSet(d.mac || '');
     $('ipCompany').value = d.company || '';
     $('ipLocation').value = d.location || '';
     $('ipNotes').value = d.notes || '';
@@ -9555,7 +9617,7 @@
       name: name,
       type: $('ipType').value,
       addr: addr,
-      mac: $('ipMac').value.trim(),
+      mac: ipMacGet(),
       company: $('ipCompany').value.trim(),
       location: $('ipLocation').value.trim(),
       notes: $('ipNotes').value.trim()
@@ -12368,6 +12430,7 @@
         setIpFormOpen(true);
       });
       $('ipSearch').addEventListener('input', renderIpDevices);
+      wireIpMac();
       $('ipBackdrop').addEventListener('mousedown', function (e) {
         if (e.target === $('ipBackdrop')) setIpFormOpen(false);
       });
