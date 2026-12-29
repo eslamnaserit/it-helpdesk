@@ -1430,7 +1430,11 @@
             <input type="text" id="pkgPrice" dir="auto">
           </div>
         </div>
-        <div class="pkg-grid2">
+        <div class="pur-grid3">
+          <div class="field">
+            <label for="pkgIsp" data-i18n="pkgIsp">ISP</label>
+            <input type="text" id="pkgIsp" dir="auto">
+          </div>
           <div class="field">
             <label for="pkgLocation" data-i18n="pkgLocation">الموقع</label>
             <input type="text" id="pkgLocation">
@@ -2260,7 +2264,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.103';
+  var BUILD = '2026-12-29.104';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -3050,6 +3054,7 @@
     pkgNumber: ['الرقم', 'Number'],
     pkgName: ['الباقة', 'Package'],
     pkgPrice: ['السعر', 'Price'],
+    pkgIsp: ['ISP', 'ISP'],
     pkgLocation: ['الموقع', 'Location'],
     pkgRenew: ['تاريخ التجديد التلقائي', 'Auto-renewal date'],
     pkgAppUser: ['يوزرنيم الأبليكيشن', 'App username'],
@@ -10807,6 +10812,7 @@
       number: str(p.number).trim(),
       name: nm,
       price: str(p.price).trim(),
+      isp: str(p.isp).trim(),
       location: str(p.location).trim(),
       renew: str(p.renew).trim(),
       appUser: str(p.appUser).trim(),
@@ -11094,7 +11100,7 @@
   }
   function resetPkgForm() {
     editingPkgId = null;
-    ['pkgNumber', 'pkgName', 'pkgPrice', 'pkgLocation', 'pkgAppUser', 'pkgAppPass', 'pkgRouterUser', 'pkgRouterPass', 'pkgWifiUser', 'pkgWifiPass', 'pkgDetails'].forEach(function (id) {
+    ['pkgNumber', 'pkgName', 'pkgPrice', 'pkgIsp', 'pkgLocation', 'pkgAppUser', 'pkgAppPass', 'pkgRouterUser', 'pkgRouterPass', 'pkgWifiUser', 'pkgWifiPass', 'pkgDetails'].forEach(function (id) {
       if ($(id)) $(id).value = '';
     });
     ['pkgAppPass', 'pkgRouterPass', 'pkgWifiPass'].forEach(function (id) { if ($(id)) $(id).type = 'password'; });
@@ -11118,6 +11124,7 @@
     $('pkgNumber').value = rec.number || '';
     $('pkgName').value = rec.name || '';
     $('pkgPrice').value = rec.price || '';
+    $('pkgIsp').value = rec.isp || '';
     $('pkgLocation').value = rec.location || '';
     $('pkgRenew').value = rec.renew || '';
     dateSegSet('pkgRenew', rec.renew || '');
@@ -11148,6 +11155,7 @@
       number: str($('pkgNumber').value).trim(),
       name: nm,
       price: str($('pkgPrice').value).trim(),
+      isp: str($('pkgIsp').value).trim(),
       location: str($('pkgLocation').value).trim(),
       renew: str($('pkgRenew').value).trim(),
       appUser: str($('pkgAppUser').value).trim(),
@@ -11190,6 +11198,7 @@
     addDetailRow(dl, T('pkgNumber'), rec.number, !rec.number);
     addDetailRow(dl, T('pkgName'), rec.name, !rec.name);
     addDetailRow(dl, T('pkgPrice'), rec.price, !rec.price);
+    addDetailRow(dl, T('pkgIsp'), rec.isp, !rec.isp);
     addDetailRow(dl, T('pkgLocation'), rec.location, !rec.location);
     addDetailRow(dl, T('pkgRenew'), rec.renew ? fmtDate(rec.renew) : '', !rec.renew);
     addDetailRow(dl, T('pkgAppUser'), rec.appUser, !rec.appUser);
@@ -11202,7 +11211,7 @@
     openRec(T('tabPackages') + (rec.company ? ' \u2014 ' + rec.company : ''), T('pkgViewTitle'), dl, null);
   }
   function pkgHay(p) {
-    return norm([p.number, p.name, p.price, p.location, p.renew, p.appUser, p.routerUser, p.wifiUser, p.details].join(' '));
+    return norm([p.number, p.name, p.price, p.isp, p.location, p.renew, p.appUser, p.routerUser, p.wifiUser, p.details].join(' '));
   }
   function pkgCredCell(user, pass, key) {
     var td = document.createElement('td');
@@ -11264,7 +11273,7 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('pkgNumber'), T('pkgName'), T('pkgPrice'), T('pkgLocation'), T('pkgRenew'), T('pkgCredApp'), T('pkgCredRouter'), T('pkgCredWifi'), T('pkgDetails'), T('thActions')].forEach(function (h) {
+    [T('pkgNumber'), T('pkgName'), T('pkgPrice'), T('pkgIsp'), T('pkgLocation'), T('pkgRenew'), T('pkgCredApp'), T('pkgCredRouter'), T('pkgCredWifi'), T('pkgDetails'), T('thActions')].forEach(function (h) {
       hr.appendChild(el('th', null, h));
     });
     thead.appendChild(hr);
@@ -11275,6 +11284,7 @@
       tr.appendChild(tdText(p.number || '\u2014', 'nowrap'));
       tr.appendChild(tdText(p.name, 'nowrap'));
       tr.appendChild(tdText(p.price || '\u2014', 'nowrap'));
+      tr.appendChild(tdText(p.isp || '\u2014', 'nowrap'));
       tr.appendChild(tdText(p.location || '\u2014'));
       tr.appendChild(tdText(p.renew ? fmtDate(p.renew) : '\u2014', 'nowrap'));
       tr.appendChild(pkgCredCell(p.appUser, p.appPass, p.id + ':app'));
