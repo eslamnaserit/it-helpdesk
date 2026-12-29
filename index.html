@@ -856,6 +856,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="purchases" id="tabBtnPurchases" data-i18n="tabPurchases">المشتريات</button>
       <button type="button" class="tab-btn" role="tab" data-tab="packages" id="tabBtnPackages" data-i18n="tabPackages">الباقات</button>
       <button type="button" class="tab-btn" role="tab" data-tab="ip" id="tabBtnIp" data-i18n="tabIp">IP</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="cpanel" id="tabBtnCpanel" data-i18n="tabCpanel">C-Panel</button>
       <div class="nav-sep" aria-hidden="true"></div>
       <button type="button" class="tab-btn" role="tab" data-tab="dashboard" id="tabBtnDashboard" data-i18n="tabDashboard">لوحة العهد</button>
       <button type="button" class="tab-btn" role="tab" data-tab="invdash" id="tabBtnInvDashboard" data-i18n="tabInvDashboard">لوحة الحصر</button>
@@ -1165,6 +1166,25 @@
       </div>
       <div class="count-line" id="ipCount"></div>
       <div id="ipListHost"></div>
+    </div>
+  </section>
+
+  <!-- ============ C-Panel ============ -->
+  <section class="tab-panel" id="panelCpanel" role="tabpanel" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="cpListTitle">سجلات C-Panel</h2>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="cpAddOpen" data-i18n="cpAddOpen">+ إضافة سجل</button>
+        </div>
+      </div>
+      <div class="hint" data-i18n="cpHint">سجّل هنا بيانات الدخول للوحات التحكم: الشركة، الدومين، اليوزرنيم، والباسوورد.</div>
+      <div class="field" style="max-width:520px">
+        <label for="cpSearch" data-i18n="cpSearch">بحث في السجلات</label>
+        <input type="search" id="cpSearch" data-i18n-ph="cpSearchPh" placeholder="ابحث بالشركة أو الدومين أو اليوزرنيم...">
+      </div>
+      <div class="count-line" id="cpCount"></div>
+      <div id="cpListHost"></div>
     </div>
   </section>
 
@@ -2135,6 +2155,55 @@
   </div>
 </div>
 
+<!-- ============ مودال C-Panel ============ -->
+<div class="modal-backdrop" id="cpBackdrop" hidden>
+  <div class="modal" id="cpModal" role="dialog" aria-modal="true" aria-labelledby="cpFormTitle">
+    <div class="modal-head">
+      <h2 id="cpFormTitle" data-i18n="cpFormAdd">إضافة سجل جديد</h2>
+      <div class="modal-sub" data-i18n="cpSub">بيانات الدخول للوحة التحكم.</div>
+    </div>
+    <div class="modal-body">
+      <form id="cpForm" novalidate autocomplete="off">
+        <div class="pur-grid3">
+          <div class="field">
+            <label for="cpCompany"><span data-i18n="cCompany">الشركة</span> <span class="req">*</span></label>
+            <input type="text" id="cpCompany" list="cpCompanyList">
+            <datalist id="cpCompanyList"></datalist>
+          </div>
+          <div class="field">
+            <label for="cpDomain" data-i18n="cpDomain">الدومين</label>
+            <input type="text" id="cpDomain" dir="ltr" placeholder="example.com">
+          </div>
+          <div class="field">
+            <label for="cpUser" data-i18n="cpUser">اليوزرنيم</label>
+            <input type="text" id="cpUser" dir="ltr" autocomplete="off">
+          </div>
+        </div>
+        <div class="pur-grid3">
+          <div class="field span3">
+            <label for="cpPass" data-i18n="cpPass">الباسوورد</label>
+            <div class="pkg-pass-wrap">
+              <input type="password" id="cpPass" dir="ltr" autocomplete="new-password">
+              <button type="button" class="btn sm cp-eye" data-eye="cpPass" data-i18n-title="pkgShow" title="إظهار الباسورد">&#128065;</button>
+            </div>
+          </div>
+        </div>
+        <div class="pur-grid3">
+          <div class="field span3">
+            <label for="cpDetails" data-i18n="cpDetails">تفاصيل</label>
+            <textarea id="cpDetails" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="error-msg" id="cpError" role="alert"></div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn primary" id="cpSubmit" data-i18n="cpSubmitAdd">إضافة السجل</button>
+      <button type="button" class="btn" id="cpCancel" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ مودال جهاز IP ============ -->
 <div class="modal-backdrop" id="ipBackdrop" hidden>
   <div class="modal" id="ipModal" role="dialog" aria-modal="true" aria-labelledby="ipFormTitle">
@@ -2378,7 +2447,7 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.120';
+  var BUILD = '2026-12-29.122';
   var BUILD_AT = '2026-12-28 17:48';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
@@ -2392,6 +2461,7 @@
   var KEY_PKG = 'it_helpdesk_packages_v1';       /* باقات الإنترنت */
   var KEY_PKG_CO = 'it_helpdesk_pkgcompanies_v1'; /* شركات لوحة الباقات */
   var KEY_IP = 'it_helpdesk_ipdevices_v1';       /* أجهزة بعنوان IP ثابت */
+  var KEY_CPANEL = 'it_helpdesk_cpanel_v1';      /* بيانات الدخول للوحات التحكم */
   var PUR_CO_DEFAULTS = ['ايكو لايف', 'تكنو اير جات', 'ريفيرا', 'كواركوم الهندسية', 'هامر للاعمال المدنية'];
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
@@ -2517,6 +2587,8 @@
   var stock = [];
   var suppliers = [];
   var ipDevices = [];
+  var cpRecords = [];
+  var cpShown = {};
   var purchases = [];
   var packages = [];
   var maintenance = [];
@@ -3170,6 +3242,27 @@
     purThRemaining: ['الباقي', 'Remaining'],
     tabPackages: ['الباقات', 'Packages'],
     tabIp: ['IP', 'IP'],
+    tabCpanel: ['C-Panel', 'C-Panel'],
+    cpFormAdd: ['إضافة سجل جديد', 'Add A Record'],
+    cpFormEdit: ['تعديل السجل', 'Edit Record'],
+    cpSub: ['بيانات الدخول للوحة التحكم.', 'Control Panel Sign-In Details.'],
+    cpListTitle: ['سجلات C-Panel', 'C-Panel Records'],
+    cpAddOpen: ['+ إضافة سجل', '+ Add Record'],
+    cpHint: ['سجّل هنا بيانات الدخول للوحات التحكم: الشركة، الدومين، اليوزرنيم، والباسوورد.', 'Record Control Panel Sign-In Details Here: Company, Domain, Username, And Password.'],
+    cpSearch: ['بحث في السجلات', 'Search Records'],
+    cpSearchPh: ['ابحث بالشركة أو الدومين أو اليوزرنيم...', 'Search By Company, Domain, Or Username...'],
+    cpCount: ['السجلات المعروضة: {shown} من {total}', 'Records Shown: {shown} Of {total}'],
+    cpEmptyNone: ['لا توجد سجلات حتى الآن. اضغط «+ إضافة سجل» لتسجيل أول واحد.', 'No Records Yet. Use "+ Add Record" To Create The First One.'],
+    cpEmptyFiltered: ['لا توجد سجلات مطابقة للبحث.', 'No Records Match The Search.'],
+    cpDomain: ['الدومين', 'Domain'],
+    cpUser: ['اليوزرنيم', 'Username'],
+    cpPass: ['الباسوورد', 'Password'],
+    cpDetails: ['تفاصيل', 'Details'],
+    cpSubmitAdd: ['إضافة السجل', 'Add Record'],
+    cpSubmitSave: ['حفظ التعديلات', 'Save Changes'],
+    cpSaved: ['تم حفظ السجل.', 'Record Saved.'],
+    errCpCompany: ['اكتب اسم الشركة.', 'Enter The Company Name.'],
+    confirmDelCp: ['حذف هذا السجل نهائيًا؟ لا يمكن الرجوع بعد الحذف.', 'Delete This Record Permanently? This Cannot Be Undone.'],
     ipFormAdd: ['إضافة جهاز جديد', 'Add A Device'],
     ipSub: ['بيانات الجهاز وعنوانه الثابت.', 'The Device And Its Static Address.'],
     ipFormEdit: ['تعديل الجهاز', 'Edit Device'],
@@ -9657,6 +9750,209 @@
   }
 
   /* ============================================================
+     C-Panel — بيانات الدخول للوحات التحكم
+     ============================================================ */
+  var editingCpId = null;
+  var cpFormOpener = null;
+
+  function sanitizeCp(r) {
+    if (!r || typeof r !== 'object') return null;
+    var company = str(r.company).trim();
+    var domain = str(r.domain).trim();
+    var user = str(r.user).trim();
+    if (!company && !domain && !user) return null;
+    return {
+      id: str(r.id) || genId(),
+      createdAt: typeof r.createdAt === 'number' ? r.createdAt : Date.now(),
+      company: company,
+      domain: domain,
+      user: user,
+      pass: str(r.pass),
+      details: str(r.details).trim()
+    };
+  }
+
+  function cpHay(d) {
+    return norm([d.company, d.domain, d.user, d.details].join(' '));
+  }
+
+  function fillCpCompanies() {
+    var dl = $('cpCompanyList');
+    if (!dl) return;
+    var seen = {}, out = [];
+    function add(v) {
+      var s2 = str(v).trim();
+      if (!s2) return;
+      var k = norm(s2).trim();
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(s2);
+    }
+    COMPANY_BASE.forEach(add);
+    cpRecords.forEach(function (r) { add(r.company); });
+    ipDevices.forEach(function (d) { add(d.company); });
+    packages.forEach(function (p) { add(p.company); });
+    dl.textContent = '';
+    out.forEach(function (n) {
+      var o = document.createElement('option');
+      o.value = n;
+      dl.appendChild(o);
+    });
+  }
+
+  function renderCpanel() {
+    var box = $('cpSearch');
+    if (!box) return;
+    var ws = words(norm(box.value).trim());
+    var list = cpRecords.filter(function (d) { return !ws.length || allWordsIn(cpHay(d), ws); });
+    list.sort(function (a, b) { return str(a.company).localeCompare(str(b.company), 'ar'); });
+    $('cpCount').textContent = T('cpCount', { shown: num(list.length), total: num(cpRecords.length) });
+    var host = $('cpListHost');
+    host.textContent = '';
+    if (!list.length) {
+      host.appendChild(el('div', 'empty', cpRecords.length ? T('cpEmptyFiltered') : T('cpEmptyNone')));
+      fillCpCompanies();
+      return;
+    }
+    var wrap = el('div', 'table-wrap');
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    [T('cCompany'), T('cpDomain'), T('cpUser'), T('cpPass'), T('cpDetails'), T('thActions')].forEach(function (h) {
+      hr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    list.forEach(function (d) {
+      var tr = document.createElement('tr');
+      var tdCo = document.createElement('td');
+      tdCo.appendChild(el('div', 'emp-name', d.company || '\u2014'));
+      tr.appendChild(tdCo);
+      tr.appendChild(tdText(d.domain || '\u2014', 'nowrap', true));
+      tr.appendChild(tdText(d.user || '\u2014', 'nowrap', true));
+      var tdP = document.createElement('td');
+      var line = el('div', 'pkg-cred-p');
+      var shown = !!cpShown[d.id];
+      line.appendChild(el('span', 'pkg-pass', d.pass ? (shown ? d.pass : '\u2022\u2022\u2022\u2022\u2022\u2022') : '\u2014'));
+      if (d.pass) {
+        var eb = el('button', 'pkg-eye-btn', shown ? '\ud83d\ude48' : '\ud83d\udc41');
+        eb.type = 'button';
+        eb.title = T(shown ? 'pkgHide' : 'pkgShow');
+        eb.addEventListener('click', function () {
+          cpShown[d.id] = !cpShown[d.id];
+          renderCpanel();
+        });
+        line.appendChild(eb);
+      }
+      tdP.appendChild(line);
+      tr.appendChild(tdP);
+      tr.appendChild(tdText(d.details));
+      var tdAct = document.createElement('td');
+      var acts = el('div', 'row-actions');
+      acts.appendChild(actMenuBtn([
+        { label: T('actEdit'), onSelect: function () { startEditCp(d.id); } },
+        { label: T('actDelete'), danger: true, onSelect: function () { deleteCp(d.id); } }
+      ]));
+      tdAct.appendChild(acts);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+    fillCpCompanies();
+  }
+
+  function setCpFormOpen(open) {
+    if (!open) { closeModal('cpBackdrop'); return; }
+    openModal('cpBackdrop', cpFormOpener || $('cpAddOpen'));
+    if ($('cpCompany')) { try { $('cpCompany').focus(); } catch (e) { /* ignore */ } }
+  }
+
+  function resetCpForm() {
+    editingCpId = null;
+    ['cpCompany', 'cpDomain', 'cpUser', 'cpPass', 'cpDetails'].forEach(function (id) {
+      if ($(id)) $(id).value = '';
+    });
+    if ($('cpPass')) $('cpPass').type = 'password';
+    cpPassPaint();
+    if ($('cpError')) $('cpError').textContent = '';
+    if ($('cpFormTitle')) $('cpFormTitle').textContent = T('cpFormAdd');
+    if ($('cpSubmit')) $('cpSubmit').textContent = T('cpSubmitAdd');
+  }
+
+  function cpPassPaint() {
+    [].forEach.call(document.querySelectorAll('.cp-eye'), function (b) {
+      var inp = $(b.getAttribute('data-eye'));
+      if (!inp) return;
+      var shown = inp.type === 'text';
+      b.title = T(shown ? 'pkgHide' : 'pkgShow');
+    });
+  }
+
+  function startEditCp(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var d = null;
+    for (var i = 0; i < cpRecords.length; i++) if (cpRecords[i].id === id) d = cpRecords[i];
+    if (!d) return;
+    editingCpId = id;
+    $('cpCompany').value = d.company || '';
+    $('cpDomain').value = d.domain || '';
+    $('cpUser').value = d.user || '';
+    $('cpPass').value = d.pass || '';
+    $('cpDetails').value = d.details || '';
+    $('cpPass').type = 'password';
+    cpPassPaint();
+    $('cpError').textContent = '';
+    $('cpFormTitle').textContent = T('cpFormEdit');
+    $('cpSubmit').textContent = T('cpSubmitSave');
+    setCpFormOpen(true);
+  }
+
+  function saveCp(e) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (e) e.preventDefault();
+    var company = $('cpCompany').value.trim();
+    if (!company) { $('cpError').textContent = T('errCpCompany'); $('cpCompany').focus(); return; }
+    var data = {
+      company: company,
+      domain: $('cpDomain').value.trim(),
+      user: $('cpUser').value.trim(),
+      pass: $('cpPass').value,
+      details: $('cpDetails').value.trim()
+    };
+    if (editingCpId) {
+      for (var i = 0; i < cpRecords.length; i++) {
+        if (cpRecords[i].id === editingCpId) {
+          data.id = cpRecords[i].id;
+          data.createdAt = cpRecords[i].createdAt || Date.now();
+          cpRecords[i] = data;
+          break;
+        }
+      }
+    } else {
+      data.id = genId();
+      data.createdAt = Date.now();
+      cpRecords.push(data);
+    }
+    writeKey(KEY_CPANEL, cpRecords);
+    resetCpForm();
+    setCpFormOpen(false);
+    renderCpanel();
+    flashNotice('cpCount', T('cpSaved'));
+  }
+
+  function deleteCp(id) {
+    if (readOnly()) { readOnlyNotice(); return; }
+    if (!window.confirm(T('confirmDelCp'))) return;
+    cpRecords = cpRecords.filter(function (d) { return d.id !== id; });
+    writeKey(KEY_CPANEL, cpRecords);
+    if (editingCpId === id) { resetCpForm(); setCpFormOpen(false); }
+    renderCpanel();
+  }
+
+  /* ============================================================
      المشتريات (عهد المصروفات) — لوحة لكل شركة
      ============================================================ */
   var editingPurId = null;
@@ -11258,7 +11554,7 @@
   var recOpener = null;
 
   function anyModalOpen() {
-    return !$('empBackdrop').hidden || !$('itemBackdrop').hidden || !$('impBackdrop').hidden || !$('recBackdrop').hidden || !$('ipBackdrop').hidden;
+    return !$('empBackdrop').hidden || !$('itemBackdrop').hidden || !$('impBackdrop').hidden || !$('recBackdrop').hidden || !$('ipBackdrop').hidden || !$('cpBackdrop').hidden;
   }
   function openModal(id, opener) {
     modalOpeners[id] = opener || null;
@@ -11849,16 +12145,16 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'ip', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'ip', 'cpanel', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
-    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', ip: 'panelIp', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
+    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', ip: 'panelIp', cpanel: 'panelCpanel', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
-    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', ip: 'tabBtnIp', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
+    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', ip: 'tabBtnIp', cpanel: 'tabBtnCpanel', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -11957,6 +12253,7 @@
     if (activeTab === 'purchases') renderPurchasesTab();
     if (activeTab === 'packages') renderPackagesTab();
     if (activeTab === 'ip') renderIpDevices();
+    if (activeTab === 'cpanel') renderCpanel();
     if (activeTab === 'mtdash') renderMtDash();
     if (activeTab === 'eqdash') { renderCoGrid(); renderCoArchive(); }
   }
@@ -11971,6 +12268,7 @@
     renderPurchasesTab();
     renderPackagesTab();
     renderIpDevices();
+    renderCpanel();
     renderMtDash();
     renderEmployees();
     renderMonthReport();
@@ -11993,6 +12291,7 @@
         stock: stock,
         suppliers: suppliers,
         ip: ipDevices,
+        cpanel: cpRecords,
         maintenance: maintenance,
         lists: customLists,
         docs: empDocs || []
@@ -12145,6 +12444,7 @@
     try { purCoSeed(); } catch (e) { /* ignore */ }
     packages = readKey(KEY_PKG).map(sanitizePackage).filter(Boolean);
     ipDevices = readKey(KEY_IP).map(sanitizeIpDevice).filter(Boolean);
+    cpRecords = readKey(KEY_CPANEL).map(sanitizeCp).filter(Boolean);
     try { pkgCoSeed(); } catch (e) { /* ignore */ }
     maintenance = readKey(KEY_MT).map(sanitizeMaint).filter(Boolean);
     reconcileLinkedChildren();
@@ -12439,6 +12739,28 @@
         if (e.target === $('ipBackdrop')) setIpFormOpen(false);
       });
     }
+    if ($('cpForm')) {
+      $('cpForm').addEventListener('submit', saveCp);
+      $('cpSubmit').addEventListener('click', function () { saveCp(); });
+      $('cpCancel').addEventListener('click', function () { resetCpForm(); setCpFormOpen(false); });
+      $('cpAddOpen').addEventListener('click', function () {
+        cpFormOpener = $('cpAddOpen');
+        resetCpForm();
+        setCpFormOpen(true);
+      });
+      $('cpSearch').addEventListener('input', renderCpanel);
+      $('cpBackdrop').addEventListener('mousedown', function (e) {
+        if (e.target === $('cpBackdrop')) setCpFormOpen(false);
+      });
+      [].forEach.call(document.querySelectorAll('.cp-eye'), function (b) {
+        b.addEventListener('click', function () {
+          var inp = $(b.getAttribute('data-eye'));
+          if (!inp) return;
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+          cpPassPaint();
+        });
+      });
+    }
     $('supCancel').addEventListener('click', function () { resetSupForm(); setSupFormOpen(false); });
     $('supAddOpen').addEventListener('click', function () {
       resetSupForm();
@@ -12513,11 +12835,13 @@
       var openItem = !$('itemBackdrop').hidden;
       var openTr = !$('trBackdrop').hidden;
       var openIp = !$('ipBackdrop').hidden;
-      if (!openImp && !openRecM && !openEmp && !openItem && !openTr && !openIp) return;
+      var openCp = !$('cpBackdrop').hidden;
+      if (!openImp && !openRecM && !openEmp && !openItem && !openTr && !openIp && !openCp) return;
       if (e.key === 'Escape' || e.key === 'Esc') {
         if (activeCombo && activeCombo.open) return;
         e.preventDefault();
-        if (openIp) { resetIpForm(); setIpFormOpen(false); }
+        if (openCp) { resetCpForm(); setCpFormOpen(false); }
+        else if (openIp) { resetIpForm(); setIpFormOpen(false); }
         else if (openTr) closeModal('trBackdrop');
         else if (openItem) closeModal('itemBackdrop');
         else if (openEmp) closeModal('empBackdrop');
@@ -12525,7 +12849,8 @@
         else closeRec();
         return;
       }
-      if (openIp) trapFocusIn($('ipModal'), e);
+      if (openCp) trapFocusIn($('cpModal'), e);
+      else if (openIp) trapFocusIn($('ipModal'), e);
       else if (openTr) trapFocusIn($('trModal'), e);
       else if (openItem) trapFocusIn($('itemModal'), e);
       else if (openEmp) trapFocusIn($('empModal'), e);
