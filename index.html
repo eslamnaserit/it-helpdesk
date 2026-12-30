@@ -2637,8 +2637,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.174';
-  var BUILD_AT = '2026-12-30 14:10';
+  var BUILD = '2026-12-30.175';
+  var BUILD_AT = '2026-12-30 14:22';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -4028,6 +4028,7 @@
     mtSaved: ['تم تسجيل الصيانة.', 'Maintenance Saved.'],
     errMtEmp: ['اختر الموظف أولاً.', 'Pick The Employee First.'],
     errMtCompany: ['الشركة مطلوبة: اختر الشركة قبل الحفظ.', 'Company Is Required: Pick It Before Saving.'],
+    errCompanyReq: ['الشركة مطلوبة: اختر الشركة قبل الحفظ.', 'Company Is Required: Pick It Before Saving.'],
     errMtDept: ['القسم مطلوب: اكتب القسم قبل الحفظ.', 'Department Is Required: Enter It Before Saving.'],
     errMtReq: ['الشركة والقسم مطلوبان.', 'Company And Department Are Required.'],
     confirmDelMt: ['تأكيد حذف سجل الصيانة؟', 'Delete This Maintenance Record?'],
@@ -7942,8 +7943,20 @@
     setTimeout(function () { try { $('e_name').focus(); } catch (err) { /* ignore */ } }, 30);
   }
 
+  /* الشركة إجبارية في كل سجل جديد: لا يُحفظ أي بند بلا شركة */
+  function needCompany(id, errId) {
+    var inp = $(id);
+    var v = inp ? str(inp.value).trim() : '';
+    if (v) return true;
+    var box = errId ? $(errId) : null;
+    if (box) { box.textContent = T('errCompanyReq'); box.hidden = false; }
+    else { window.alert(T('errCompanyReq')); }
+    if (inp) { try { inp.focus(); } catch (e) { /* ignore */ } }
+    return false;
+  }
   function saveEmployee() {
     if (readOnly()) { readOnlyNotice(); return; }
+    if (!needCompany('e_company', 'e_companyErr')) return;
     var name = $('e_name').value.trim();
     var empId = $('e_empId').value.trim();
     if (!name) {
@@ -9826,6 +9839,7 @@
   }
   function saveStock(e) {
     if (readOnly()) { readOnlyNotice(); return; }
+    if (!needCompany('i_company', 'i_companyErr')) return;
     if (e) e.preventDefault();
     var prev = editingStockId ? stockRec(editingStockId) : null;
     var data = readInvForm(prev);
@@ -10199,6 +10213,7 @@
   }
   function saveInv(e) {
     if (readOnly()) { readOnlyNotice(); return; }
+    if (!needCompany('i_company', 'i_companyErr')) return;
     if (e) e.preventDefault();
     var prev = null;
     var savedInvRec = null;
@@ -10647,6 +10662,7 @@
   function saveTicket(e) {
     if (readOnly()) { readOnlyNotice(); return; }
     if (e) e.preventDefault();
+    if (!needCompany('fCompany', 'ticketError')) return;
     var user = $('fUser').value.trim();
     var desc = $('fDesc').value.trim();
     if (!user) { $('ticketError').textContent = T('errUser'); $('fUser').focus(); return; }
@@ -10907,6 +10923,7 @@
 
   function saveSup(e) {
     if (readOnly()) { readOnlyNotice(); return; }
+    if (!needCompany('supCompany', 'supCompanyErr')) return;
     if (e) e.preventDefault();
     var name = $('supName').value.trim();
     if (!name) { $('supError').textContent = T('errSupName'); $('supName').focus(); return; }
@@ -11144,6 +11161,7 @@
 
   function saveIp(e) {
     if (readOnly()) { readOnlyNotice(); return; }
+    if (!needCompany('ipCompany', 'ipCompanyErr')) return;
     if (e) e.preventDefault();
     var name = $('ipName').value.trim();
     if (!name) { $('ipError').textContent = T('errIpName'); $('ipName').focus(); return; }
@@ -11957,6 +11975,7 @@
 
   function saveRdp(e) {
     if (readOnly()) { readOnlyNotice(); return; }
+    if (!needCompany('rdCompany', 'rdCompanyErr')) return;
     if (e) e.preventDefault();
     var emp = $('rdEmp').value.trim();
     if (!emp) { $('rdError').textContent = T('errRdEmp'); $('rdEmp').focus(); return; }
@@ -12383,6 +12402,7 @@
   }
   function savePur(e) {
     if (readOnly()) { readOnlyNotice(); return; }
+    if (!str(purCo).trim() && !needCompany('purCompany', 'purCompanyErr')) return;
     if (e) e.preventDefault();
     var purpose = str($('purPurpose').value).trim();
     if (!purpose) { $('purError').textContent = T('purErrPurpose'); $('purPurpose').focus(); return; }
