@@ -330,6 +330,14 @@
   tbody tr:last-child td { border-bottom: none; }
   .muted-cell { color: var(--muted); }
   .nowrap { white-space: nowrap; }
+  .co-mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: 10px; margin-top: 6px; }
+  .co-mini { border: 1px solid var(--border-soft); border-radius: 10px; background: var(--card-2); padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; }
+  .co-mini-head { font-weight: 700; font-size: 13.5px; color: var(--gold); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .co-mini-nums { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .co-mini-people { font-size: 11.5px; color: var(--text); line-height: 1.6; }
+  .co-mini-people .acc-row-mail { font-size: 11px; }
+  .co-mini-foot { display: flex; justify-content: flex-end; margin-top: 2px; }
+  .co-mini-foot .btn { padding: 3px 10px; font-size: 12px; }
   .log-when { display: inline-block; min-width: 142px; text-align: right; white-space: nowrap;
     font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; }
   th.log-when-col { width: 150px; }
@@ -2650,8 +2658,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.181';
-  var BUILD_AT = '2026-12-30 14:44';
+  var BUILD = '2026-12-30.182';
+  var BUILD_AT = '2026-12-30 14:40';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -8003,10 +8011,12 @@
     function cnt(arr, nm) {
       return (arr || []).filter(function (r) { return norm(str(r.company)) === norm(nm); }).length;
     }
+    var grid = el('div', 'co-mini-grid');
+    host.appendChild(grid);
     list.forEach(function (co) {
       var nm = str(co.name).trim();
-      var wrap = el('div', 'set-wrap');
-      var head = el('div', 'acc-form-title', nm || '\u2014');
+      var wrap = el('div', 'co-mini');
+      var head = el('div', 'co-mini-head', nm || '\u2014');
       wrap.appendChild(head);
       var tks = (tickets || []).filter(function (t) { return norm(str(t.company)) === norm(nm); });
       var openTk = tks.filter(function (t) { return str(t.status) !== 'resolved'; }).length;
@@ -8021,8 +8031,10 @@
         T('tabIp') + ': ' + num(cnt(ipDevices, nm)),
         T('tabRdp') + ': ' + num(cnt(rdpRecords, nm))
       ];
-      wrap.appendChild(el('div', 'hint', parts.join(' \u00b7 ')));
-      wrap.appendChild(el('div', 'acc-form-label', T('companiesPeople')));
+      var nums = el('div', 'co-mini-nums', parts.join(' \u00b7 '));
+      wrap.appendChild(nums);
+      var pplBox = el('div', 'co-mini-people');
+      wrap.appendChild(pplBox);
       var ppl = (membersList || []).filter(function (m) {
         if (!m) return false;
         if (str(m.role) === 'owner') return false;
@@ -8030,27 +8042,25 @@
         return cos.some(function (c) { return norm(c) === norm(nm); });
       });
       if (!ppl.length) {
-        wrap.appendChild(el('div', 'empty-sm', T('companiesNoPeople')));
+        pplBox.appendChild(el('span', null, T('companiesNoPeople')));
       } else {
-        ppl.forEach(function (m) {
-          var row = el('div', 'acc-add-bar');
-          var left = el('div', 'acc-form-label', (str(m.display_name) || str(m.email) || '\u2014') +
-            (str(m.job_title) ? ' \u2014 ' + str(m.job_title) : ''));
-          left.style.flex = '1 1 auto';
-          row.appendChild(left);
-          var who = el('span', 'badge ' + (str(m.account_type) === 'freelance' ? 'b-maint' : 'b-active'),
-            str(m.username) ? ('@' + str(m.username)) : str(m.email));
+        ppl.forEach(function (m, pi) {
+          var line = el('div', null, (str(m.display_name) || str(m.email) || '\u2014') +
+            (str(m.job_title) ? ' \u2014 ' + str(m.job_title) : '') + ' ');
+          var who = el('span', 'acc-row-mail', str(m.username) ? ('@' + str(m.username)) : str(m.email));
           who.style.direction = 'ltr';
-          row.appendChild(who);
-          if (str(m.account_type) === 'freelance') row.appendChild(el('span', 'badge b-maint', T('companiesFreeTag')));
-          wrap.appendChild(row);
+          line.appendChild(who);
+          if (str(m.account_type) === 'freelance') line.appendChild(el('span', 'acc-row-mail', ' \u00b7 ' + T('companiesFreeTag')));
+          pplBox.appendChild(line);
         });
       }
-      var openBtn = el('button', 'btn primary', T('companiesOpen'));
+      var foot = el('div', 'co-mini-foot');
+      var openBtn = el('button', 'btn', T('companiesOpen'));
       openBtn.type = 'button';
       openBtn.addEventListener('click', function () { openCoForm(co.id); });
-      wrap.appendChild(openBtn);
-      host.appendChild(wrap);
+      foot.appendChild(openBtn);
+      wrap.appendChild(foot);
+      grid.appendChild(wrap);
     });
   }
 
