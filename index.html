@@ -2637,8 +2637,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.176';
-  var BUILD_AT = '2026-12-30 14:16';
+  var BUILD = '2026-12-30.177';
+  var BUILD_AT = '2026-12-30 14:22';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3733,6 +3733,17 @@
     scopeFixHint: ['السجلات اللي اتسجلت قبل ربط الشركات مش بتظهر لحسابات الشركات. اختر الشركة، وبعدين اضغط «ربط» قدام القسم اللي عايز تربطه.', 'Records saved before companies were linked are hidden from company accounts. Pick a company, then press Assign next to the section.'],
     scopeFixCo: ['الشركة التي ستُربط بها السجلات', 'Company To Assign'],
     scopeFixApply: ['ربط', 'Assign'],
+    coRenBtn: ['تغيير اسم شركة في كل السجلات', 'Rename A Company Everywhere'],
+    coRenTitle: ['تغيير اسم شركة', 'Rename Company'],
+    coRenSub: ['أسماء الشركات', 'Company Names'],
+    coRenHint: ['لو نفس الشركة متسجلة باسمين، غيّر الاسم القديم للاسم الصح مرة واحدة: يتعدل في كل السجلات وفي حسابات الموظفين.', 'If One Company Is Stored Under Two Names, Rename The Old One Once: Every Record And Every Account Is Updated.'],
+    coRenFrom: ['الاسم القديم', 'Old Name'],
+    coRenTo: ['الاسم الصحيح', 'Correct Name'],
+    coRenGo: ['تنفيذ التغيير', 'Rename'],
+    coRenAsk: ['هيتغير الاسم في {n} سجل و{ac} حساب. تكمل؟', '{n} Records And {ac} Accounts Will Be Updated. Continue?'],
+    coRenDone: ['تم التغيير: {n} سجل و{ac} حساب بقوا «{to}».', 'Done: {n} Records And {ac} Accounts Now Use "{to}".'],
+    coRenNeed: ['اكتب الاسم الصحيح أولًا.', 'Type The Correct Name First.'],
+    coRenSame: ['الاسمين متطابقين، مفيش حاجة تتغير.', 'Both Names Are The Same.'],
     scopeFixAll: ['ربط الكل', 'Assign All'],
     scopeFixAllDone: ['تم ربط {n} سجل في {k} قسم بشركة {c}.', '{n} Records In {k} Sections Assigned To {c}.'],
     scopeFixAllNone: ['مفيش سجلات ناقصة في أي قسم.', 'No Records Are Missing A Company.'],
@@ -7807,6 +7818,120 @@
     openRec(T('scopeFixSub'), T('scopeFixTitle'), wrap, null);
   }
 
+
+  /* تغيير اسم شركة في كل مكان: السجلات + كروت العهد + الباقات + حسابات الموظفين */
+  function coRenameEverywhere(from, to, memberRows) {
+    var f = norm(from), t = str(to).trim();
+    if (!f || !t) return { records: 0, accounts: 0 };
+    var recs = 0;
+    SCOPE_FIX_KEYS.forEach(function (pair) {
+      var key = pair[0];
+      var src = cloudCache[key];
+      if (!Array.isArray(src)) return;
+      var arr = src.map(function (r) {
+        var o = {};
+        for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) o[k] = r[k];
+        return o;
+      });
+      var changed = false;
+      arr.forEach(function (r) {
+        if (norm(scopeCompanyOf(key, r)) === f && str(r.company).trim()) { r.company = t; changed = true; recs++; }
+      });
+      if (changed) writeKey(key, arr);
+    });
+    try {
+      var docs = Array.isArray(cloudCache[KEY_DOCS]) ? cloudCache[KEY_DOCS] : [];
+      var dch = false;
+      docs = docs.map(function (d) {
+        var o = {};
+        for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k)) o[k] = d[k];
+        if (norm(o.coName) === f) { o.coName = t; dch = true; }
+        return o;
+      });
+      if (dch) writeKey(KEY_DOCS, docs);
+    } catch (e) { /* ignore */ }
+    try {
+      var l = coList().slice();
+      var lch = false;
+      l.forEach(function (x) { if (norm(x.name) === f) { x.name = t; lch = true; } });
+      if (lch) coSaveList(l);
+    } catch (e) { /* ignore */ }
+    try {
+      var st = pkgCoSeed();
+      var items = (st && Array.isArray(st.items)) ? st.items.slice() : [];
+      var pch = false;
+      items.forEach(function (x) { if (norm(x.name) === f) { x.name = t; pch = true; } });
+      if (pch) pkgCoSave({ items: items });
+    } catch (e) { /* ignore */ }
+    var acc = 0;
+    (Array.isArray(memberRows) ? memberRows : []).forEach(function (m) {
+      if (!m || !Array.isArray(m.companies)) return;
+      var has = m.companies.some(function (c) { return norm(c) === f; });
+      if (!has) return;
+      var next = m.companies.map(function (c) { return norm(c) === f ? t : c; });
+      acc++;
+      if (sb) sb.from('app_members').update({ companies: next }).eq('user_id', str(m.user_id)).then(function () {});
+      m.companies = next;
+    });
+    return { records: recs, accounts: acc };
+  }
+  function openCoRename() {
+    if (!isOwnerScope()) { window.alert(T('accNoAdmin')); return; }
+    var wrap = el('div', 'set-wrap');
+    wrap.appendChild(el('div', 'set-note', T('coRenHint')));
+    wrap.appendChild(el('div', 'acc-form-label', T('coRenFrom')));
+    var fromSel = document.createElement('select');
+    fromSel.className = 'auth-input';
+    fromSel.id = 'coRenFrom';
+    fromSel.dir = 'rtl';
+    allCompanyNames().forEach(function (nm) {
+      var op = document.createElement('option');
+      op.value = str(nm);
+      op.textContent = str(nm);
+      fromSel.appendChild(op);
+    });
+    wrap.appendChild(fromSel);
+    wrap.appendChild(el('div', 'acc-form-label', T('coRenTo')));
+    var toInp = document.createElement('input');
+    toInp.type = 'text';
+    toInp.id = 'coRenTo';
+    toInp.className = 'auth-input';
+    toInp.value = '';
+    wrap.appendChild(toInp);
+    var msg = el('div', 'set-note', '');
+    var go = el('button', 'btn primary', T('coRenGo'));
+    go.type = 'button';
+    go.id = 'coRenGo';
+    function runRename() {
+      var from = str(fromSel.value).trim();
+      var to = str(toInp.value).trim();
+      if (!to) { window.alert(T('coRenNeed')); return; }
+      if (norm(from) === norm(to)) { msg.textContent = T('coRenSame'); return; }
+      var recs = 0;
+      SCOPE_FIX_KEYS.forEach(function (pair) {
+        var list = Array.isArray(cloudCache[pair[0]]) ? cloudCache[pair[0]] : [];
+        list.forEach(function (r) { if (norm(scopeCompanyOf(pair[0], r)) === norm(from)) recs++; });
+      });
+      if (!sb) return;
+      msg.textContent = '';
+      sb.from('app_members').select('user_id,companies').eq('workspace_id', WORKSPACE_ID).then(function (r) {
+        var rows = (r && r.data) ? r.data : [];
+        var accs = rows.filter(function (m) {
+          return m && Array.isArray(m.companies) && m.companies.some(function (c) { return norm(c) === norm(from); });
+        }).length;
+        if (!window.confirm(T('coRenAsk', { n: num(recs), ac: num(accs) }))) return;
+        var res = coRenameEverywhere(from, to, rows);
+        ensureData();
+        renderAll();
+        msg.textContent = T('coRenDone', { n: num(res.records), ac: num(res.accounts), to: to });
+      }).catch(function () { msg.textContent = T('accNotReady'); });
+    }
+    go.addEventListener('click', function () { runRename(); });
+    wrap.appendChild(go);
+    wrap.appendChild(msg);
+    openRec(T('coRenSub'), T('coRenTitle'), wrap, null);
+  }
+
   function openSettings() {
     var wrap = el('div', 'set-wrap');
     var moved = 0;
@@ -7849,6 +7974,11 @@
       fixBtn.id = 'btnScopeFix';
       fixBtn.addEventListener('click', function () { openScopeFix(); });
       wrap.appendChild(fixBtn);
+      var renBtn = el('button', 'btn', T('coRenBtn'));
+      renBtn.type = 'button';
+      renBtn.id = 'btnCoRename';
+      renBtn.addEventListener('click', function () { openCoRename(); });
+      wrap.appendChild(renBtn);
       moved++;
     }
     wrap.appendChild(el('div', 'set-note', T('settingsNote')));
