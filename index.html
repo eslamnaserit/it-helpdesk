@@ -330,6 +330,13 @@
   tbody tr:last-child td { border-bottom: none; }
   .muted-cell { color: var(--muted); }
   .nowrap { white-space: nowrap; }
+  .perm-matrix { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 8px; }
+  .perm-row { display: grid; grid-template-columns: 1fr 62px 62px 62px; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 7px; }
+  .perm-row:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .perm-head { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .perm-sec { font-size: 12.5px; }
+  .perm-cell { display: flex; align-items: center; justify-content: center; }
+  .perm-cell input { width: 15px; height: 15px; }
   .co-mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: 10px; margin-top: 6px; }
   .co-mini { border: 1px solid var(--border-soft); border-radius: 10px; background: var(--card-2); padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; }
   .co-mini-head { font-weight: 700; font-size: 13.5px; color: var(--gold); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2658,8 +2665,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.182';
-  var BUILD_AT = '2026-12-30 14:40';
+  var BUILD = '2026-12-30.183';
+  var BUILD_AT = '2026-12-30 14:56';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2815,6 +2822,7 @@
 
   /* ===== حسابات الفريق: المالك يرى كل الشركات، والعضو يرى شركاته فقط ===== */
   var myMember = null;        /* صف الحساب الحالي من جدول app_members */
+  var myPerms = null;         /* صلاحيات الأقسام: { "<مفتاح القسم>": {add,edit,del} } */
   var membersList = [];       /* كل حسابات مساحة العمل (للمالك) */
   var MY_COMPANIES = null;    /* null = كل الشركات */
   var WORKSPACE_ID = '';      /* مساحة العمل التي تُقرأ وتُكتب فيها البيانات */
@@ -2875,17 +2883,41 @@
     if (VIEWER_MODE) return true;
     if (DEMO_MODE) return false;
     if (myMember && str(myMember.role) !== 'owner') {
-      if (myMember.can_add === false && myMember.can_edit === false && myMember.can_delete === false) return true;
+      if (!myPerm('add') && !myPerm('edit') && !myPerm('delete')) return true;
     }
     return false;
   }
-  /* صلاحيات منفصلة: add / edit / delete */
-  function myPerm(kind) {
+  /* أقسام الصلاحيات: كل قسم في الشريط وله مفتاح بياناته */
+  var PERM_SECTIONS = [
+    { tab: 'tickets', key: KEY_T, label: 'tabTickets' },
+    { tab: 'equipment', key: KEY_E, label: 'tabEquipment' },
+    { tab: 'inventory', key: KEY_I, label: 'tabInventory' },
+    { tab: 'stock', key: KEY_ST, label: 'tabStock' },
+    { tab: 'suppliers', key: KEY_SUP, label: 'tabSuppliers' },
+    { tab: 'maintenance', key: KEY_MT, label: 'tabMaintenance' },
+    { tab: 'purchases', key: KEY_PUR, label: 'tabPurchases' },
+    { tab: 'packages', key: KEY_PKG, label: 'tabPackages' },
+    { tab: 'ip', key: KEY_IP, label: 'tabIp' },
+    { tab: 'cpanel', key: KEY_CPANEL, label: 'tabCpanel' },
+    { tab: 'rdp', key: KEY_RDP, label: 'tabRdp' },
+    { tab: 'solutions', key: KEY_S, label: 'tabSolutions' }
+  ];
+  function tabKey(tab) {
+    for (var i = 0; i < PERM_SECTIONS.length; i++) if (PERM_SECTIONS[i].tab === tab) return PERM_SECTIONS[i].key;
+    return '';
+  }
+  /* صلاحية واحدة: kind = add | edit | delete، والقسم افتراضيًا القسم المفتوح */
+  function myPerm(kind, key) {
     if (DEMO_MODE) return true;
     if (!myMember) return true;
     if (str(myMember.role) === 'owner') return true;
-    var v = myMember['can_' + kind];
-    return v !== false;
+    var k = key || tabKey(activeTab);
+    if (!k) return true;
+    if (!myPerms || typeof myPerms !== 'object') return true;
+    var p = myPerms[k];
+    if (!p) return true;
+    var op = kind === 'delete' ? 'del' : (kind === 'add' ? 'add' : 'edit');
+    return p[op] === true;
   }
   function applyEditMode() {
     if (DEMO_MODE) return;
@@ -3775,6 +3807,8 @@
     permCanAdd: ['يضيف', 'Can Add'],
     permCanEdit: ['يعدل', 'Can Edit'],
     permCanDelete: ['يمسح', 'Can Delete'],
+    permSecCount: ['{n} أقسام', '{n} Sections'],
+    permAllSections: ['كل الأقسام', 'All Sections'],
     permAdd: ['إضافة', 'Add'],
     permEdit: ['تعديل', 'Edit'],
     permDelete: ['حذف', 'Delete'],
@@ -7061,7 +7095,7 @@
 
   function accReloadMembers(done) {
     if (!ACCOUNTS_READY || !sb) { done(false); return; }
-    var FULL = 'user_id,email,display_name,role,companies,can_add,can_edit,can_delete,tabs,username,created_at,job_title,account_type';
+    var FULL = 'user_id,email,display_name,role,companies,can_add,can_edit,can_delete,tabs,username,created_at,job_title,account_type,perms';
     var BASE = 'user_id,email,display_name,role,companies,can_edit,tabs,username,created_at';
     function load(cols) {
       return sb.from('app_members').select(cols).eq('workspace_id', WORKSPACE_ID).then(function (res) {
@@ -7128,7 +7162,7 @@
       body.appendChild(tWrap);
       var permWrapM = el('div', 'acc-co-wrap');
       body.appendChild(permWrapM);
-      var mPerms = accPermBoxes(permWrapM, m);
+      var mPerms = accPermMatrix(permWrapM, m.perms, true);
       var msg = el('div', 'set-note', '');
       var save = el('button', 'btn primary', T('accSave'));
       save.type = 'button';
@@ -7138,17 +7172,12 @@
         msg.textContent = '';
         sb.rpc('it_manager_set_permissions', {
           p_user_id: str(m.user_id),
-          p_can_add: !!mPerms.add.checked,
-          p_can_edit: !!mPerms.edit.checked,
-          p_can_delete: !!mPerms.delete.checked,
-          p_tabs: tabsSel
+          p_perms: mPerms.read()
         }).then(function (res) {
           save.disabled = false;
           if (res && res.error) { msg.textContent = accErrText(res.error); return; }
           m.tabs = tabsSel;
-          m.can_edit = !!mPerms.edit.checked;
-          m.can_add = !!mPerms.add.checked;
-          m.can_delete = !!mPerms.delete.checked;
+          m.perms = mPerms.read();
           msg.textContent = T('mgrPermSaved');
           flashNotice('whoAmI', T('mgrPermSaved'));
         }).catch(function (e) { save.disabled = false; msg.textContent = accErrText(e); });
@@ -7191,12 +7220,18 @@
         tr.appendChild(tdText((Array.isArray(m.companies) ? m.companies.map(str).filter(Boolean) : []).join('، ') || '—'));
         var tdP = document.createElement('td');
         tdP.className = 'nowrap';
-        var pn = [];
-        if (m.can_add !== false) pn.push(T('permAdd'));
-        if (m.can_edit !== false) pn.push(T('permEdit'));
-        if (m.can_delete !== false) pn.push(T('permDelete'));
-        tdP.appendChild(el('span', 'badge ' + (pn.length === 3 ? 'b-active' : 'b-maint'),
-          pn.length ? pn.join('\u060c ') : T('permNone')));
+        var secN = 0, addN = 0, editN = 0, delN = 0;
+        if (m.perms && typeof m.perms === 'object') {
+          Object.keys(m.perms).forEach(function (pk) {
+            var pp = m.perms[pk] || {};
+            if (pp.add || pp.edit || pp.del) secN++;
+            if (pp.add) addN++;
+            if (pp.edit) editN++;
+            if (pp.del) delN++;
+          });
+        } else { secN = -1; }
+        var badgeTxt = secN < 0 ? T('permAllSections') : (secN ? T('permSecCount', { n: num(secN) }) : T('permNone'));
+        tdP.appendChild(el('span', 'badge ' + (secN ? 'b-active' : 'b-maint'), badgeTxt));
         tr.appendChild(tdP);
         var tdA = document.createElement('td');
         tdA.className = 'nowrap';
@@ -7217,23 +7252,48 @@
     accReloadMembers(function () { paintMgr(); });
   }
 
-  function accPermBoxes(host, src) {
-    var out = {};
-    var lbl = el('div', 'acc-form-label', T('accPermsLbl'));
-    if (host.parentNode) host.parentNode.insertBefore(lbl, host);
-    [['add', 'permCanAdd'], ['edit', 'permCanEdit'], ['delete', 'permCanDelete']].forEach(function (pr) {
-      var lb = document.createElement('label');
-      lb.className = 'acc-co';
-      var cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.id = 'accPerm_' + pr[0];
-      cb.checked = src ? (src['can_' + pr[0]] !== false) : false;
-      lb.appendChild(cb);
-      lb.appendChild(document.createTextNode(' ' + T(pr[1])));
-      host.appendChild(lb);
-      out[pr[0]] = cb;
+  /* جدول الصلاحيات: صف لكل قسم، وثلاث خانات: يضيف / يعدل / يمسح */
+  function accPermMatrix(host, srcPerms, legacyChecked) {
+    var wrap = el('div', 'perm-matrix');
+    var head = el('div', 'perm-row perm-head');
+    head.appendChild(el('span', 'perm-sec', T('accPermsLbl')));
+    head.appendChild(el('span', 'perm-cell', T('permCanAdd')));
+    head.appendChild(el('span', 'perm-cell', T('permCanEdit')));
+    head.appendChild(el('span', 'perm-cell', T('permCanDelete')));
+    wrap.appendChild(head);
+    var boxes = {};
+    var legacy = !!legacyChecked && (!srcPerms || typeof srcPerms !== 'object' || !Object.keys(srcPerms).length);
+    PERM_SECTIONS.forEach(function (sec) {
+      var row = el('div', 'perm-row');
+      row.appendChild(el('span', 'perm-sec', T(sec.label)));
+      boxes[sec.key] = {};
+      ['add', 'edit', 'del'].forEach(function (op) {
+        var cell = el('span', 'perm-cell');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = 'perm_' + sec.tab + '_' + op;
+        cb.checked = legacy ? true : !!(srcPerms && srcPerms[sec.key] && srcPerms[sec.key][op] === true);
+        cell.appendChild(cb);
+        row.appendChild(cell);
+        boxes[sec.key][op] = cb;
+      });
+      wrap.appendChild(row);
     });
-    return out;
+    host.appendChild(wrap);
+    return {
+      read: function () {
+        var out = {};
+        PERM_SECTIONS.forEach(function (sec) {
+          out[sec.key] = { add: !!boxes[sec.key].add.checked, edit: !!boxes[sec.key].edit.checked, del: !!boxes[sec.key].del.checked };
+        });
+        return out;
+      },
+      clear: function () {
+        PERM_SECTIONS.forEach(function (sec) {
+          ['add', 'edit', 'del'].forEach(function (op) { boxes[sec.key][op].checked = false; });
+        });
+      }
+    };
   }
 
   function openAccounts() {
@@ -7365,8 +7425,7 @@
     form.appendChild(tabWrap);
     var permWrapC = el('div', 'acc-co-wrap');
     form.appendChild(permWrapC);
-    var newPerms = accPermBoxes(permWrapC, null);
-    var editCb = newPerms.edit;
+    var newPerms = accPermMatrix(permWrapC, null, false);
     var msg = el('div', 'set-note', '');
     var btn = el('button', 'btn primary', T('accCreate'));
     btn.type = 'button';
@@ -7388,12 +7447,12 @@
         btn.disabled = false;
         fName.value = ''; fEmail.value = ''; fPass.value = ''; fUser.value = ''; fJob.value = '';
         boxes.forEach(function (b) { b.checked = false; });
-        newPerms.add.checked = false; newPerms.edit.checked = false; newPerms.delete.checked = false;
+        newPerms.clear();
         msg.textContent = noTabs ? T('accCreatedNoTabs') : T('accCreated');
         form.hidden = true;
         accReloadMembers(function () { paint(); });
       }
-      sb.rpc('admin_create_member', { p_email: em, p_password: pw, p_name: nm, p_companies: cos, p_can_edit: !!newPerms.edit.checked })
+      sb.rpc('admin_create_member', { p_email: em, p_password: pw, p_name: nm, p_companies: cos, p_can_edit: true })
         .then(function (res) {
           if (res && res.error) {
             btn.disabled = false;
@@ -7402,7 +7461,7 @@
           }
           var newId = str(res && res.data);
           if (!newId) { done(false); return; }
-          var newRow = { tabs: tabsSel, username: usr, account_type: str(typeSel.value) || 'basic', job_title: str(fJob.value).trim(), can_add: !!newPerms.add.checked, can_delete: !!newPerms.delete.checked };
+          var newRow = { tabs: tabsSel, username: usr, account_type: str(typeSel.value) || 'basic', job_title: str(fJob.value).trim(), perms: newPerms.read() };
           sb.from('app_members').update(newRow).eq('user_id', newId).then(function (r2) {
             if (r2 && r2.error && accNoNewCols(r2.error)) {
               delete newRow.account_type;
@@ -7521,7 +7580,7 @@
 
       var permWrapD = el('div', 'acc-co-wrap');
       body.appendChild(permWrapD);
-      var dPerms = accPermBoxes(permWrapD, m);
+      var dPerms = accPermMatrix(permWrapD, m.perms, true);
 
       var msg = el('div', 'set-note', '');
       var save = el('button', 'btn primary', T('accSave'));
@@ -7542,10 +7601,9 @@
             companies: cos,
             account_type: str(dType.value) === 'freelance' ? 'freelance' : 'basic',
             job_title: str(jobIn.value).trim(),
-            can_edit: !!dPerms.edit.checked,
-            can_add: !!dPerms.add.checked,
-            can_delete: !!dPerms.delete.checked,
+            can_edit: true,
             tabs: tabsSel,
+            perms: dPerms.read(),
             username: newUser,
             display_name: str(nmIn.value).trim() || str(m.display_name)
           };
@@ -7710,12 +7768,18 @@
         tr.appendChild(tdText(accCosText(m)));
         var tdP = document.createElement('td');
         tdP.className = 'nowrap';
-        var pn = [];
-        if (m.can_add !== false) pn.push(T('permAdd'));
-        if (m.can_edit !== false) pn.push(T('permEdit'));
-        if (m.can_delete !== false) pn.push(T('permDelete'));
-        tdP.appendChild(el('span', 'badge ' + (pn.length === 3 ? 'b-active' : 'b-maint'),
-          pn.length ? pn.join('\u060c ') : T('permNone')));
+        var secN = 0, addN = 0, editN = 0, delN = 0;
+        if (m.perms && typeof m.perms === 'object') {
+          Object.keys(m.perms).forEach(function (pk) {
+            var pp = m.perms[pk] || {};
+            if (pp.add || pp.edit || pp.del) secN++;
+            if (pp.add) addN++;
+            if (pp.edit) editN++;
+            if (pp.del) delN++;
+          });
+        } else { secN = -1; }
+        var badgeTxt = secN < 0 ? T('permAllSections') : (secN ? T('permSecCount', { n: num(secN) }) : T('permNone'));
+        tdP.appendChild(el('span', 'badge ' + (secN ? 'b-active' : 'b-maint'), badgeTxt));
         tr.appendChild(tdP);
         var tdA = document.createElement('td');
         tdA.className = 'nowrap';
@@ -8018,21 +8082,6 @@
       var wrap = el('div', 'co-mini');
       var head = el('div', 'co-mini-head', nm || '\u2014');
       wrap.appendChild(head);
-      var tks = (tickets || []).filter(function (t) { return norm(str(t.company)) === norm(nm); });
-      var openTk = tks.filter(function (t) { return str(t.status) !== 'resolved'; }).length;
-      var parts = [
-        T('tabTickets') + ': ' + num(tks.length) + ' (' + num(openTk) + ')',
-        T('tabEquipment') + ': ' + num(cnt(employees, nm)),
-        T('tabInventory') + ': ' + num(cnt(inventory, nm)),
-        T('tabStock') + ': ' + num(cnt(stock, nm)),
-        T('tabMaintenance') + ': ' + num(cnt(maintenance, nm)),
-        T('tabPurchases') + ': ' + num(cnt(purchases, nm)),
-        T('tabPackages') + ': ' + num(cnt(packages, nm)),
-        T('tabIp') + ': ' + num(cnt(ipDevices, nm)),
-        T('tabRdp') + ': ' + num(cnt(rdpRecords, nm))
-      ];
-      var nums = el('div', 'co-mini-nums', parts.join(' \u00b7 '));
-      wrap.appendChild(nums);
       var pplBox = el('div', 'co-mini-people');
       wrap.appendChild(pplBox);
       var ppl = (membersList || []).filter(function (m) {
@@ -14627,6 +14676,7 @@
     });
     refreshNavCurrent();
     setNavOpen(false);
+    try { applyEditMode(); } catch (e) { /* ignore */ }
     try { window.sessionStorage.setItem(KEY_TAB, activeTab); } catch (e) { /* ignore */ }
     if (activeTab === 'dashboard') renderDashboard();
     if (activeTab === 'invdash') renderInvDashboard();
@@ -15885,7 +15935,7 @@
     ACCOUNTS_READY = false;
     WORKSPACE_ID = (user && user.id) ? str(user.id) : '';
     if (DEMO_MODE || !sb || !user) return Promise.resolve(true);
-    var COLS = 'user_id,email,display_name,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,username,job_title';
+    var COLS = 'user_id,email,display_name,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,username,job_title,perms';
     function grab() {
       return sb.from('app_members').select(COLS).eq('user_id', user.id).then(function (res) {
         if (res && res.error) throw res.error;
@@ -15896,6 +15946,7 @@
       if (!row) return true;
       ACCOUNTS_READY = true;
       myMember = row;
+      myPerms = (row && row.perms && typeof row.perms === 'object') ? row.perms : null;
       WORKSPACE_ID = str(row.workspace_id) || str(user.id);
       if (str(row.role) === 'owner') {
         MY_COMPANIES = null;
@@ -15922,12 +15973,13 @@
   /* تحديث الصلاحيات تلقائيًا: أي تعديل من المالك على شركات الحساب يظهر عند الحساب نفسه */
   function refreshMembership(silent) {
     if (DEMO_MODE || !sb || !sbUser) return;
-    sb.from('app_members').select('user_id,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,job_title').eq('user_id', sbUser.id).then(function (res) {
+    sb.from('app_members').select('user_id,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,job_title,perms').eq('user_id', sbUser.id).then(function (res) {
       var row = res && res.data && res.data[0];
       if (!row) return;
       var beforeCos = JSON.stringify(MY_COMPANIES);
       var beforeRole = myMember ? str(myMember.role) : '';
       myMember = row;
+      myPerms = (row && row.perms && typeof row.perms === 'object') ? row.perms : null;
       WORKSPACE_ID = str(row.workspace_id) || WORKSPACE_ID;
       MY_COMPANIES = str(row.role) === 'owner' ? null : (Array.isArray(row.companies) ? row.companies.map(str).filter(Boolean) : []);
       MY_TABS = str(row.role) === 'owner' ? null : (Array.isArray(row.tabs) ? row.tabs.map(str).filter(Boolean) : []);
@@ -15953,6 +16005,11 @@
     if (isOwnerScope()) return true;
     if (k === 'activity') return false;
     if (k === 'companies') return false;
+    var pk = tabKey(k);
+    if (pk && myPerms && typeof myPerms === 'object') {
+      var p = myPerms[pk];
+      if (p) return !!(p.add || p.edit || p.del);
+    }
     if (!MY_TABS) return true;
     return MY_TABS.indexOf(k) >= 0;
   }
