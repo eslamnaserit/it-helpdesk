@@ -963,6 +963,8 @@
       <button type="button" class="tab-btn" role="tab" data-tab="tickdash" id="tabBtnTicketDashboard" data-i18n="tabTicketDash">لوحة التذاكر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="mtdash" id="tabBtnMtDash" data-i18n="tabMtDash">لوحة الصيانات</button>
       <button type="button" class="tab-btn" role="tab" data-tab="eqdash" id="tabBtnEqDash" data-i18n="tabEqDash">طباعة عهد الشركات</button>
+      <div class="nav-sep" aria-hidden="true"></div>
+      <button type="button" class="tab-btn" role="tab" data-tab="companies" id="tabBtnCompanies" data-i18n="tabCompanies">كل الشركات</button>
     </nav>
     <div class="nav-foot">
       <button type="button" class="nav-icon-btn" id="navSettingsBtn" data-i18n-title="navSettingsTitle" title="الإعدادات">
@@ -1310,6 +1312,17 @@
       </div>
       <div class="count-line" id="actCount"></div>
       <div id="actListHost"></div>
+    </div>
+  </section>
+
+  <!-- ============ كل الشركات (للمالك) ============ -->
+  <section class="tab-panel" id="panelCompanies" role="tabpanel" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="tabCompanies">كل الشركات</h2>
+      </div>
+      <div class="hint" data-i18n="companiesHint">كل شركة بأرقامها والمسؤولين عنها. اضغط «فتح» لعرض عهد الشركة.</div>
+      <div id="companiesHost"></div>
     </div>
   </section>
 
@@ -2637,8 +2650,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.178';
-  var BUILD_AT = '2026-12-30 14:28';
+  var BUILD = '2026-12-30.179';
+  var BUILD_AT = '2026-12-30 14:30';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3900,6 +3913,12 @@
     pkgSumEmpty: ['لا توجد باقات مسجلة بعد.', 'No Packages Yet.'],
     tabMtDash: ['لوحة الصيانات', 'Maintenance Dashboard'],
     tabEqDash: ['طباعة عهد الشركات', 'Company Custody Printing'],
+    tabCompanies: ['كل الشركات', 'All Companies'],
+    companiesHint: ['كل شركة بأرقامها والمسؤولين عنها من حسابات الموظفين. اضغط «فتح» لعرض عهد الشركة.', 'Every Company With Its Numbers And The IT Accounts Responsible For It. Press Open To See Its Custody.'],
+    companiesOpen: ['فتح', 'Open'],
+    companiesPeople: ['المسؤولون عن IT', 'Responsible IT Accounts'],
+    companiesNoPeople: ['لا يوجد حساب مرتبط بهذه الشركة.', 'No Account Is Linked To This Company.'],
+    companiesFreeTag: ['فري لانس', 'Freelance'],
     eqDashSoon: ['هذه الصفحة فارغة مؤقتاً. حدّد ما تريد إضافته فيها.', 'This Page Is Intentionally Empty For Now.'],
     coHint: ['اضغط على شركة لكتابة بيانات الجهاز وطباعة العهدةا.', 'Pick A Company, Fill The Device Data And Print Its Custody.'],
     coCompanyN: ['شركة {n}', 'Company {n}'],
@@ -7942,6 +7961,91 @@
     wrap.appendChild(go);
     wrap.appendChild(msg);
     openRec(T('coRenSub'), T('coRenTitle'), wrap, null);
+  }
+
+
+  /* كل الشركات: أرقام كل شركة والمسؤولون عنها (للمالك فقط) */
+  function renderCompanies() {
+    var host = $('companiesHost');
+    if (!host) return;
+    host.textContent = '';
+    if (!isOwnerScope()) return;
+    var list = coEnsurePrefix();
+    if (!list.length) {
+      try { list = coSeedDefaults(); coSaveList(list); } catch (e) { list = []; }
+    }
+    var addBar = el('div', 'acc-add-bar');
+    var addBtn = el('button', 'btn primary', T('coAddCompany'));
+    addBtn.type = 'button';
+    addBtn.id = 'companiesAddBtn';
+    addBtn.addEventListener('click', function () {
+      var nm = window.prompt(T('coAddAsk'), '');
+      if (nm === null) return;
+      nm = str(nm).trim();
+      if (!nm) return;
+      var l = coList().slice();
+      if (l.some(function (x) { return norm(x.name) === norm(nm); })) { window.alert(T('accCoExists')); return; }
+      l.push({ id: genId(), name: nm, short: nm.slice(0, 3), prefix: 'CO' });
+      coSaveList(l);
+      addCompanyEverywhere(nm);
+      renderCompanies();
+      try { renderCoGrid(); } catch (e) { /* ignore */ }
+    });
+    addBar.appendChild(addBtn);
+    host.appendChild(addBar);
+    if (!list.length) { host.appendChild(el('div', 'empty', T('coNoneMine'))); return; }
+    function cnt(arr, nm) {
+      return (arr || []).filter(function (r) { return norm(str(r.company)) === norm(nm); }).length;
+    }
+    list.forEach(function (co) {
+      var nm = str(co.name).trim();
+      var wrap = el('div', 'set-wrap');
+      var head = el('div', 'acc-form-title', nm || '\u2014');
+      wrap.appendChild(head);
+      var tks = (tickets || []).filter(function (t) { return norm(str(t.company)) === norm(nm); });
+      var openTk = tks.filter(function (t) { return str(t.status) !== 'resolved'; }).length;
+      var parts = [
+        T('tabTickets') + ': ' + num(tks.length) + ' (' + num(openTk) + ')',
+        T('tabEquipment') + ': ' + num(cnt(employees, nm)),
+        T('tabInventory') + ': ' + num(cnt(inventory, nm)),
+        T('tabStock') + ': ' + num(cnt(stock, nm)),
+        T('tabMaintenance') + ': ' + num(cnt(maintenance, nm)),
+        T('tabPurchases') + ': ' + num(cnt(purchases, nm)),
+        T('tabPackages') + ': ' + num(cnt(packages, nm)),
+        T('tabIp') + ': ' + num(cnt(ipDevices, nm)),
+        T('tabRdp') + ': ' + num(cnt(rdpRecords, nm))
+      ];
+      wrap.appendChild(el('div', 'hint', parts.join(' \u00b7 ')));
+      wrap.appendChild(el('div', 'acc-form-label', T('companiesPeople')));
+      var ppl = (membersList || []).filter(function (m) {
+        if (!m) return false;
+        if (str(m.role) === 'owner') return false;
+        var cos = Array.isArray(m.companies) ? m.companies.map(str) : [];
+        return cos.some(function (c) { return norm(c) === norm(nm); });
+      });
+      if (!ppl.length) {
+        wrap.appendChild(el('div', 'empty-sm', T('companiesNoPeople')));
+      } else {
+        ppl.forEach(function (m) {
+          var row = el('div', 'acc-add-bar');
+          var left = el('div', 'acc-form-label', (str(m.display_name) || str(m.email) || '\u2014') +
+            (str(m.job_title) ? ' \u2014 ' + str(m.job_title) : ''));
+          left.style.flex = '1 1 auto';
+          row.appendChild(left);
+          var who = el('span', 'badge ' + (str(m.account_type) === 'freelance' ? 'b-maint' : 'b-active'),
+            str(m.username) ? ('@' + str(m.username)) : str(m.email));
+          who.style.direction = 'ltr';
+          row.appendChild(who);
+          if (str(m.account_type) === 'freelance') row.appendChild(el('span', 'badge b-maint', T('companiesFreeTag')));
+          wrap.appendChild(row);
+        });
+      }
+      var openBtn = el('button', 'btn primary', T('companiesOpen'));
+      openBtn.type = 'button';
+      openBtn.addEventListener('click', function () { openCoForm(co.id); });
+      wrap.appendChild(openBtn);
+      host.appendChild(wrap);
+    });
   }
 
   function openSettings() {
@@ -14398,16 +14502,16 @@
   }
 
   /* ---------- التبويبات ---------- */
-  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'ip', 'cpanel', 'rdp', 'activity', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash'];
+  var TABS = ['equipment', 'inventory', 'stock', 'suppliers', 'maintenance', 'purchases', 'packages', 'ip', 'cpanel', 'rdp', 'activity', 'tickets', 'solutions', 'dashboard', 'invdash', 'tickdash', 'mtdash', 'eqdash', 'companies'];
   var TAB_PANEL = {
     equipment: 'panelEquipment', inventory: 'panelInventory', stock: 'panelStock', tickets: 'panelTickets',
     solutions: 'panelSolutions', dashboard: 'panelDashboard', invdash: 'panelInvDash', tickdash: 'panelTicketDash',
-    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', ip: 'panelIp', cpanel: 'panelCpanel', rdp: 'panelRdp', activity: 'panelActivity', mtdash: 'panelMtDash', eqdash: 'panelEqDash'
+    suppliers: 'panelSuppliers', maintenance: 'panelMaintenance', purchases: 'panelPurchases', packages: 'panelPackages', ip: 'panelIp', cpanel: 'panelCpanel', rdp: 'panelRdp', activity: 'panelActivity', mtdash: 'panelMtDash', eqdash: 'panelEqDash', companies: 'panelCompanies'
   };
   var TAB_BTN = {
     equipment: 'tabBtnEquipment', inventory: 'tabBtnInventory', stock: 'tabBtnStock', tickets: 'tabBtnTickets',
     solutions: 'tabBtnSolutions', dashboard: 'tabBtnDashboard', invdash: 'tabBtnInvDashboard', tickdash: 'tabBtnTicketDashboard',
-    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', ip: 'tabBtnIp', cpanel: 'tabBtnCpanel', rdp: 'tabBtnRdp', activity: 'tabBtnActivity', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash'
+    suppliers: 'tabBtnSuppliers', maintenance: 'tabBtnMaintenance', purchases: 'tabBtnPurchases', packages: 'tabBtnPackages', ip: 'tabBtnIp', cpanel: 'tabBtnCpanel', rdp: 'tabBtnRdp', activity: 'tabBtnActivity', mtdash: 'tabBtnMtDash', eqdash: 'tabBtnEqDash', companies: 'tabBtnCompanies'
   };
 
   /* الفورم مخفي افتراضيًا، وبيتفتح من زرار «إضافة أصل جديد» */
@@ -14524,6 +14628,7 @@
     if (activeTab === 'activity') renderActivity();
     if (activeTab === 'mtdash') renderMtDash();
     if (activeTab === 'eqdash') { renderCoGrid(); renderCoArchive(); }
+    if (activeTab === 'companies') { renderCompanies(); accReloadMembers(function () { renderCompanies(); }); }
   }
 
   function renderAll() {
@@ -14548,6 +14653,7 @@
     renderTicketDashboard();
     renderBell();
     renderActivity();
+    renderCompanies();
   }
 
   /* ---------- النسخ الاحتياطي ---------- */
@@ -15830,6 +15936,7 @@
   function allowedTab(k) {
     if (isOwnerScope()) return true;
     if (k === 'activity') return false;
+    if (k === 'companies') return false;
     if (!MY_TABS) return true;
     return MY_TABS.indexOf(k) >= 0;
   }
@@ -15847,7 +15954,7 @@
   function tabChoices() {
     var out = [];
     TABS.forEach(function (k) {
-      if (k === 'accounts') return;
+      if (k === 'accounts' || k === 'companies') return;
       out.push({ key: k, label: str(tabLabelOf(k)).trim() || k });
     });
     return out;
