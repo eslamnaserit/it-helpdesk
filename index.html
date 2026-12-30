@@ -2665,8 +2665,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.186';
-  var BUILD_AT = '2026-12-30 15:22';
+  var BUILD = '2026-12-30.187';
+  var BUILD_AT = '2026-12-30 15:34';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3962,6 +3962,7 @@
     tabCompanies: ['كل الشركات', 'All Companies'],
     companiesHint: ['كل شركة بأرقامها والمسؤولين عنها من حسابات الموظفين. اضغط «فتح» لعرض عهد الشركة.', 'Every Company With Its Numbers And The IT Accounts Responsible For It. Press Open To See Its Custody.'],
     companiesOpen: ['فتح', 'Open'],
+    companiesCustody: ['عهد الشركة', 'Company Custody'],
     companiesAccounts: ['الحسابات', 'Accounts'],
     accsOfCompany: ['حسابات {c}', 'Accounts Of {c}'],
     companiesPeople: ['المسؤولون عن IT', 'Responsible IT Accounts'],
@@ -8141,18 +8142,22 @@
         });
       }
       var foot = el('div', 'co-mini-foot');
-      var accBtn = el('button', 'btn sm', T('companiesAccounts'));
+      var accBtn = el('button', 'btn sm primary', T('companiesAccounts'));
       accBtn.type = 'button';
       accBtn.style.marginInlineEnd = '6px';
-      accBtn.addEventListener('click', function () { openAccounts(nm); });
+      accBtn.addEventListener('click', function (ev) { ev.stopPropagation(); openAccounts(nm); });
       foot.appendChild(accBtn);
-      var openBtn = el('button', 'btn', T('companiesOpen'));
+      var openBtn = el('button', 'btn sm', T('companiesCustody'));
       openBtn.type = 'button';
-      openBtn.addEventListener('click', function () {
+      openBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
         setTab('eqdash');
         setTimeout(function () { openCoForm(co.id); }, 40);
       });
       foot.appendChild(openBtn);
+      /* الضغط على البطاقة نفسها يفتح حسابات الشركة */
+      wrap.style.cursor = 'pointer';
+      wrap.addEventListener('click', function () { openAccounts(nm); });
       wrap.appendChild(foot);
       grid.appendChild(wrap);
     });
