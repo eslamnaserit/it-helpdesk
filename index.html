@@ -2665,8 +2665,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.188';
-  var BUILD_AT = '2026-12-30 15:52';
+  var BUILD = '2026-12-30.189';
+  var BUILD_AT = '2026-12-30 16:18';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7030,10 +7030,43 @@
     'tagksa': 'technoairgateksa',
     'technoairgateksa': 'technoairgateksa'
   };
+  /* الأسماء المعتمدة لكل شركة: عربي وإنجليزي، وتُطابق مع أي كتابة قريبة للاسم */
+  var CO_NAMES = [
+    { id: 'tagegy', ar: 'تكنو اير جات مصر', en: 'Techno Air Gate EGY',
+      keys: ['techno air gate', 'tag_egy', 'tag egy', 'techno_air_gate_egy', 'technoairgateegy', 'technoairgate', 'تكنوايرجيت', 'تكنو اير جيت'] },
+    { id: 'tagksa', ar: 'تكنو اير جات السعودية', en: 'Techno Air Gate KSA',
+      keys: ['tag_ksa', 'tag ksa', 'technoairgateksa', 'تكنوايرجيت السعودية'] },
+    { id: 'quarcom', ar: 'كواركوم الهندسية', en: 'Quarcom',
+      keys: ['quaram', 'كواركوم'] },
+    { id: 'hmmr', ar: 'هامر للاعمال المدنية', en: 'HMMR',
+      keys: ['hammr', 'هامر'] },
+    { id: 'ecolife', ar: 'ايكو لايف', en: 'Eco-Life',
+      keys: ['eco life', 'ecolife', 'ايكو-لايف'] },
+    { id: 'reavera', ar: 'ريفيرا', en: 'Reavera',
+      keys: ['rivera'] }
+  ];
+  function coNameKey(x) {
+    return norm(str(x)).replace(/[\s_\-\.\/]+/g, '');
+  }
+  var CO_NAME_MAP = {};
+  (function () {
+    CO_NAMES.forEach(function (p) {
+      [p.ar, p.en].concat(p.keys || []).forEach(function (k) {
+        var n = coNameKey(k);
+        if (n && !CO_NAME_MAP[n]) CO_NAME_MAP[n] = p;
+      });
+    });
+  })();
+  function coBuiltin(name) {
+    var n = coNameKey(name);
+    return n ? (CO_NAME_MAP[n] || null) : null;
+  }
   function coKey(x) {
     var n = norm(str(x)).replace(/[\s_\-\.\/]+/g, '');
     if (!n) return '';
-    return CO_ALIAS[n] || n;
+    if (CO_NAME_MAP[n]) return CO_NAME_MAP[n].id;
+    var a = CO_ALIAS[n] || n;
+    return CO_NAME_MAP[a] ? CO_NAME_MAP[a].id : a;
   }
   function coSame(a, b) {
     var x = coKey(a), y = coKey(b);
@@ -7048,11 +7081,16 @@
   }
   function coLabel(name) {
     var v = str(name);
+    var b = coBuiltin(v);
     var e = coEntry(v);
-    if (!e) return v;
-    var ar = str(e.nameAr), en = str(e.nameEn);
-    if (LANG === 'en') return en || ar || v;
-    return ar || en || v;
+    var ar = e ? str(e.nameAr).trim() : '';
+    var en = e ? str(e.nameEn).trim() : '';
+    if (ar || en) {
+      if (b) { if (!ar) ar = b.ar; if (!en) en = b.en; }
+      return LANG === 'en' ? (en || ar || v) : (ar || en || v);
+    }
+    if (b) return LANG === 'en' ? b.en : b.ar;
+    return v;
   }
   function coSetNames(id, ar, en) {
     var l = coList().slice();
@@ -7068,7 +7106,7 @@
     var out = [];
     function push(nm) {
       var v = str(nm).trim();
-      if (v && !out.some(function (x) { return norm(x) === norm(v); })) out.push(v);
+      if (v && !out.some(function (x) { return coSame(x, v); })) out.push(v);
     }
     try { pkgCompanies().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
     try { coList().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
@@ -8198,7 +8236,8 @@
     arInp.type = 'text';
     arInp.id = 'coNameAr';
     arInp.className = 'auth-input';
-    arInp.value = str(co.nameAr) || '';
+    var bi = coBuiltin(co.name);
+    arInp.value = str(co.nameAr) || (bi ? bi.ar : '');
     arInp.setAttribute('placeholder', str(co.name));
     wrap.appendChild(arInp);
     wrap.appendChild(el('div', 'acc-form-label', T('coNameEn')));
@@ -8207,7 +8246,7 @@
     enInp.id = 'coNameEn';
     enInp.className = 'auth-input';
     enInp.dir = 'ltr';
-    enInp.value = str(co.nameEn) || '';
+    enInp.value = str(co.nameEn) || (bi ? bi.en : '');
     enInp.setAttribute('placeholder', str(co.name));
     wrap.appendChild(enInp);
     var msg = el('div', 'set-note', '');
@@ -8252,7 +8291,7 @@
       var base = en || ar;
       var key = base.toLowerCase();
       var l = coList().slice();
-      if (l.some(function (x) { return norm(x.name) === norm(base) || (ar && norm(x.name) === norm(ar)); })) {
+      if (l.some(function (x) { return coSame(x.name, base) || (ar && coSame(x.name, ar)) || (en && coSame(x.name, en)); })) {
         msg.textContent = T('accCoExists');
         return;
       }
