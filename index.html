@@ -2610,8 +2610,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.158';
-  var BUILD_AT = '2026-12-30 09:55';
+  var BUILD = '2026-12-30.161';
+  var BUILD_AT = '2026-12-30 10:25';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3024,6 +3024,61 @@
       return true;
     });
   }
+  /* ===== تحديث لحظي: أي إضافة أو تعديل من حساب آخر تظهر بدون تحديث الصفحة ===== */
+  var liveChannel = null;
+  var liveTimer = null;
+  var livePollTimer = null;
+  var liveReady = false;
+  function liveStop() {
+    if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
+    if (livePollTimer) { clearInterval(livePollTimer); livePollTimer = null; }
+    if (liveChannel && sb && typeof sb.removeChannel === 'function') {
+      try { sb.removeChannel(liveChannel); } catch (e) { /* ignore */ }
+    }
+    liveChannel = null;
+    liveReady = false;
+  }
+  function liveStart() {
+    if (DEMO_MODE || VIEWER_MODE || !sb || !sbUser || !appStarted) return;
+    liveStop();
+    if (typeof sb.channel === 'function') {
+      try {
+        liveChannel = sb.channel('ws-data-' + (WORKSPACE_ID || sbUser.id));
+        liveChannel.on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: TABLE,
+          filter: 'user_id=eq.' + (WORKSPACE_ID || sbUser.id)
+        }, function () { liveSchedule(); });
+        liveChannel.subscribe(function (status) {
+          liveReady = (status === 'SUBSCRIBED');
+        });
+      } catch (e) { liveChannel = null; liveReady = false; }
+    }
+    /* احتياطي: لو التحديث اللحظي غير مفعّل على قاعدة البيانات، نسأل كل 20 ثانية */
+    livePollTimer = setInterval(function () {
+      if (liveReady || document.hidden || !appStarted || !sbUser) return;
+      liveApply();
+    }, 20000);
+  }
+  function liveSchedule() {
+    if (liveTimer) clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () { liveTimer = null; liveApply(); }, 450);
+  }
+  function liveApply() {
+    if (!appStarted || DEMO_MODE || !sb) return;
+    if (Object.keys(dirtyKeys).length) return;
+    var before = '';
+    try { before = JSON.stringify(cloudCache); } catch (e) { before = ''; }
+    loadCloud().then(function () {
+      var after = '';
+      try { after = JSON.stringify(cloudCache); } catch (e) { after = ''; }
+      if (after === before) return;
+      ensureData();
+      renderAll();
+    }).catch(function () { /* ignore */ });
+  }
+
   function cloudHasData() {
     var keys = [KEY_T, KEY_S, KEY_I, KEY_E, KEY_LISTS, KEY_C_OLD];
     for (var i = 0; i < keys.length; i++) if (keys[i] in cloudCache) return true;
@@ -3425,6 +3480,9 @@
     netBack: ['عاد الاتصال بالسحابة.', 'Cloud Connection Is Back.'],
     netBarOff: ['لا يوجد اتصال بالإنترنت — لن تُحفظ التعديلات حتى يعود الاتصال', 'No Internet Connection — Changes Will Not Be Saved Until The Connection Returns'],
     netBarOn: ['عاد الاتصال بالإنترنت', 'Internet Connection Is Back'],
+    offlineBoot: ['لا يوجد اتصال بالإنترنت. تحقّق من الشبكة، وسيُكمل البرنامج تلقائيًا عند عودة الاتصال.', 'No Internet Connection. Check Your Network; The App Continues Automatically When The Connection Returns.'],
+    offlineWait: ['في انتظار عودة الاتصال…', 'Waiting For The Connection To Return…'],
+    offlineLogin: ['لا يوجد اتصال بالإنترنت. تحقّق من الشبكة ثم أعد المحاولة.', 'No Internet Connection. Check Your Network And Try Again.'],
     btnLocalImport: ['استيراد بيانات الجهاز', 'Import Device Data'],
     mergeLocalConfirm: ['سيتم دمج بيانات محفوظة على هذا الجهاز مع السحابة:\n{t} تذكرة، {s} حل، {e} موظف، {i} أصل.\n\nمتابعة؟', 'Data Saved On This Device Will Be Merged Into The Cloud:\n{t} Tickets, {s} Solutions, {e} Employees, {i} Assets.\n\nContinue?'],
     mergeLocalDone: ['تم دمج بيانات الجهاز مع السحابة.', 'Device Data Merged Into The Cloud.'],
@@ -14366,6 +14424,7 @@
     setTab(savedTab);
     renderAll();
     applyLang();
+    try { liveStart(); } catch (e) { /* ignore */ }
     loadDocs(function () { renderEmployees(); });
   }
 
@@ -14384,6 +14443,24 @@
     setBootText(T('loadFailTitle'));
     var n = $('bootError');
     if (n) n.textContent = msg;
+  }
+  /* لا يوجد إنترنت: رسالة واضحة، ومتابعة تلقائية عند عودة الاتصال */
+  function showBootOffline() {
+    showScreen('boot');
+    setBootText(T('offlineWait'));
+    var n = $('bootError');
+    if (n) n.textContent = T('offlineBoot');
+    var b = $('bootRetry');
+    if (b) b.hidden = false;
+    waitOnline();
+  }
+  function waitOnline() {
+    if (window.__onlineHooked) return;
+    window.__onlineHooked = true;
+    window.addEventListener('online', function () { location.reload(); });
+    var t = setInterval(function () {
+      if (navigator.onLine !== false) { clearInterval(t); location.reload(); }
+    }, 3000);
   }
   function applyStaticLang() {
     document.documentElement.lang = LANG;
@@ -14436,6 +14513,7 @@
     if (err) err.textContent = '';
     if (ok) ok.textContent = '';
     if (!typed || !pass) { if (err) err.textContent = T('loginMissing'); return; }
+    if (navigator.onLine === false) { if (err) err.textContent = T('offlineLogin'); return; }
     $('loginBtn').disabled = true;
     resolveLoginEmail(typed).then(function (email) {
     return sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
@@ -14620,7 +14698,13 @@
     $('frFresh').addEventListener('click', startFreshCloud);
     $('btnLocalImport').addEventListener('click', mergeLocalToCloud);
     window.addEventListener('online', function () { setOnline(true); });
-    window.addEventListener('offline', function () { setOnline(false); });
+    window.addEventListener('offline', function () {
+      setOnline(false);
+      if (!appStarted) {
+        var e = $('loginError');
+        if (e && !str(e.textContent)) e.textContent = T('offlineLogin');
+      }
+    });
   }
 
   function frError(msg) { var n = $('frError'); if (n) n.textContent = msg; }
@@ -14890,6 +14974,7 @@
     applyStaticLang();
     showScreen('boot');
     bindAuthUi();
+    if (navigator.onLine === false) { showBootOffline(); return; }
     if (!configReady()) {
       showBootError(T('noConfig'));
       $('bootRetry').hidden = false;
@@ -14905,6 +14990,7 @@
     var settled = false;
     setTimeout(function () {
       if (settled) return;
+      if (navigator.onLine === false) { showBootOffline(); return; }
       showBootError(T('authSlow'));
       $('bootRetry').hidden = false;
     }, 12000);
@@ -14925,6 +15011,7 @@
       showScreen('login');
     }).catch(function () {
       settled = true;
+      if (navigator.onLine === false) { showBootOffline(); return; }
       showScreen('login');
     });
     sb.auth.onAuthStateChange(function (evt, sess) {
