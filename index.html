@@ -1227,7 +1227,7 @@
           </div>
           <div class="field">
             <label for="supCompany" data-i18n="supCompany">الشركة / الجهة</label>
-            <input type="text" id="supCompany">
+            <input type="text" id="supCompany" data-combo="ccompany" autocomplete="off">
           </div>
           <div class="field span2">
             <label for="supSupplies" data-i18n="supSupplies">ماذا يورد</label>
@@ -2385,8 +2385,7 @@
         <div class="pur-grid2">
           <div class="field">
             <label for="cpCompany"><span data-i18n="cCompany">الشركة</span> <span class="req">*</span></label>
-            <input type="text" id="cpCompany" list="cpCompanyList">
-            <datalist id="cpCompanyList"></datalist>
+            <input type="text" id="cpCompany" data-combo="ccompany" autocomplete="off">
           </div>
           <div class="field">
             <label for="cpDomain" data-i18n="cpDomain">الدومين</label>
@@ -2434,8 +2433,7 @@
         <div class="pur-grid3">
           <div class="field">
             <label for="ipCompany" data-i18n="ipCompany">الشركة</label>
-            <input type="text" id="ipCompany" list="ipCompanyList">
-            <datalist id="ipCompanyList"></datalist>
+            <input type="text" id="ipCompany" data-combo="ccompany" autocomplete="off">
           </div>
           <div class="field">
             <label for="ipLocation" data-i18n="ipLocation">الموقع</label>
@@ -2665,8 +2663,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.191';
-  var BUILD_AT = '2026-12-30 16:38';
+  var BUILD = '2026-12-30.192';
+  var BUILD_AT = '2026-12-30 16:56';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2775,10 +2773,15 @@
     }
   }
   function companyList(vals) {
-    var out = COMPANY_BASE.slice();
-    uniqSorted(vals || []).forEach(function (v) {
-      if (!hasValue(out, v)) out.push(v);
-    });
+    var out = [];
+    function add(v) {
+      var t = str(v).trim();
+      if (!t) return;
+      if (out.some(function (x) { return coSame(x, t); })) return;
+      out.push(t);
+    }
+    allCompanyNames().forEach(add);
+    uniqSorted(vals || []).forEach(add);
     return scopeCompanies(out);
   }
 
@@ -4759,7 +4762,7 @@
     });
     sel.value = cur;
   }
-  function fillKeep(sel, values, allLabel) {
+  function fillKeep(sel, values, allLabel, labeler) {
     var prev = sel.value || 'all';
     sel.textContent = '';
     var o = document.createElement('option');
@@ -4769,7 +4772,7 @@
     values.forEach(function (v) {
       var o2 = document.createElement('option');
       o2.value = v;
-      o2.textContent = v;
+      o2.textContent = labeler ? labeler(v) : v;
       sel.appendChild(o2);
     });
     var found = false;
@@ -4802,7 +4805,7 @@
     if (key === 'itype') return INVENTORY_TYPES;
     if (key === 'cstatus') return STATUS_BASE;
     if (key === 'istatus') return INV_STATUS_BASE;
-    if (key === 'ccompany' || key === 'icompany' || key === 'tcompany') return COMPANY_BASE;
+    if (key === 'ccompany' || key === 'icompany' || key === 'tcompany') return allCompanyNames();
     return [];
   }
   function typeGroupOf(key) {
@@ -4861,6 +4864,14 @@
     base.forEach(push);
     (customLists[key] || []).forEach(push);
     dataValues(key).forEach(push);
+    if (key === 'ccompany' || key === 'icompany' || key === 'tcompany') {
+      var seenCo = [];
+      out = out.filter(function (v) {
+        if (seenCo.some(function (x) { return coSame(x, v); })) return false;
+        seenCo.push(v);
+        return true;
+      });
+    }
     if (!base.length) {
       out.sort(function (a, b) { return a.localeCompare(b, LANG === 'ar' ? 'ar' : 'en'); });
     }
@@ -4881,6 +4892,7 @@
     var self = this;
     this.input = input;
     this.key = input.getAttribute('data-combo');
+    this.isCo = (this.key === 'ccompany' || this.key === 'icompany' || this.key === 'tcompany');
     this.rows = [];
     this.active = -1;
     this.open = false;
@@ -4926,6 +4938,17 @@
   }
 
   Combo.prototype.commit = function () {
+    var v = str(this.input.value).trim();
+    if (this.isCo && v) {
+      var hit = null;
+      var vk = norm(v).replace(/[\s_\-\.\/]+/g, '');
+      listValues(this.key).forEach(function (x) {
+        if (hit) return;
+        if (coLabel(x) === v) { hit = x; return; }
+        if (coAliasList(x).indexOf(vk) >= 0) hit = x;
+      });
+      if (hit) this.input.value = hit;
+    }
     rememberValue(this.key, this.input.value);
   };
 
@@ -4937,13 +4960,24 @@
     var pop = $('comboPop');
     var all = listValues(this.key);
     var q = norm(filterText).trim();
+    var isCo = this.isCo;
+    var qk = norm(filterText).replace(/[\s_\-\.\/]+/g, '');
     var matches = all;
     if (!showAll && q) {
-      matches = all.filter(function (v) { return norm(v).indexOf(q) >= 0; });
+      matches = all.filter(function (v) {
+        if (norm(v).indexOf(q) >= 0) return true;
+        if (!isCo) return false;
+        return coAliasList(v).some(function (k) { return k.indexOf(qk) >= 0; });
+      });
     }
     var typed = str(this.input.value).trim();
+    var tk = norm(typed).replace(/[\s_\-\.\/]+/g, '');
     var rows = [];
-    if (typed && !hasValue(all, typed)) {
+    var typedKnown = hasValue(all, typed);
+    if (!typedKnown && isCo && typed) {
+      typedKnown = all.some(function (v) { return coAliasList(v).indexOf(tk) >= 0; });
+    }
+    if (typed && !typedKnown) {
       rows.push({ kind: 'new', value: typed });
     }
     matches.forEach(function (v) { rows.push({ kind: 'val', value: v }); });
@@ -4962,7 +4996,7 @@
         var span = el('span', 'opt-new', T('comboAdd', { v: row.value }));
         opt.appendChild(span);
       } else {
-        opt.textContent = row.value;
+        opt.textContent = isCo ? coLabel(row.value) : row.value;
         opt.dir = 'auto';
       }
       if (i === self.active) opt.classList.add('active');
@@ -5489,7 +5523,7 @@
       depts.push(e.department);
       (e.items || []).forEach(function (it) { types.push(it.type); });
     });
-    fillKeep($('eqCompany'), companyList(companies), T('allCompanies'));
+    fillKeep($('eqCompany'), companyList(companies), T('allCompanies'), coLabel);
     fillKeep($('eqDept'), uniqSorted(depts), T('allDepts'));
     fillKeep($('eqType'), uniqSorted(types), T('allTypes'));
   }
@@ -7057,6 +7091,20 @@
       });
     });
   })();
+  function coAliasList(name) {
+    var out = [];
+    function add(x) {
+      var n = norm(str(x)).replace(/[\s_\-\.\/]+/g, '');
+      if (n && out.indexOf(n) < 0) out.push(n);
+    }
+    add(name);
+    try { add(coLabel(name)); } catch (e) { /* ignore */ }
+    var b = coBuiltin(name);
+    if (b) { add(b.ar); add(b.en); (b.keys || []).forEach(add); }
+    var e = coEntry(name);
+    if (e) { add(e.nameAr); add(e.nameEn); }
+    return out;
+  }
   function coBuiltin(name) {
     var n = coNameKey(name);
     return n ? (CO_NAME_MAP[n] || null) : null;
@@ -9414,7 +9462,7 @@
     var comp = [], dept = [];
     employees.forEach(function (e) { comp.push(e.company); dept.push(e.department); });
     var cs = companyList(comp), ds = uniqSorted(dept);
-    fillKeep($('dashCompany'), cs, T('allCompanies'));
+    fillKeep($('dashCompany'), cs, T('allCompanies'), coLabel);
     fillKeep($('dashDept'), ds, T('allDepts'));
     if (dashFilter.company !== 'all' && cs.indexOf(dashFilter.company) < 0) dashFilter.company = 'all';
     if (dashFilter.dept !== 'all' && ds.indexOf(dashFilter.dept) < 0) dashFilter.dept = 'all';
@@ -9460,7 +9508,7 @@
     });
     var cs = companyList(comp), ds = uniqSorted(dept);
     var cSel = $('invDashCompany'), lSel = $('invDashLocation'), tSel = $('invDashType'), dSel = $('invDashDept');
-    if (cSel) fillKeep(cSel, cs, T('allCompanies'));
+    if (cSel) fillKeep(cSel, cs, T('allCompanies'), coLabel);
     if (invDashFilter.company !== 'all' && cs.indexOf(invDashFilter.company) < 0) invDashFilter.company = 'all';
     if (cSel) cSel.value = invDashFilter.company;
     if (lSel) {
@@ -9780,7 +9828,7 @@
 
   function refreshInvFilters() {
     var cSel = $('iqCompany');
-    if (cSel) fillKeep(cSel, companyList(inventory.map(function (r) { return invCompanyOf(r); })), T('allCompanies'));
+    if (cSel) fillKeep(cSel, companyList(inventory.map(function (r) { return invCompanyOf(r); })), T('allCompanies'), coLabel);
     var fc = cSel ? cSel.value : 'all';
     fillKeep($('iqLocation'), uniqSorted(invRowsForCascade(fc, 'all').map(function (r) { return str(r.location); })), T('allLocations'));
     var fl = $('iqLocation').value;
