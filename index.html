@@ -2637,8 +2637,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.177';
-  var BUILD_AT = '2026-12-30 14:22';
+  var BUILD = '2026-12-30.178';
+  var BUILD_AT = '2026-12-30 14:28';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7862,6 +7862,18 @@
       var pch = false;
       items.forEach(function (x) { if (norm(x.name) === f) { x.name = t; pch = true; } });
       if (pch) pkgCoSave({ items: items });
+    } catch (e) { /* ignore */ }
+    /* القوائم الافتراضية: الاسم القديم يختفي والجديد يظهر بدله */
+    try {
+      var bi = -1;
+      for (var bi2 = 0; bi2 < COMPANY_BASE.length; bi2++) if (norm(COMPANY_BASE[bi2]) === f) bi = bi2;
+      if (bi >= 0) {
+        var hasNew = COMPANY_BASE.some(function (x) { return norm(x) === norm(t); });
+        if (hasNew) COMPANY_BASE.splice(bi, 1);
+        else COMPANY_BASE[bi] = t;
+      } else if (!COMPANY_BASE.some(function (x) { return norm(x) === norm(t); })) {
+        COMPANY_BASE.push(t);
+      }
     } catch (e) { /* ignore */ }
     var acc = 0;
     (Array.isArray(memberRows) ? memberRows : []).forEach(function (m) {
