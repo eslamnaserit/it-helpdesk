@@ -2650,8 +2650,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.179';
-  var BUILD_AT = '2026-12-30 14:30';
+  var BUILD = '2026-12-30.180';
+  var BUILD_AT = '2026-12-30 14:36';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7213,7 +7213,7 @@
       var cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.id = 'accPerm_' + pr[0];
-      cb.checked = !src || src['can_' + pr[0]] !== false;
+      cb.checked = src ? (src['can_' + pr[0]] !== false) : false;
       lb.appendChild(cb);
       lb.appendChild(document.createTextNode(' ' + T(pr[1])));
       host.appendChild(lb);
@@ -7374,7 +7374,7 @@
         btn.disabled = false;
         fName.value = ''; fEmail.value = ''; fPass.value = ''; fUser.value = ''; fJob.value = '';
         boxes.forEach(function (b) { b.checked = false; });
-        newPerms.add.checked = true; newPerms.edit.checked = true; newPerms.delete.checked = true;
+        newPerms.add.checked = false; newPerms.edit.checked = false; newPerms.delete.checked = false;
         msg.textContent = noTabs ? T('accCreatedNoTabs') : T('accCreated');
         form.hidden = true;
         accReloadMembers(function () { paint(); });
