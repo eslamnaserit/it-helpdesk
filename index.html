@@ -82,6 +82,8 @@
   }
   .brand-text p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hdr-clock { flex: 1 1 100%; display: flex; gap: 10px; align-items: baseline; justify-content: flex-start; font-size: 12.5px; color: var(--muted); }
+  .hdr-clock b { color: var(--text-strong); font-size: 16px; font-weight: 700; letter-spacing: .4px; font-variant-numeric: tabular-nums; }
   .view-toggle { display: inline-flex; gap: 6px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
   .view-toggle .btn { border-radius: 999px; }
   .emp-empty-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 2px 6px; }
@@ -884,6 +886,7 @@
       </div>
     </div>
     <div class="toolbar">
+      <div class="hdr-clock" id="hdrClock"><b id="hdrTime">--:--:--</b><span id="hdrDate"></span></div>
       <button type="button" class="btn" id="btnExport" data-i18n="btnExport" hidden>تصدير نسخة احتياطية</button>
       <button type="button" class="btn" id="btnImport" data-i18n="btnImport" hidden>استيراد نسخة احتياطية</button>
       <span class="who-chip" id="whoAmI" dir="ltr"></span>
@@ -926,7 +929,6 @@
       <button type="button" class="btn sm" id="navClose" aria-label="إغلاق" data-i18n-title="navClose">&#10005;</button>
     </div>
     <nav class="tabs nav-list" role="tablist">
-      <button type="button" class="tab-btn" role="tab" data-tab="activity" id="tabBtnActivity" data-i18n="tabActivity">سجل النشاط</button>
       <button type="button" class="tab-btn" role="tab" data-tab="tickets" id="tabBtnTickets" data-i18n="tabTickets">التذاكر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="rdp" id="tabBtnRdp" data-i18n="tabRdp">Remote Desktop</button>
       <button type="button" class="tab-btn" role="tab" data-tab="solutions" id="tabBtnSolutions" data-i18n="tabSolutions">الحلول</button>
@@ -946,6 +948,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="tickdash" id="tabBtnTicketDashboard" data-i18n="tabTicketDash">لوحة التذاكر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="mtdash" id="tabBtnMtDash" data-i18n="tabMtDash">لوحة الصيانات</button>
       <button type="button" class="tab-btn" role="tab" data-tab="eqdash" id="tabBtnEqDash" data-i18n="tabEqDash">طباعة عهد الشركات</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="activity" id="tabBtnActivity" data-i18n="tabActivity">سجل النشاط</button>
     </nav>
     <div class="nav-foot">
       <button type="button" class="nav-icon-btn" id="navSettingsBtn" data-i18n-title="navSettingsTitle" title="الإعدادات">
@@ -2610,8 +2613,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.164';
-  var BUILD_AT = '2026-12-30 11:40';
+  var BUILD = '2026-12-30.167';
+  var BUILD_AT = '2026-12-30 12:10';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3346,6 +3349,30 @@
       URL.revokeObjectURL(url);
     }, 600);
   }
+  /* الوقت والتاريخ في الشريط العلوي */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function paintClock() {
+    var tEl = $('hdrTime'), dEl = $('hdrDate');
+    if (!tEl && !dEl) return;
+    var d = new Date();
+    if (tEl) tEl.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    if (dEl) {
+      var loc = LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+      var txt;
+      try {
+        txt = d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      } catch (e) {
+        txt = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+      }
+      dEl.textContent = txt;
+    }
+  }
+  function startClock() {
+    paintClock();
+    if (window.__clockTimer) return;
+    window.__clockTimer = setInterval(paintClock, 1000);
+  }
+
   function flashNotice(anchorId, text) {
     var anchor = $(anchorId);
     if (!anchor) return;
@@ -3666,6 +3693,8 @@
     accCoAdded: ['تمت إضافة الشركة، وتم اختيارها للحساب.', 'Company Added And Selected.'],
     viewerOnly: ['حسابك للعرض فقط.', 'Your Account Is View Only.'],
     bellEmpty: ['لا توجد إشعارات.', 'No Notifications.'],
+    notifBackupTitle: ['تذكير بالنسخة الاحتياطية', 'Backup Reminder'],
+    notifBackupBody: ['اليوم الخميس: صدّر بيانات شركتك واحفظ الملف على جهازك.', 'It Is Thursday: Export Your Company Data And Keep The File.'],
     notifPkgTitle: ['تجديد باقة غداً', 'Package Renewal Tomorrow'],
     rdMethodAdd: ['إضافة طريقة أخرى...', 'Add Another Method...'],
     rdMethodNewPh: ['اسم الطريقة', 'Method Name'],
@@ -11125,6 +11154,7 @@
   function renderActivity() {
     var host = $('actListHost');
     if (!host) return;
+    if (!isOwnerScope()) { host.textContent = ''; return; }
     var ws = words(norm($('actSearch') ? $('actSearch').value : '').trim());
     var list = activityLog.filter(function (e) {
       if (!isOwnerScope()) {
@@ -11182,8 +11212,24 @@
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
   }
 
+  /* تذكير أسبوعي بالنسخة الاحتياطية: كل خميس، ولكل حساب إشعاره الخاص */
+  function backupReminderId() {
+    var d = new Date();
+    if (d.getDay() !== 4) return '';
+    var iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    return 'backup:' + (sbUser ? str(sbUser.id) : 'local') + ':' + iso;
+  }
   function notifList() {
     var tm = tomorrowStr(), out = [];
+    var brId = backupReminderId();
+    if (brId) {
+      out.push({
+        id: brId,
+        title: T('notifBackupTitle'),
+        body: T('notifBackupBody'),
+        action: 'export'
+      });
+    }
     packages.forEach(function (p) {
       if (str(p.renew).trim() !== tm) return;
       var parts = [];
@@ -11213,6 +11259,7 @@
       b.appendChild(el('small', null, n.body));
       b.addEventListener('click', function () {
         $('bellPanel').hidden = true;
+        if (n.action === 'export') { openSettings(); return; }
         setTab('packages');
         if (n.company) openPkgCo(n.company);
       });
@@ -11244,6 +11291,10 @@
     renderBellList(all);
     var changed = false;
     all.forEach(function (n) { if (!notifRead[n.id]) { notifRead[n.id] = 1; changed = true; } });
+    var keep = backupReminderId();
+    Object.keys(notifRead).forEach(function (k) {
+      if (k.indexOf('backup:') === 0 && k !== keep) { delete notifRead[k]; changed = true; }
+    });
     if (changed && !readOnly()) writeKey(KEY_NOTIF_READ, { ids: notifRead });
     renderBell();
   }
@@ -14628,6 +14679,7 @@
     setTab(savedTab);
     renderAll();
     applyLang();
+    try { startClock(); } catch (e) { /* ignore */ }
     try { liveStart(); } catch (e) { /* ignore */ }
     loadDocs(function () { renderEmployees(); });
   }
@@ -15096,6 +15148,7 @@
   }
   function allowedTab(k) {
     if (isOwnerScope()) return true;
+    if (k === 'activity') return false;
     if (!MY_TABS) return true;
     return MY_TABS.indexOf(k) >= 0;
   }
