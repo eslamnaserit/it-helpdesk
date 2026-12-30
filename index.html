@@ -2637,8 +2637,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.175';
-  var BUILD_AT = '2026-12-30 14:22';
+  var BUILD = '2026-12-30.176';
+  var BUILD_AT = '2026-12-30 14:16';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3733,8 +3733,11 @@
     scopeFixHint: ['السجلات اللي اتسجلت قبل ربط الشركات مش بتظهر لحسابات الشركات. اختر الشركة، وبعدين اضغط «ربط» قدام القسم اللي عايز تربطه.', 'Records saved before companies were linked are hidden from company accounts. Pick a company, then press Assign next to the section.'],
     scopeFixCo: ['الشركة التي ستُربط بها السجلات', 'Company To Assign'],
     scopeFixApply: ['ربط', 'Assign'],
+    scopeFixAll: ['ربط الكل', 'Assign All'],
+    scopeFixAllDone: ['تم ربط {n} سجل في {k} قسم بشركة {c}.', '{n} Records In {k} Sections Assigned To {c}.'],
+    scopeFixAllNone: ['مفيش سجلات ناقصة في أي قسم.', 'No Records Are Missing A Company.'],
+    scopeFixAllAsk: ['هيتم ربط كل السجلات اللي بلا شركة ({n} سجل) بشركة {c}. تكمل؟', 'All Records Without A Company ({n}) Will Be Assigned To {c}. Continue?'],
     scopeFixPick: ['اختر الشركة أولًا.', 'Pick A Company First.'],
-    scopeFixAllDone: ['كل السجلات في هذا القسم مربوطة بشركة بالفعل.', 'Every Record In This Section Already Has A Company.'],
     scopeFixDone: ['تم ربط {n} سجل في «{s}» بشركة {c}.', '{n} Records In "{s}" Assigned To {c}.'],
     permAdd: ['إضافة', 'Add'],
     permEdit: ['تعديل', 'Edit'],
@@ -7741,6 +7744,9 @@
       coSel.appendChild(op);
     });
     wrap.appendChild(coSel);
+    var allBtn = el('button', 'btn primary', T('scopeFixAll'));
+    allBtn.type = 'button';
+    allBtn.id = 'btnScopeFixAll';
     var msg = el('div', 'set-note', '');
     var box = el('div', 'acc-list');
     wrap.appendChild(box);
@@ -7761,7 +7767,7 @@
           var co = str(coSel.value).trim();
           if (!co) { window.alert(T('scopeFixPick')); return; }
           var n = scopeFixAssign(key, co);
-          if (!n) { msg.textContent = T('scopeFixAllDone'); return; }
+          if (!n) { msg.textContent = T('scopeFixAllNone'); return; }
           msg.textContent = T('scopeFixDone', { n: num(n), s: T(pair[1]), c: co });
           ensureData();
           renderAll();
@@ -7771,6 +7777,31 @@
         box.appendChild(row);
       });
     }
+    function totalMissing() {
+      var n = 0;
+      SCOPE_FIX_KEYS.forEach(function (pair) {
+        var list = Array.isArray(cloudCache[pair[0]]) ? cloudCache[pair[0]] : [];
+        n += scopeFixMissing(pair[0], list).length;
+      });
+      return n;
+    }
+    allBtn.addEventListener('click', function () {
+      var co = str(coSel.value).trim();
+      if (!co) { window.alert(T('scopeFixPick')); return; }
+      var total = totalMissing();
+      if (!total) { msg.textContent = T('scopeFixAllNone'); return; }
+      if (!window.confirm(T('scopeFixAllAsk', { n: num(total), c: co }))) return;
+      var sum = 0, secs = 0;
+      SCOPE_FIX_KEYS.forEach(function (pair) {
+        var n = scopeFixAssign(pair[0], co);
+        if (n) { sum += n; secs++; }
+      });
+      ensureData();
+      renderAll();
+      paint();
+      msg.textContent = sum ? T('scopeFixAllDone', { n: num(sum), k: num(secs), c: co }) : T('scopeFixAllNone');
+    });
+    wrap.appendChild(allBtn);
     paint();
     wrap.appendChild(msg);
     openRec(T('scopeFixSub'), T('scopeFixTitle'), wrap, null);
