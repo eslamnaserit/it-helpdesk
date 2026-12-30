@@ -464,6 +464,7 @@
   /* ---------- صندوق اقتراحات (combo) ---------- */
   .combo { position: relative; display: block; }
   .combo input { padding-inline-end: 32px; }
+  .combo input.co-pick { cursor: pointer; }
   .combo-toggle {
     position: absolute; inset-inline-end: 0; top: 0; bottom: 0; width: 30px;
     border: none; background: transparent; cursor: pointer; color: var(--muted);
@@ -2663,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.192';
-  var BUILD_AT = '2026-12-30 16:56';
+  var BUILD = '2026-12-30.193';
+  var BUILD_AT = '2026-12-30 17:06';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3986,6 +3987,9 @@
     coAddAsk: ['اسم الشركة الجديدة؟', 'New Company Name?'],
     coAddNewTitle: ['شركة جديدة', 'New Company'],
     coAddSaveBtn: ['حفظ الشركة', 'Save Company'],
+    coUnifyBtn: ['توحيد أسماء الشركات', 'Merge Company Names'],
+    coUnifyAsk: ['سيتم توحيد اسم كل شركة على اسم واحد في كل السجلات: المخزن، الجرد، الموردين، الصيانة، Remote Desktop، IP، C-Panel، المشتريات، الباقات، الموظفين، التذاكر. هل تريد المتابعة؟', 'Every Company Name Will Be Merged Into One Name Per Company Across All Records. Continue?'],
+    coUnifyDone: ['تم التوحيد: {n} سجل، و {c} شركة.', 'Merged {n} Records Across {c} Companies.'],
     coAddHint: ['اكتب اسم الشركة بالعربية وبالإنجليزية. الاسم العربي اختياري، وعند عدم كتابته يُعرض الاسم الإنجليزي مكانه.', 'Enter The Company Name In Arabic And English. The Arabic Name Is Optional; When It Is Empty The English Name Is Shown Instead.'],
     coAddNeed: ['اكتب اسم الشركة بالإنجليزية أو بالعربية.', 'Enter The Company Name In English Or Arabic.'],
     coRename: ['تغيير اسم الشركة', 'Rename Company'],
@@ -4893,6 +4897,11 @@
     this.input = input;
     this.key = input.getAttribute('data-combo');
     this.isCo = (this.key === 'ccompany' || this.key === 'icompany' || this.key === 'tcompany');
+    if (this.isCo) {
+      input.readOnly = true;
+      input.setAttribute('aria-readonly', 'true');
+      input.classList.add('co-pick');
+    }
     this.rows = [];
     this.active = -1;
     this.open = false;
@@ -4963,24 +4972,18 @@
     var isCo = this.isCo;
     var qk = norm(filterText).replace(/[\s_\-\.\/]+/g, '');
     var matches = all;
-    if (!showAll && q) {
-      matches = all.filter(function (v) {
-        if (norm(v).indexOf(q) >= 0) return true;
-        if (!isCo) return false;
-        return coAliasList(v).some(function (k) { return k.indexOf(qk) >= 0; });
-      });
-    }
-    var typed = str(this.input.value).trim();
-    var tk = norm(typed).replace(/[\s_\-\.\/]+/g, '');
     var rows = [];
-    var typedKnown = hasValue(all, typed);
-    if (!typedKnown && isCo && typed) {
-      typedKnown = all.some(function (v) { return coAliasList(v).indexOf(tk) >= 0; });
+    if (isCo) {
+      if (this.key === 'tcompany') rows.push({ kind: 'val', value: '', label: T('allCompanies') });
+      all.forEach(function (v) { rows.push({ kind: 'val', value: v }); });
+    } else {
+      if (!showAll && q) {
+        matches = all.filter(function (v) { return norm(v).indexOf(q) >= 0; });
+      }
+      var typed = str(this.input.value).trim();
+      if (typed && !hasValue(all, typed)) rows.push({ kind: 'new', value: typed });
+      matches.forEach(function (v) { rows.push({ kind: 'val', value: v }); });
     }
-    if (typed && !typedKnown) {
-      rows.push({ kind: 'new', value: typed });
-    }
-    matches.forEach(function (v) { rows.push({ kind: 'val', value: v }); });
     this.rows = rows;
     this.active = rows.length ? 0 : -1;
 
@@ -4996,7 +4999,7 @@
         var span = el('span', 'opt-new', T('comboAdd', { v: row.value }));
         opt.appendChild(span);
       } else {
-        opt.textContent = isCo ? coLabel(row.value) : row.value;
+        opt.textContent = row.label ? row.label : (isCo ? coLabel(row.value) : row.value);
         opt.dir = 'auto';
       }
       if (i === self.active) opt.classList.add('active');
@@ -5084,7 +5087,7 @@
 
   Combo.prototype.pick = function (value) {
     this.input.value = value;
-    rememberValue(this.key, value);
+    if (!this.isCo) rememberValue(this.key, value);
     this.close();
     try { this.input.focus(); } catch (e) { /* ignore */ }
     try { this.input.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { /* ignore */ }
@@ -6501,19 +6504,10 @@
         });
       });
     }
-    /* Tecno Air Gate شركة واحدة: لو متسجلين منفصلين مننسجهم */
-    var ti = -1, ai = -1;
-    list.forEach(function (c, i) {
-      var n = str(c.name).trim().toLowerCase();
-      if (n === 'tecno') ti = i;
-      if (n === 'air gate') ai = i;
-    });
-    if (ti >= 0 && ai >= 0) {
-      list[ti].name = 'Techno Air Gate';
-      if (!list[ti].logo && list[ai].logo) list[ti].logo = list[ai].logo;
-      list.splice(ai, 1);
-      coSaveList(list);
-    }
+    /* شركة واحدة لكل مجموعة أسماء متقاربة */
+    var mg = coMergeList(list);
+    list = mg.list;
+    if (mg.changed && isOwnerScope()) coSaveList(list);
     /* لو مفيش شركات، أو لسه أسماء مؤقتة (شركة 1..4)، نبدأ بأسماء الشركات الحقيقية */
     var placeholders = list.length > 0 && list.every(function (c) {
       return /^(شركة|Company)\s*\d+$/.test(str(c.name).trim());
@@ -7124,8 +7118,13 @@
   function coEntry(name) {
     var l = [];
     try { l = coList(); } catch (e) { l = []; }
-    for (var i = 0; i < l.length; i++) if (coSame(l[i].name, name)) return l[i];
-    return null;
+    var hit = null;
+    for (var i = 0; i < l.length; i++) {
+      if (!coSame(l[i].name, name)) continue;
+      if (str(l[i].nameAr) || str(l[i].nameEn)) return l[i];
+      if (!hit) hit = l[i];
+    }
+    return hit;
   }
   function coLabel(name) {
     var v = str(name);
@@ -7139,6 +7138,23 @@
     }
     if (b) return LANG === 'en' ? b.en : b.ar;
     return v;
+  }
+  /* شركة واحدة لكل مجموعة أسماء: ندمج أي تكرار في سجل واحد */
+  function coMergeList(list) {
+    var out = [], byKey = {}, changed = false;
+    (list || []).forEach(function (co) {
+      if (!co) return;
+      var k = coKey(co.name);
+      var cur = byKey[k];
+      if (!cur) { byKey[k] = co; out.push(co); return; }
+      changed = true;
+      var curNamed = str(cur.nameAr) || str(cur.nameEn);
+      var thisNamed = str(co.nameAr) || str(co.nameEn);
+      if (!curNamed && thisNamed) { cur.nameAr = str(co.nameAr); cur.nameEn = str(co.nameEn); }
+      if (!str(cur.logo) && str(co.logo)) cur.logo = co.logo;
+      if (!str(cur.prefix) && str(co.prefix)) cur.prefix = co.prefix;
+    });
+    return { list: out, changed: changed };
   }
   function coSetNames(id, ar, en) {
     var l = coList().slice();
@@ -8211,11 +8227,23 @@
       try { renderCoGrid(); } catch (e) { /* ignore */ }
     });
     addBar.appendChild(addBtn);
+    var unBtn = el('button', 'btn', T('coUnifyBtn'));
+    unBtn.type = 'button';
+    unBtn.id = 'coUnifyBtn';
+    unBtn.style.marginInlineStart = '8px';
+    unBtn.addEventListener('click', function () {
+      if (!window.confirm(T('coUnifyAsk'))) return;
+      coUnifyRecords();
+    });
+    addBar.appendChild(unBtn);
     host.appendChild(addBar);
     if (!list.length) { host.appendChild(el('div', 'empty', T('coNoneMine'))); return; }
     function cnt(arr, nm) {
       return (arr || []).filter(function (r) { return norm(str(r.company)) === norm(nm); }).length;
     }
+    var mgo = coMergeList(list);
+    list = mgo.list;
+    if (mgo.changed) coSaveList(list);
     var grid = el('div', 'co-mini-grid');
     host.appendChild(grid);
     list.forEach(function (co) {
@@ -8262,6 +8290,70 @@
       wrap.appendChild(foot);
       grid.appendChild(wrap);
     });
+  }
+
+  /* توحيد أسماء الشركات على اسم واحد لكل شركة داخل كل السجلات */
+  function coUnifyRecords() {
+    if (readOnly()) { readOnlyNotice(); return; }
+    var mg = coMergeList(coEnsurePrefix());
+    var survivors = mg.list;
+    var map = {};
+    survivors.forEach(function (co) { map[coKey(co.name)] = str(co.name); });
+    function canon(v) {
+      var t = str(v).trim();
+      if (!t) return t;
+      var k = coKey(t);
+      if (map[k]) return map[k];
+      var b = coBuiltin(t);
+      return b ? b.en : t;
+    }
+    function walk(x) {
+      var n = 0;
+      if (!x || typeof x !== 'object') return 0;
+      if (Array.isArray(x)) {
+        x.forEach(function (it) { n += walk(it); });
+        return n;
+      }
+      Object.keys(x).forEach(function (k) {
+        var v = x[k];
+        if (typeof v === 'string') {
+          if (k === 'company') {
+            var nv = canon(v);
+            if (nv !== v) { x[k] = nv; n++; }
+          }
+          return;
+        }
+        n += walk(v);
+      });
+      return n;
+    }
+    var keys = [KEY_T, KEY_I, KEY_ST, KEY_SUP, KEY_PUR, KEY_PKG, KEY_IP, KEY_CPANEL, KEY_RDP, KEY_MT, KEY_S, KEY_E];
+    var changed = 0;
+    keys.forEach(function (k) {
+      var o = readObj(k);
+      if (!o) return;
+      var c = walk(o);
+      if (c) { writeKey(k, o); changed += c; }
+    });
+    [KEY_PUR_CO, KEY_PKG_CO].forEach(function (k) {
+      var o = readObj(k);
+      if (!o || !Array.isArray(o.items)) return;
+      var c = 0;
+      o.items.forEach(function (it) {
+        if (!it) return;
+        var nv = canon(it.name);
+        if (nv && nv !== it.name) { it.name = nv; c++; }
+        if (it.company) {
+          var nv2 = canon(it.company);
+          if (nv2 !== it.company) { it.company = nv2; c++; }
+        }
+      });
+      if (c) { writeKey(k, o); changed += c; }
+    });
+    if (mg.changed) coSaveList(survivors);
+    try { ensureData(); } catch (e) { /* ignore */ }
+    try { renderAll(); } catch (e) { /* ignore */ }
+    window.alert(T('coUnifyDone', { n: num(changed), c: num(survivors.length) }));
   }
 
   /* تعديل اسم الشركة بالعربي والإنجليزي */
