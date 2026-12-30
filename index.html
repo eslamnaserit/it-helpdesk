@@ -2610,8 +2610,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.162';
-  var BUILD_AT = '2026-12-30 10:40';
+  var BUILD = '2026-12-30.164';
+  var BUILD_AT = '2026-12-30 11:40';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3501,6 +3501,12 @@
     demoBlocked: ['هذه نسخة تجريبية للعرض فقط: لا يمكنك التعديل أو الإضافة أو الحذف أو الاستيراد.', 'This Is A Demo Version For Viewing Only: You Cannot Add, Edit, Delete Or Import.'],
     viewerBlocked: ['حسابك للعرض فقط: لا يمكنك الإضافة أو التعديل أو الحذف.', 'Your Account Is View-Only: You Cannot Add, Edit Or Delete.'],
     btnExport: ['تصدير نسخة احتياطية', 'Export Backup'],
+    exportAllBtn: ['تصدير البيانات', 'Export Data'],
+    exportAllHint: ['ينزّل بيانات الشركة المختارة في ملف Excel واحد، فيه شيت لكل قسم.', 'Downloads The Selected Company Into One Excel File, With A Sheet Per Section.'],
+    exportDone: ['جارٍ تنزيل ملف البيانات.', 'The Data File Is Downloading.'],
+    exportCompanyLbl: ['الشركة المطلوب تصديرها', 'Company To Export'],
+    exportPickCompany: ['اختر شركة أولًا.', 'Choose A Company First.'],
+    exportNoData: ['لا توجد بيانات لهذه الشركة.', 'There Is No Data For This Company.'],
     btnImport: ['استيراد نسخة احتياطية', 'Import Backup'],
     langSwitch: ['English', 'عربي'],
     langSwitchTitle: ['Switch to English', 'التبديل للعربية'],
@@ -7314,6 +7320,30 @@
   function openSettings() {
     var wrap = el('div', 'set-wrap');
     var moved = 0;
+    var cosList = isOwnerScope() ? allCompanyNames() : (MY_COMPANIES || []).slice();
+    wrap.appendChild(el('div', 'acc-form-label', T('exportCompanyLbl')));
+    var coSel = document.createElement('select');
+    coSel.className = 'auth-input';
+    coSel.id = 'exportCompanySel';
+    coSel.dir = 'rtl';
+    cosList.forEach(function (nm) {
+      var op = document.createElement('option');
+      op.value = str(nm);
+      op.textContent = str(nm);
+      coSel.appendChild(op);
+    });
+    wrap.appendChild(coSel);
+    var expAll = el('button', 'btn primary', T('exportAllBtn'));
+    expAll.type = 'button';
+    expAll.id = 'btnExportAll';
+    expAll.addEventListener('click', function () {
+      var co = str(coSel.value).trim();
+      if (!co) { window.alert(T('exportPickCompany')); return; }
+      exportCompanyData(co);
+    });
+    wrap.appendChild(expAll);
+    wrap.appendChild(el('div', 'hint', T('exportAllHint')));
+    moved++;
     var adminTools = !!(!DEMO_MODE && sbUser && SB_CONFIG && SB_CONFIG.adminUserId && sbUser.id === SB_CONFIG.adminUserId);
     ['btnExport', 'btnImport', 'btnLocalImport'].forEach(function (id) {
       var b = $(id);
@@ -13813,6 +13843,164 @@
       };
       var json = JSON.stringify(payload, null, 2);
       downloadBlob(new Blob([json], { type: 'application/json' }), 'helpdesk-backup-' + todayStr() + '.json');
+    });
+  }
+
+  /* بناء ملف Excel فيه عدة شيتات */
+  function buildXlsxBook(sheets, rtl) {
+    var list = (sheets || []).filter(function (x) { return x && x.headers && x.headers.length; });
+    if (!list.length) return null;
+    var names = [];
+    list.forEach(function (x, i) {
+      var nm = str(x.name).replace(/[\[\]\*\?\/\\:]/g, ' ').slice(0, 31) || ('Sheet' + (i + 1));
+      while (names.indexOf(nm) >= 0) nm = nm.slice(0, 28) + '_' + (i + 1);
+      names.push(nm);
+    });
+    var head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    var ct = head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>';
+    list.forEach(function (x, i) {
+      ct += '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+    });
+    ct += '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+
+    var rels = head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>';
+
+    var sheetsXml = '';
+    list.forEach(function (x, i) {
+      sheetsXml += '<sheet name="' + xmlEsc(names[i]) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>';
+    });
+    var workbook = head + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets>' + sheetsXml + '</sheets></workbook>';
+
+    var wbRels = head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+    list.forEach(function (x, i) {
+      wbRels += '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>';
+    });
+    wbRels += '<Relationship Id="rId' + (list.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>';
+    wbRels += '</Relationships>';
+
+    var files = [
+      { name: '[Content_Types].xml', text: ct },
+      { name: '_rels/.rels', text: rels },
+      { name: 'xl/workbook.xml', text: workbook },
+      { name: 'xl/_rels/workbook.xml.rels', text: wbRels },
+      { name: 'xl/styles.xml', text: XLSX_STYLES }
+    ];
+    list.forEach(function (x, i) {
+      files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', text: buildSheetXml(x.headers, x.rows || [], rtl) });
+    });
+    return zipStore(files.map(function (f) { return { name: f.name, bytes: utf8Bytes(f.text) }; }));
+  }
+
+  /* تصدير بيانات شركة واحدة في ملف Excel واحد */
+  var EXPORT_ITEM_LABELS = ['النوع', 'الماركة', 'الموديل', 'السيريال', 'MAC', 'رقم الشريحة', 'اللون', 'المعالج', 'الرام', 'التخزين', 'كارت الشاشة', 'البوصة', 'المنافذ', 'تاريخ التسليم', 'الحالة', 'ملاحظات'];
+  var EXPORT_INV_LABELS = {
+    status: 'الحالة', location: 'الموقع', locationDetail: 'تفصيل الموقع', type: 'النوع', brand: 'الماركة',
+    model: 'الموديل', serial: 'السيريال', mac: 'MAC', cpu: 'المعالج', ram: 'الرام', storage: 'التخزين',
+    gpu: 'كارت الشاشة', inches: 'البوصة', ports: 'المنافذ', colour: 'اللون', monitor: 'الشاشة',
+    monitorSerial: 'سيريال الشاشة', mouse: 'الماوس', keyboard: 'الكيبورد', employee: 'الموظف',
+    company: 'الشركة', jobTitle: 'الوظيفة', tag: 'الوسم', notes: 'ملاحظات'
+  };
+
+  function exportCompanyData(co) {
+    var target = norm(co);
+    function pick(key, arr) {
+      return (Array.isArray(arr) ? arr : []).filter(function (r) { return norm(scopeCompanyOf(key, r)) === target; });
+    }
+    loadDocs(function () {
+      var sheets = [];
+      var empList = pick(KEY_E, employees);
+      var invH = INV_FIELDS.map(function (k) { return EXPORT_INV_LABELS[k] || k; });
+      var eqH = ['الموظف', 'رقم الموظف', 'الشركة', 'الوظيفة', 'القسم', 'الموقع'].concat(EXPORT_ITEM_LABELS);
+      var eqRows = [];
+      empList.forEach(function (e) {
+        var its = Array.isArray(e.items) ? e.items : [];
+        if (!its.length) { eqRows.push([e.name, e.empId, e.company, e.jobTitle, e.department, e.location].concat(ITEM_FIELDS.map(function () { return ''; }))); return; }
+        its.forEach(function (it) {
+          eqRows.push([e.name, e.empId, e.company, e.jobTitle, e.department, e.location].concat(ITEM_FIELDS.map(function (k) {
+            return k === 'deliveryDate' ? fmtDate(it[k]) : str(it[k]);
+          })));
+        });
+      });
+      if (eqRows.length) sheets.push({ name: 'العهد', headers: eqH, rows: eqRows });
+
+      var invRows = pick(KEY_I, inventory).map(function (r) { return INV_FIELDS.map(function (k) { return str(r[k]); }); });
+      if (invRows.length) sheets.push({ name: 'الحصر', headers: invH, rows: invRows });
+      var stRows = pick(KEY_ST, stock).map(function (r) { return INV_FIELDS.map(function (k) { return str(r[k]); }); });
+      if (stRows.length) sheets.push({ name: 'المخزن', headers: invH, rows: stRows });
+
+      var supRows = pick(KEY_SUP, suppliers).map(function (x) { return [x.name, x.phone, x.supplies, x.status === 'both' ? 'مورد ومخزن' : (x.status === 'imported' ? 'تم استيراده' : 'جديد'), x.notes]; });
+      if (supRows.length) sheets.push({ name: 'الموردون', headers: ['الاسم', 'الهاتف', 'التوريدات', 'الحالة', 'ملاحظات'], rows: supRows });
+
+      var mtRows = pick(KEY_MT, maintenance).map(function (x) {
+        return [x.employee, x.empId, x.device, x.deviceType, x.type, x.status, fmtDate(x.requestDate), fmtDate(x.date), fmtDate(x.nextDate), x.problem, x.solution, x.work, x.cost, x.notes];
+      });
+      if (mtRows.length) sheets.push({ name: 'الصيانات', headers: ['الموظف', 'رقم الموظف', 'الجهاز', 'نوع الجهاز', 'النوع', 'الحالة', 'تاريخ الطلب', 'التاريخ', 'التاريخ القادم', 'المشكلة', 'الحل', 'العمل', 'التكلفة', 'ملاحظات'], rows: mtRows });
+
+      var purRows = [];
+      pick(KEY_PUR, purchases).forEach(function (x) {
+        var tot = purTotalOf(x), rem = purRemainingOf(x);
+        var items = Array.isArray(x.items) ? x.items : [];
+        if (!items.length) { purRows.push([x.purpose, x.dept, x.workDate, x.advDate, x.buyDate, x.advAmount, tot, rem, '', '', '']); return; }
+        items.forEach(function (it) {
+          purRows.push([x.purpose, x.dept, x.workDate, x.advDate, x.buyDate, x.advAmount, tot, rem, it.name, it.amount, it.notes]);
+        });
+      });
+      if (purRows.length) sheets.push({ name: 'المشتريات', headers: ['الغرض', 'القسم', 'تاريخ العمل', 'تاريخ الدفعة', 'تاريخ الشراء', 'الدفعة', 'الإجمالي', 'المتبقي', 'البند', 'المبلغ', 'ملاحظات البند'], rows: purRows });
+
+      var pkgRows = pick(KEY_PKG, packages).map(function (x) {
+        return [x.number, x.name, x.price, x.isp, x.location, fmtDate(x.renew), x.appUser, x.appPass, x.routerUser, x.routerPass, x.wifiUser, x.wifiPass, x.details];
+      });
+      if (pkgRows.length) sheets.push({ name: 'الباقات', headers: ['الرقم', 'الاسم', 'السعر', 'مزود الخدمة', 'الموقع', 'التجديد', 'مستخدم التطبيق', 'كلمة مرور التطبيق', 'مستخدم الراوتر', 'كلمة مرور الراوتر', 'شبكة الواي فاي', 'كلمة مرور الواي فاي', 'تفاصيل'], rows: pkgRows });
+
+      var ipRows = pick(KEY_IP, ipDevices).map(function (x) { return [x.name, x.type, x.addr, x.mac, x.location, x.notes]; });
+      if (ipRows.length) sheets.push({ name: 'أجهزة IP', headers: ['الاسم', 'النوع', 'العنوان', 'MAC', 'الموقع', 'ملاحظات'], rows: ipRows });
+
+      var cpRows = pick(KEY_CPANEL, cpRecords).map(function (x) { return [x.domain, x.user, x.pass, x.details]; });
+      if (cpRows.length) sheets.push({ name: 'C-Panel', headers: ['الدومين', 'المستخدم', 'كلمة المرور', 'تفاصيل'], rows: cpRows });
+
+      var rdRows = pick(KEY_RDP, rdpRecords).map(function (x) { return [x.emp, x.conn, x.pass, x.method]; });
+      if (rdRows.length) sheets.push({ name: 'Remote Desktop', headers: ['الموظف', 'الاتصال', 'كلمة المرور', 'الطريقة'], rows: rdRows });
+
+      var tkRows = pick(KEY_T, tickets).map(function (x) {
+        return [x.user, x.dept, x.jobTitle, x.location, x.device, x.description, x.category, x.priority, x.status, fmtDate(x.date)];
+      });
+      if (tkRows.length) sheets.push({ name: 'التذاكر', headers: ['المستخدم', 'القسم', 'الوظيفة', 'الموقع', 'الجهاز', 'الوصف', 'التصنيف', 'الأهمية', 'الحالة', 'التاريخ'], rows: tkRows });
+
+      var solRows = pick(KEY_S, solutions).map(function (x) { return [x.title, x.problem, x.steps, x.tags]; });
+      if (solRows.length) sheets.push({ name: 'الحلول', headers: ['العنوان', 'المشكلة', 'الخطوات', 'الوسوم'], rows: solRows });
+
+      var lgRows = (activityLog || []).filter(function (e) { return norm(e.co || '') === target; }).map(function (e) {
+        var act = e.action === 'add' ? 'إضافة' : (e.action === 'edit' ? 'تعديل' : 'حذف');
+        return [logWhen(e.at), e.who, logSectionLabel(e.section), act, e.item];
+      });
+      if (lgRows.length) sheets.push({ name: 'سجل النشاط', headers: ['التاريخ', 'المستخدم', 'القسم', 'الإجراء', 'البند'], rows: lgRows });
+
+      if (!sheets.length) { window.alert(T('exportNoData')); return; }
+      var sum = [
+        ['الشركة', str(co)],
+        ['تاريخ التصدير', todayStr()],
+        ['الإصدار', BUILD],
+        ['الحساب', (sbUser && sbUser.email) ? str(sbUser.email) : ''],
+        ['عدد الموظفين', String(empList.length)],
+        ['عدد الأقسام المصدَّرة', String(sheets.length)]
+      ];
+      sheets.unshift({ name: 'ملخص', headers: ['البند', 'القيمة'], rows: sum });
+
+      try {
+        var bytes = buildXlsxBook(sheets, LANG === 'ar');
+        var safeCo = str(co).replace(/[\\\/:*?"<>|]/g, '-').trim() || 'company';
+        downloadBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'eslam-it-' + safeCo + '-' + todayStr() + '.xlsx');
+        flashNotice('whoAmI', T('exportDone'));
+      } catch (e) {
+        window.alert(T('exportFail'));
+      }
     });
   }
 
