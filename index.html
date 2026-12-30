@@ -2270,6 +2270,10 @@
             <datalist id="rdEmpList"></datalist>
           </div>
           <div class="field">
+            <label for="rdCompany" data-i18n="thCompany">الشركة</label>
+            <input type="text" id="rdCompany" data-combo="ccompany" autocomplete="off">
+          </div>
+          <div class="field">
             <label for="rdMethod" data-i18n="rdMethod">طريقة الاتصال</label>
             <select id="rdMethod"></select>
             <input type="text" id="rdMethodNew" data-i18n-ph="rdMethodNewPh" placeholder="اسم الطريقة" hidden>
@@ -2588,8 +2592,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.145';
-  var BUILD_AT = '2026-12-30 08:10';
+  var BUILD = '2026-12-30.146';
+  var BUILD_AT = '2026-12-30 08:40';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2846,6 +2850,7 @@
   /* شركة السجل: بعض الأقسام مربوطة بالموظف مش بخانة شركة */
   function scopeCompanyOf(key, rec) {
     if (!rec || typeof rec !== 'object') return '';
+    if (key === KEY_RDP && str(rec.company).trim()) return str(rec.company);
     if (key === KEY_RDP || key === KEY_DOCS) {
       var nm = norm(rec.emp || rec.empName || '');
       if (!nm) return '';
@@ -10541,13 +10546,25 @@
       id: str(r.id) || genId(),
       createdAt: typeof r.createdAt === 'number' ? r.createdAt : Date.now(),
       emp: emp,
+      company: str(r.company).trim(),
       conn: conn,
       pass: str(r.pass).trim(),
       method: str(r.method).trim()
     };
   }
 
-  function rdpHay(d) { return norm([d.emp, d.conn, d.pass, d.method].join(' ')); }
+  function rdpCompanyOf(d) {
+    var co = str(d && d.company).trim();
+    if (co) return co;
+    var nm = norm(d && d.emp);
+    if (!nm) return '';
+    for (var i = 0; i < employees.length; i++) {
+      if (norm(employees[i].name) === nm) return str(employees[i].company).trim();
+    }
+    return '';
+  }
+
+  function rdpHay(d) { return norm([d.emp, d.company, d.conn, d.pass, d.method].join(' ')); }
 
   function fillRdpEmployees() {
     var dl = $('rdEmpList');
@@ -10851,7 +10868,7 @@
     table.className = 'rd-table';
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('rdEmp'), T('rdMethod'), T('rdConn'), T('rdPass'), '', T('thActions')].forEach(function (h) {
+    [T('rdEmp'), T('thCompany'), T('rdMethod'), T('rdConn'), T('rdPass'), '', T('thActions')].forEach(function (h) {
       var th = el('th', h ? null : 'rd-spacer', h);
       if (!h) th.setAttribute('aria-hidden', 'true');
       hr.appendChild(th);
@@ -10864,6 +10881,10 @@
       var tdE = document.createElement('td');
       tdE.appendChild(el('div', 'emp-name', d.emp || '\u2014'));
       tr.appendChild(tdE);
+      var tdCo = document.createElement('td');
+      var coVal = rdpCompanyOf(d);
+      tdCo.appendChild(el('div', coVal ? 'rd-co' : 'rd-co muted-cell', coVal || '\u2014'));
+      tr.appendChild(tdCo);
       var tdM = document.createElement('td');
       var mWrap = el('div', 'rd-method', d.method || '\u2014');
       if (!d.method) mWrap.classList.add('muted-cell');
@@ -10924,7 +10945,7 @@
 
   function resetRdpForm() {
     editingRdpId = null;
-    ['rdEmp', 'rdConn', 'rdPass', 'rdMethodNew'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+    ['rdEmp', 'rdCompany', 'rdConn', 'rdPass', 'rdMethodNew'].forEach(function (id) { if ($(id)) $(id).value = ''; });
     if ($('rdPass')) $('rdPass').type = 'password';
     if ($('rdMethod')) { $('rdMethod').value = ''; rdpMethodNewPaint(); }
     if ($('rdError')) $('rdError').textContent = '';
@@ -10939,6 +10960,7 @@
     if (!d) return;
     editingRdpId = id;
     $('rdEmp').value = d.emp || '';
+    if ($('rdCompany')) $('rdCompany').value = d.company || '';
     $('rdConn').value = d.conn || '';
     $('rdPass').value = d.pass || '';
     if ($('rdMethod')) { fillRdpMethods(); $('rdMethod').value = d.method || ''; rdpMethodNewPaint(); }
@@ -10965,7 +10987,9 @@
         writeKey(KEY_RDP_METHODS, { items: rdpMethods });
       }
     }
-    var data = { emp: emp, conn: $('rdConn').value.trim(), pass: $('rdPass').value.trim(), method: method };
+    var co = str($('rdCompany') ? $('rdCompany').value : '').trim();
+    if (!co) co = rdpCompanyOf({ emp: emp });
+    var data = { emp: emp, company: co, conn: $('rdConn').value.trim(), pass: $('rdPass').value.trim(), method: method };
     if (editingRdpId) {
       for (var i = 0; i < rdpRecords.length; i++) {
         if (rdpRecords[i].id === editingRdpId) {
