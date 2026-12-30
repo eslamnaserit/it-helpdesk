@@ -2665,8 +2665,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.185';
-  var BUILD_AT = '2026-12-30 15:12';
+  var BUILD = '2026-12-30.186';
+  var BUILD_AT = '2026-12-30 15:22';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3962,6 +3962,8 @@
     tabCompanies: ['كل الشركات', 'All Companies'],
     companiesHint: ['كل شركة بأرقامها والمسؤولين عنها من حسابات الموظفين. اضغط «فتح» لعرض عهد الشركة.', 'Every Company With Its Numbers And The IT Accounts Responsible For It. Press Open To See Its Custody.'],
     companiesOpen: ['فتح', 'Open'],
+    companiesAccounts: ['الحسابات', 'Accounts'],
+    accsOfCompany: ['حسابات {c}', 'Accounts Of {c}'],
     companiesPeople: ['المسؤولون عن IT', 'Responsible IT Accounts'],
     companiesNoPeople: ['لا يوجد حساب مرتبط بهذه الشركة.', 'No Account Is Linked To This Company.'],
     companiesFreeTag: ['فري لانس', 'Freelance'],
@@ -7006,8 +7008,9 @@
   }
   /* زر الحسابات يظهر للمالك ومدير IT فقط، ويتحدث بعد تحميل صف العضوية */
   function syncAccountsNav() {
+    /* الحسابات بقت تُدار من داخل الشركة، فزرها مش في الشريط الجانبي */
     var b = $('navAccountsBtn');
-    if (b) b.hidden = !canManageAccounts();
+    if (b) b.hidden = true;
   }
   function isAdminUser() {
     if (DEMO_MODE || !sbUser) return false;
@@ -7316,7 +7319,8 @@
     };
   }
 
-  function openAccounts() {
+  function openAccounts(preCo) {
+    var focusCo = str(preCo);
     if (!canManageAccounts()) { window.alert(T('accNoAdmin')); return; }
     if (DEMO_MODE) { window.alert(T('accDemoNo')); return; }
     if (isItManager() && !isAdminUser()) { openManagerAccounts(); return; }
@@ -7378,6 +7382,12 @@
     form.appendChild(el('div', 'acc-form-label', T('accCompanies')));
     var coWrap = el('div', 'acc-co-wrap');
     var boxes = [];
+    var preName = '';
+    if (focusCo) {
+      var allCo = allCompanyNames();
+      for (var pi = 0; pi < allCo.length; pi++) { if (norm(allCo[pi]) === norm(focusCo)) { preName = allCo[pi]; break; } }
+      if (!preName) { for (var pj = 0; pj < allCo.length; pj++) { if (coSame(allCo[pj], focusCo)) { preName = allCo[pj]; break; } } }
+    }
     allCompanyNames().forEach(function (nm) {
       var lb = document.createElement('label');
       lb.className = 'acc-co';
@@ -7385,6 +7395,7 @@
       cb.type = 'checkbox';
       cb.value = nm;
       if (accNewCoPending && norm(accNewCoPending) === norm(nm)) cb.checked = true;
+      if (!accNewCoPending && preName && norm(nm) === norm(preName)) cb.checked = true;
       lb.appendChild(cb);
       lb.appendChild(document.createTextNode(' ' + nm));
       coWrap.appendChild(lb);
@@ -7741,6 +7752,12 @@
       listBox.textContent = '';
       listBox.appendChild(el('div', 'acc-form-title', T('accListTitle')));
       var rows = membersList.filter(function (m) { return !accIsOwnerRow(m); });
+      if (focusCo) {
+        rows = rows.filter(function (m) {
+          var cos = Array.isArray(m.companies) ? m.companies.map(str) : [];
+          return cos.some(function (c) { return coSame(c, focusCo); });
+        });
+      }
       if (!rows.length) {
         listBox.appendChild(el('div', 'empty-sm', T('accEmpty')));
         return;
@@ -8124,6 +8141,11 @@
         });
       }
       var foot = el('div', 'co-mini-foot');
+      var accBtn = el('button', 'btn sm', T('companiesAccounts'));
+      accBtn.type = 'button';
+      accBtn.style.marginInlineEnd = '6px';
+      accBtn.addEventListener('click', function () { openAccounts(nm); });
+      foot.appendChild(accBtn);
       var openBtn = el('button', 'btn', T('companiesOpen'));
       openBtn.type = 'button';
       openBtn.addEventListener('click', function () {
