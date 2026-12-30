@@ -2637,8 +2637,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.172';
-  var BUILD_AT = '2026-12-30 12:34';
+  var BUILD = '2026-12-30.173';
+  var BUILD_AT = '2026-12-30 12:42';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -6961,7 +6961,8 @@
 
   function accNoNewCols(e) {
     var m = str(e && e.message ? e.message : e);
-    return m.indexOf('account_type') >= 0 || m.indexOf('job_title') >= 0;
+    return m.indexOf('account_type') >= 0 || m.indexOf('job_title') >= 0 ||
+      m.indexOf('can_add') >= 0 || m.indexOf('can_delete') >= 0;
   }
 
   function accNoTabsSupport(e) {
@@ -7334,6 +7335,8 @@
             if (r2 && r2.error && accNoNewCols(r2.error)) {
               delete newRow.account_type;
               delete newRow.job_title;
+              delete newRow.can_add;
+              delete newRow.can_delete;
               return sb.from('app_members').update(newRow).eq('user_id', newId).then(function (r3) {
                 done(!!(r3 && r3.error));
               }).catch(function () { done(true); });
@@ -7479,6 +7482,8 @@
               if (accNoNewCols(res.error)) {
                 delete payload.account_type;
                 delete payload.job_title;
+                delete payload.can_add;
+                delete payload.can_delete;
                 return sb.from('app_members').update(payload).eq('user_id', str(m.user_id)).then(function (r3) {
                   if (r3 && r3.error) throw r3.error;
                   return true;
