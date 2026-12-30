@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.193';
-  var BUILD_AT = '2026-12-30 17:06';
+  var BUILD = '2026-12-30.194';
+  var BUILD_AT = '2026-12-30 17:24';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -6493,7 +6493,7 @@
     var host = $('coGrid');
     if (!host) return;
     host.textContent = '';
-    var list = coEnsurePrefix();
+    var list = isOwnerScope() ? coEnsureAll() : coEnsurePrefix();
     if (!isOwnerScope()) {
       list = list.filter(function (c) {
         var n = norm(c.name);
@@ -7061,9 +7061,9 @@
   /* الأسماء المعتمدة لكل شركة: عربي وإنجليزي، وتُطابق مع أي كتابة قريبة للاسم */
   var CO_NAMES = [
     { id: 'tagegy', ar: 'تكنو اير جات مصر', en: 'Techno Air Gate EGY',
-      keys: ['techno air gate', 'tag_egy', 'tag egy', 'techno_air_gate_egy', 'technoairgateegy', 'technoairgate', 'تكنوايرجيت', 'تكنو اير جيت'] },
+      keys: ['techno air gate', 'tag_egy', 'tag egy', 'techno_air_gate_egy', 'technoairgateegy', 'technoairgate', 'تكنوايرجيت', 'تكنو اير جيت', 'تكنو اير جات', 'تكنو اير جات مصر'] },
     { id: 'tagksa', ar: 'تكنو اير جات السعودية', en: 'Techno Air Gate KSA',
-      keys: ['tag_ksa', 'tag ksa', 'technoairgateksa', 'تكنوايرجيت السعودية'] },
+      keys: ['tag_ksa', 'tag ksa', 'technoairgateksa', 'تكنوايرجيت السعودية', 'تكنو اير جيت السعودية'] },
     { id: 'quarcom', ar: 'كواركوم الهندسية', en: 'Quarcom',
       keys: ['quaram', 'كواركوم'] },
     { id: 'hmmr', ar: 'هامر للاعمال المدنية', en: 'HMMR',
@@ -7140,6 +7140,27 @@
     return v;
   }
   /* شركة واحدة لكل مجموعة أسماء: ندمج أي تكرار في سجل واحد */
+  /* كل شركة موجودة في أي سجل لازم يكون لها سجل في «كل الشركات» */
+  function coEnsureAll() {
+    var list = coEnsurePrefix();
+    var have = {};
+    list.forEach(function (co) { have[coKey(co.name)] = co; });
+    var added = false;
+    allCompanyNames().forEach(function (nm) {
+      var t = str(nm).trim();
+      if (!t) return;
+      var k = coKey(t);
+      if (have[k]) return;
+      var key = t.toLowerCase();
+      var e = { id: genId(), name: t, short: CO_SHORT[key] || t.slice(0, 3), prefix: CO_SHORT[key] || 'CO' };
+      list.push(e);
+      have[k] = e;
+      added = true;
+    });
+    if (added) coSaveList(list);
+    return list;
+  }
+
   function coMergeList(list) {
     var out = [], byKey = {}, changed = false;
     (list || []).forEach(function (co) {
@@ -7173,7 +7194,11 @@
       if (v && !out.some(function (x) { return coSame(x, v); })) out.push(v);
     }
     try { pkgCompanies().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
+    try { purCompanies().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
     try { coList().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
+    [tickets, solutions, inventory, stock, suppliers, purchases, packages, ipDevices, cpRecords, rdpRecords, maintenance, employees].forEach(function (arr) {
+      (arr || []).forEach(function (r) { if (r) push(r.company); });
+    });
     COMPANY_BASE.forEach(push);
     return out;
   }
@@ -8214,7 +8239,7 @@
     if (!host) return;
     host.textContent = '';
     if (!isOwnerScope()) return;
-    var list = coEnsurePrefix();
+    var list = coEnsureAll();
     if (!list.length) {
       try { list = coSeedDefaults(); coSaveList(list); } catch (e) { list = []; }
     }
