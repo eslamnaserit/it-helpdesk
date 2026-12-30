@@ -2650,8 +2650,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.180';
-  var BUILD_AT = '2026-12-30 14:36';
+  var BUILD = '2026-12-30.181';
+  var BUILD_AT = '2026-12-30 14:44';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3763,6 +3763,10 @@
     scopeFixAllAsk: ['هيتم ربط كل السجلات اللي بلا شركة ({n} سجل) بشركة {c}. تكمل؟', 'All Records Without A Company ({n}) Will Be Assigned To {c}. Continue?'],
     scopeFixPick: ['اختر الشركة أولًا.', 'Pick A Company First.'],
     scopeFixDone: ['تم ربط {n} سجل في «{s}» بشركة {c}.', '{n} Records In "{s}" Assigned To {c}.'],
+    accPermsLbl: ['الصلاحيات', 'Permissions'],
+    permCanAdd: ['يضيف', 'Can Add'],
+    permCanEdit: ['يعدل', 'Can Edit'],
+    permCanDelete: ['يمسح', 'Can Delete'],
     permAdd: ['إضافة', 'Add'],
     permEdit: ['تعديل', 'Edit'],
     permDelete: ['حذف', 'Delete'],
@@ -7207,7 +7211,9 @@
 
   function accPermBoxes(host, src) {
     var out = {};
-    [['add', 'permAdd'], ['edit', 'permEdit'], ['delete', 'permDelete']].forEach(function (pr) {
+    var lbl = el('div', 'acc-form-label', T('accPermsLbl'));
+    if (host.parentNode) host.parentNode.insertBefore(lbl, host);
+    [['add', 'permCanAdd'], ['edit', 'permCanEdit'], ['delete', 'permCanDelete']].forEach(function (pr) {
       var lb = document.createElement('label');
       lb.className = 'acc-co';
       var cb = document.createElement('input');
