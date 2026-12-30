@@ -2665,8 +2665,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.183';
-  var BUILD_AT = '2026-12-30 14:56';
+  var BUILD = '2026-12-30.184';
+  var BUILD_AT = '2026-12-30 15:02';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -8106,7 +8106,10 @@
       var foot = el('div', 'co-mini-foot');
       var openBtn = el('button', 'btn', T('companiesOpen'));
       openBtn.type = 'button';
-      openBtn.addEventListener('click', function () { openCoForm(co.id); });
+      openBtn.addEventListener('click', function () {
+        setTab('eqdash');
+        setTimeout(function () { openCoForm(co.id); }, 40);
+      });
       foot.appendChild(openBtn);
       wrap.appendChild(foot);
       grid.appendChild(wrap);
