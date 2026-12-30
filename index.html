@@ -2665,8 +2665,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.184';
-  var BUILD_AT = '2026-12-30 15:02';
+  var BUILD = '2026-12-30.185';
+  var BUILD_AT = '2026-12-30 15:12';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7014,6 +7014,26 @@
     if (myMember && str(myMember.role) === 'owner') return true;
     return !!(SB_CONFIG && SB_CONFIG.adminUserId && sbUser.id === SB_CONFIG.adminUserId);
   }
+  /* مطابقة أسماء الشركات: نفس الشركة قد تكون مكتوبة بأكثر من صيغة */
+  var CO_ALIAS = {
+    'tagegy': 'technoairgateegy',
+    'tager': 'technoairgateegy',
+    'technoairgate': 'technoairgateegy',
+    'technoairgateegy': 'technoairgateegy',
+    '\u062a\u0643\u0646\u0648\u0627\u064a\u0631\u062c\u064a\u062a': 'technoairgateegy',
+    'tagksa': 'technoairgateksa',
+    'technoairgateksa': 'technoairgateksa'
+  };
+  function coKey(x) {
+    var n = norm(str(x)).replace(/[\s_\-\.\/]+/g, '');
+    if (!n) return '';
+    return CO_ALIAS[n] || n;
+  }
+  function coSame(a, b) {
+    var x = coKey(a), y = coKey(b);
+    return !!x && x === y;
+  }
+
   function allCompanyNames() {
     var out = [];
     function push(nm) {
@@ -8088,7 +8108,7 @@
         if (!m) return false;
         if (str(m.role) === 'owner') return false;
         var cos = Array.isArray(m.companies) ? m.companies.map(str) : [];
-        return cos.some(function (c) { return norm(c) === norm(nm); });
+        return cos.some(function (c) { return coSame(c, nm); });
       });
       if (!ppl.length) {
         pplBox.appendChild(el('span', null, T('companiesNoPeople')));
