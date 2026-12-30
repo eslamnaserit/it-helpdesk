@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.196';
-  var BUILD_AT = '2026-12-30 17:50';
+  var BUILD = '2026-12-30.197';
+  var BUILD_AT = '2026-12-30 18:05';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -5565,7 +5565,7 @@
     var rows = [];
     employees.forEach(function (e) {
       /* نطاق الفلتر: الشركة والقسم بيحكموا الأول، والبحث بضيّق جوه النطاق ده بس */
-      var empScope = (f.company === 'all' || e.company === f.company) &&
+      var empScope = (f.company === 'all' || coSame(e.company, f.company)) &&
                      (f.dept === 'all' || e.department === f.dept);
       var empHit = empScope && (!ws.length || allWordsIn(empHay(e), ws));
       var items = (e.items || []).filter(function (it) {
@@ -7115,7 +7115,16 @@
     if (!n) return '';
     if (CO_NAME_MAP[n]) return CO_NAME_MAP[n].id;
     var a = CO_ALIAS[n] || n;
-    return CO_NAME_MAP[a] ? CO_NAME_MAP[a].id : a;
+    if (CO_NAME_MAP[a]) return CO_NAME_MAP[a].id;
+    /* صف في سجل الشركات بيتعرف كذلك بأسمائه العربية والإنجليزية */
+    var l = [];
+    try { l = coList(); } catch (e) { l = []; }
+    for (var i = 0; i < l.length; i++) {
+      if (coNameKey(l[i].name) !== n) continue;
+      var sub = coNameKey(l[i].nameEn) || coNameKey(l[i].nameAr);
+      if (sub && CO_NAME_MAP[sub]) return CO_NAME_MAP[sub].id;
+    }
+    return a;
   }
   function coSame(a, b) {
     var x = coKey(a), y = coKey(b);
@@ -7173,25 +7182,9 @@
     return list;
   }
 
-  /* كل شركة موجودة في أي سجل لازم يكون لها سجل في «كل الشركات» */
+  /* الشركات هي اللي هو ضافها بنفسه في سجل الشركات فقط */
   function coEnsureAll() {
-    var list = coPruneVendors();
-    var have = {};
-    list.forEach(function (co) { have[coKey(co.name)] = co; });
-    var added = false;
-    allCompanyNames().forEach(function (nm) {
-      var t = str(nm).trim();
-      if (!t) return;
-      var k = coKey(t);
-      if (have[k]) return;
-      var key = t.toLowerCase();
-      var e = { id: genId(), name: t, short: CO_SHORT[key] || t.slice(0, 3), prefix: CO_SHORT[key] || 'CO' };
-      list.push(e);
-      have[k] = e;
-      added = true;
-    });
-    if (added) coSaveList(list);
-    return list;
+    return coPruneVendors();
   }
 
   function coMergeList(list) {
@@ -7226,13 +7219,7 @@
       var v = str(nm).trim();
       if (v && !out.some(function (x) { return coSame(x, v); })) out.push(v);
     }
-    try { pkgCompanies().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
-    try { purCompanies().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
     try { coList().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
-    [tickets, inventory, stock, purchases, packages, ipDevices, cpRecords, rdpRecords, maintenance, employees].forEach(function (arr) {
-      (arr || []).forEach(function (r) { if (r) push(r.company); });
-    });
-    COMPANY_BASE.forEach(push);
     return out;
   }
   function accErrText(e) {
@@ -9689,7 +9676,7 @@
 
   function dashEmpList() {
     return employees.filter(function (e) {
-      if (dashFilter.company !== 'all' && str(e.company) !== dashFilter.company) return false;
+      if (dashFilter.company !== 'all' && !coSame(e.company, dashFilter.company)) return false;
       if (dashFilter.dept !== 'all' && str(e.department) !== dashFilter.dept) return false;
       return true;
     });
@@ -9720,7 +9707,7 @@
   }
   function invDashList() {
     return (inventory || []).filter(function (r) {
-      if (invDashFilter.company !== 'all' && invCompanyOf(r) !== invDashFilter.company) return false;
+      if (invDashFilter.company !== 'all' && !coSame(invCompanyOf(r), invDashFilter.company)) return false;
       if (invDashFilter.location !== 'all' && str(r.location) !== invDashFilter.location) return false;
       if (invDashFilter.type !== 'all' && str(r.type) !== invDashFilter.type) return false;
       if (invDashFilter.dept !== 'all' && empDeptOfName(invEmployeeOf(r)) !== invDashFilter.dept) return false;
@@ -10081,7 +10068,7 @@
     var fe = $('iqEmployee') ? $('iqEmployee').value : 'all';
     var fc = $('iqCompany') ? $('iqCompany').value : 'all';
     return inventory.filter(function (r) {
-      if (fc !== 'all' && invCompanyOf(r) !== fc) return false;
+      if (fc !== 'all' && !coSame(invCompanyOf(r), fc)) return false;
       if (fl !== 'all' && str(r.location) !== fl) return false;
       if (ft !== 'all' && str(r.type) !== ft) return false;
       if (fs !== 'all' && str(r.status) !== fs) return false;
@@ -12468,7 +12455,7 @@
       if (coSel) {
         var w = str(coSel.value);
         if (w === '__none__' && str(e.co)) return false;
-        if (w && w !== '__none__' && norm(e.co) !== norm(w)) return false;
+        if (w && w !== '__none__' && !coSame(e.co, w)) return false;
       }
       if (!isOwnerScope()) {
         var eco = norm(e.co);
