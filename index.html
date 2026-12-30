@@ -330,6 +330,9 @@
   tbody tr:last-child td { border-bottom: none; }
   .muted-cell { color: var(--muted); }
   .nowrap { white-space: nowrap; }
+  .log-when { display: inline-block; min-width: 142px; text-align: right; white-space: nowrap;
+    font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; }
+  th.log-when-col { width: 150px; }
   .cell-clip { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .note-clip { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: help; }
   .row-actions { display: flex; gap: 6px; white-space: nowrap; }
@@ -1284,9 +1287,15 @@
         <h2 data-i18n="actLogTitle">سجل النشاط</h2>
       </div>
       <div class="hint" data-i18n="actLogHint"></div>
-      <div class="field" style="max-width:520px">
-        <label for="actSearch" data-i18n="actLogSearch">بحث في السجل</label>
-        <input type="search" id="actSearch" data-i18n-ph="actLogSearchPh">
+      <div class="filters f4">
+        <div class="field">
+          <label for="actSearch" data-i18n="actLogSearch">بحث في السجل</label>
+          <input type="search" id="actSearch" data-i18n-ph="actLogSearchPh">
+        </div>
+        <div class="field">
+          <label for="actCompany" data-i18n="actLogCompany">الشركة</label>
+          <select id="actCompany"></select>
+        </div>
       </div>
       <div class="count-line" id="actCount"></div>
       <div id="actListHost"></div>
@@ -2617,8 +2626,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.169';
-  var BUILD_AT = '2026-12-30 12:35';
+  var BUILD = '2026-12-30.170';
+  var BUILD_AT = '2026-12-30 12:20';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3636,6 +3645,11 @@
     actLogEmpty: ['لا توجد خطوات مسجلة بعد.', 'No Activity Recorded Yet.'],
     actLogEmptyFiltered: ['لا توجد خطوات مطابقة للبحث.', 'No Entries Match The Search.'],
     logColWhen: ['الوقت', 'When'],
+    actLogCompany: ['الشركة', 'Company'],
+    actLogAllCompanies: ['كل الشركات', 'All Companies'],
+    actLogNoCompany: ['بدون شركة', 'No Company'],
+    timeAm: ['ص', 'AM'],
+    timePm: ['م', 'PM'],
     logColWho: ['الحساب', 'Account'],
     logColWhat: ['العملية', 'Action'],
     logColSection: ['القسم', 'Section'],
@@ -11405,7 +11419,11 @@
     var d = new Date(iso);
     if (!iso || isNaN(d.getTime())) return '\u2014';
     function p(n) { return (n < 10 ? '0' : '') + n; }
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    var h24 = d.getHours();
+    var h12 = h24 % 12;
+    if (h12 === 0) h12 = 12;
+    var ampm = h24 < 12 ? T('timeAm') : T('timePm');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '  ' + h12 + ':' + p(d.getMinutes()) + ' ' + ampm;
   }
 
   function renderActivity() {
@@ -11413,7 +11431,41 @@
     if (!host) return;
     if (!isOwnerScope()) { host.textContent = ''; return; }
     var ws = words(norm($('actSearch') ? $('actSearch').value : '').trim());
+    var coSel = $('actCompany');
+    if (coSel) {
+      var want = str(coSel.value);
+      var known = {};
+      [].slice.call(coSel.options).forEach(function (o) { known[str(o.value)] = true; });
+      if (want && !known[want]) { coSel.value = ''; want = ''; }
+      var have = {};
+      activityLog.forEach(function (e) { have[str(e.co) ? norm(e.co) : '__none__'] = true; });
+      var names = allCompanyNames();
+      var sig = names.join('\u0001') + '|' + Object.keys(have).sort().join('\u0001');
+      if (str(coSel.getAttribute('data-sig')) !== sig) {
+        coSel.textContent = '';
+        var oAll = document.createElement('option');
+        oAll.value = ''; oAll.textContent = T('actLogAllCompanies');
+        coSel.appendChild(oAll);
+        names.forEach(function (nm) {
+          var op = document.createElement('option');
+          op.value = str(nm); op.textContent = str(nm);
+          coSel.appendChild(op);
+        });
+        if (have['__none__']) {
+          var oNone = document.createElement('option');
+          oNone.value = '__none__'; oNone.textContent = T('actLogNoCompany');
+          coSel.appendChild(oNone);
+        }
+        coSel.setAttribute('data-sig', sig);
+        coSel.value = want;
+      }
+    }
     var list = activityLog.filter(function (e) {
+      if (coSel) {
+        var w = str(coSel.value);
+        if (w === '__none__' && str(e.co)) return false;
+        if (w && w !== '__none__' && norm(e.co) !== norm(w)) return false;
+      }
       if (!isOwnerScope()) {
         var eco = norm(e.co);
         var hit = false;
@@ -11422,7 +11474,7 @@
       }
       if (!ws.length) return true;
       var act = e.action === 'add' ? 'logAdd' : (e.action === 'edit' ? 'logEdit' : 'logDelete');
-      var txt = norm([e.who, logSectionLabel(e.section), e.item, T(act)].join(' '));
+      var txt = norm([e.who, logSectionLabel(e.section), e.item, e.co, T(act)].join(' '));
       return allWordsIn(txt, ws);
     });
     list = list.slice().sort(function (a, b) { return (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0); });
@@ -11436,15 +11488,20 @@
     var table = document.createElement('table');
     var thead = document.createElement('thead');
     var hr = document.createElement('tr');
-    [T('logColWhen'), T('logColWho'), T('logColWhat'), T('logColSection'), T('logColItem')].forEach(function (h) {
-      hr.appendChild(el('th', null, h));
+    [T('logColWhen'), T('logColWho'), T('logColWhat'), T('logColSection'), T('logColItem')].forEach(function (h, hi) {
+      hr.appendChild(el('th', hi === 0 ? 'log-when-col' : null, h));
     });
     thead.appendChild(hr);
     table.appendChild(thead);
     var tbody = document.createElement('tbody');
     list.slice(0, 500).forEach(function (e) {
       var tr = document.createElement('tr');
-      tr.appendChild(tdText(logWhen(e.at), 'nowrap', true));
+      var tdW = document.createElement('td');
+      tdW.className = 'nowrap';
+      var wSpan = el('span', 'log-when', logWhen(e.at));
+      wSpan.dir = 'ltr';
+      tdW.appendChild(wSpan);
+      tr.appendChild(tdW);
       tr.appendChild(tdText(e.who || '\u2014', 'nowrap'));
       var tdA = document.createElement('td');
       tdA.className = 'nowrap';
@@ -14789,6 +14846,7 @@
       });
       $('cpSearch').addEventListener('input', renderCpanel);
       if ($('actSearch')) $('actSearch').addEventListener('input', renderActivity);
+      if ($('actCompany')) $('actCompany').addEventListener('change', renderActivity);
       $('cpBackdrop').addEventListener('mousedown', function (e) {
         if (e.target === $('cpBackdrop')) setCpFormOpen(false);
       });
