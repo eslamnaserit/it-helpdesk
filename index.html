@@ -240,6 +240,9 @@
   .acc-form .auth-input { width: 100%; }
   .acc-co-wrap { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 2px 0 6px; }
   .acc-co { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+  .set-wrap .acc-co-add { display: flex; flex-direction: row; gap: 8px; align-items: center; margin: 2px 0 8px; }
+  .set-wrap .acc-co-add .auth-input { flex: 1 1 auto; min-width: 0; width: auto; }
+  .set-wrap .acc-co-add .btn { flex: 0 0 auto; width: auto; justify-content: center; padding: 0 14px; }
   .acc-list { display: flex; flex-direction: column; gap: 10px; }
   .acc-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
   .acc-row-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
@@ -2592,8 +2595,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.146';
-  var BUILD_AT = '2026-12-30 08:40';
+  var BUILD = '2026-12-30.147';
+  var BUILD_AT = '2026-12-30 08:44';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2754,6 +2757,7 @@
   var WORKSPACE_ID = '';      /* مساحة العمل التي تُقرأ وتُكتب فيها البيانات */
   var ACCOUNTS_READY = false; /* هل تم تفعيل جدول الأعضاء على قاعدة البيانات */
   var membershipTimer = null;
+  var accNewCoPending = '';   /* شركة أُضيفت من شاشة الحسابات وتُختار تلقائيًا */
   var RDP_METHOD_DEFAULTS = ['AnyDesk', 'RustDesk', 'TeamViewer', 'Windows Remote Desktop'];
   var purchases = [];
   var packages = [];
@@ -3555,6 +3559,10 @@
     scopeOn: ['تعمل على: {c}', 'Working On: {c}'],
     scopeUpdated: ['تم تحديث الشركات المسموح بها.', 'Your Companies Were Updated.'],
     accCanEditLbl: ['يستطيع الإضافة والتعديل', 'Can Add And Edit'],
+    accAddCo: ['إضافة شركة', 'Add Company'],
+    accCoNamePh: ['اسم الشركة الجديدة', 'New Company Name'],
+    accCoExists: ['هذه الشركة موجودة بالفعل.', 'This Company Already Exists.'],
+    accCoAdded: ['تمت إضافة الشركة، وتم اختيارها للحساب.', 'Company Added And Selected.'],
     viewerOnly: ['حسابك للعرض فقط.', 'Your Account Is View Only.'],
     bellEmpty: ['لا توجد إشعارات.', 'No Notifications.'],
     notifPkgTitle: ['تجديد باقة غداً', 'Package Renewal Tomorrow'],
@@ -6715,6 +6723,33 @@
     return T('accErrGeneric', { m: m });
   }
 
+  /* إضافة شركة جديدة من شاشة الحسابات: تدخل قوائم الباقات وعهد الشركات فورًا */
+  function addCompanyEverywhere(nm) {
+    var name = str(nm).trim();
+    if (!name) return false;
+    var added = false;
+    try {
+      var st = pkgCoSeed();
+      var items = (st && Array.isArray(st.items)) ? st.items.slice() : [];
+      var has1 = items.some(function (x) { return norm(x.name) === norm(name); });
+      if (!has1) {
+        items.push({ id: genId(), name: name, logo: '' });
+        pkgCoSave({ items: items });
+        added = true;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      var l = coList().slice();
+      var has2 = l.some(function (x) { return norm(x.name) === norm(name); });
+      if (!has2) {
+        l.push({ id: genId(), name: name, short: name.slice(0, 3), prefix: 'CO' });
+        coSaveList(l);
+        added = true;
+      }
+    } catch (e) { /* ignore */ }
+    return added;
+  }
+
   function accReloadMembers(done) {
     if (!ACCOUNTS_READY || !sb) { done(false); return; }
     sb.from('app_members').select('user_id,email,display_name,role,companies,can_edit,created_at')
@@ -6759,12 +6794,35 @@
       var cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.value = nm;
+      if (accNewCoPending && norm(accNewCoPending) === norm(nm)) cb.checked = true;
       lb.appendChild(cb);
       lb.appendChild(document.createTextNode(' ' + nm));
       coWrap.appendChild(lb);
       boxes.push(cb);
     });
+    accNewCoPending = '';
     form.appendChild(coWrap);
+    var coAddRow = el('div', 'acc-co-add');
+    var coNew = document.createElement('input');
+    coNew.type = 'text';
+    coNew.id = 'accNewCompany';
+    coNew.className = 'auth-input';
+    coNew.setAttribute('placeholder', T('accCoNamePh'));
+    var coAddBtn = el('button', 'btn sm', T('accAddCo'));
+    coAddBtn.type = 'button';
+    coAddBtn.addEventListener('click', function () {
+      var nm = str(coNew.value).trim();
+      if (!nm) return;
+      var exists = allCompanyNames().some(function (x) { return norm(x) === norm(nm); });
+      if (exists) { window.alert(T('accCoExists')); return; }
+      addCompanyEverywhere(nm);
+      accNewCoPending = nm;
+      flashNotice('whoAmI', T('accCoAdded'));
+      openAccounts();
+    });
+    coAddRow.appendChild(coNew);
+    coAddRow.appendChild(coAddBtn);
+    form.appendChild(coAddRow);
     var editLb = document.createElement('label');
     editLb.className = 'acc-co';
     var editCb = document.createElement('input');
