@@ -252,6 +252,7 @@
   .acc-click { cursor: pointer; }
   .acc-click:hover td { background: rgba(190, 242, 100, .05); }
   .acc-name-cell { font-weight: 700; }
+  .acc-row-job { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
   .acc-row-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
   .acc-row-name { font-weight: 700; }
   .acc-row-mail { font-size: 12px; color: var(--muted); direction: ltr; }
@@ -2616,8 +2617,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.168';
-  var BUILD_AT = '2026-12-30 12:20';
+  var BUILD = '2026-12-30.169';
+  var BUILD_AT = '2026-12-30 12:35';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3646,6 +3647,19 @@
     logOwner: ['صاحب الحساب', 'Owner'],
     accHint: ['أنشئ حسابًا لأي شخص وحدد الشركات التي يعمل عليها. الحساب المحدود يرى شركاته فقط، وكل ما يضيفه يظهر له ولك.', 'Create An Account For Anyone And Choose The Companies They Work On.'],
     accNewTitle: ['حساب جديد', 'New Account'],
+    accJobTitle: ['المسمى الوظيفي', 'Job Title'],
+    accTypeLbl: ['نوع الحساب', 'Account Type'],
+    accTypeBasic: ['أساسي (داخل شركة)', 'Basic (Inside One Company)'],
+    accTypeFree: ['فري لانس (أكثر من شركة)', 'Freelance (Across Companies)'],
+    accGroupBasic: ['الحسابات الأساسية', 'Basic Accounts'],
+    accGroupFree: ['حسابات الفري لانس', 'Freelance Accounts'],
+    accBasicOneCo: ['الحساب الأساسي تابع لشركة واحدة. اختر شركة واحدة، أو حوّله إلى فري لانس.', 'A Basic Account Belongs To One Company. Choose One Company, Or Make It Freelance.'],
+    mgrTitle: ['حسابات شركتي', 'My Company Accounts'],
+    mgrSub: ['إدارة الحسابات', 'Account Management'],
+    mgrHint: ['تعديل الصلاحيات فقط. إضافة الحسابات وتحديد شركاتها من صاحب الحساب.', 'Permissions Only. Accounts And Companies Are Set By The Account Owner.'],
+    mgrEmpty: ['لا توجد حسابات في شركتك.', 'No Accounts In Your Company.'],
+    mgrPermSaved: ['تم تحديث الصلاحيات.', 'Permissions Updated.'],
+    mgrNoCompanies: ['لم تُحدَّد لك شركة. راجع صاحب الحساب.', 'No Company Assigned To You. Ask The Account Owner.'],
     accName: ['اسم المستخدم', 'Username'],
     accEmpName: ['اسم الموظف', 'Employee Name'],
     accUserTaken: ['اسم المستخدم مستخدم بالفعل، اختر اسمًا آخر.', 'This Username Is Already Taken.'],
@@ -6837,6 +6851,17 @@
     openRec(T('profileSub'), T('profileTitle'), wrap, null);
   }
 
+  function isItManager() {
+    return !!myMember && str(myMember.role) === 'it_manager';
+  }
+  function canManageAccounts() {
+    return isAdminUser() || isItManager();
+  }
+  /* زر الحسابات يظهر للمالك ومدير IT فقط، ويتحدث بعد تحميل صف العضوية */
+  function syncAccountsNav() {
+    var b = $('navAccountsBtn');
+    if (b) b.hidden = !canManageAccounts();
+  }
   function isAdminUser() {
     if (DEMO_MODE || !sbUser) return false;
     if (myMember && str(myMember.role) === 'owner') return true;
@@ -6891,6 +6916,11 @@
     return added;
   }
 
+  function accNoNewCols(e) {
+    var m = str(e && e.message ? e.message : e);
+    return m.indexOf('account_type') >= 0 || m.indexOf('job_title') >= 0;
+  }
+
   function accNoTabsSupport(e) {
     var m = str(e && e.message ? e.message : e);
     return m.indexOf('p_tabs') >= 0 || m.indexOf('tabs') >= 0;
@@ -6908,9 +6938,16 @@
     return false;
   }
 
+  function accIsOwnerRow(m) {
+    if (!m) return true;
+    if (str(m.role) === 'owner') return true;
+    if (sbUser && str(m.user_id) === str(sbUser.id)) return true;
+    return false;
+  }
+
   function accReloadMembers(done) {
     if (!ACCOUNTS_READY || !sb) { done(false); return; }
-    sb.from('app_members').select('user_id,email,display_name,role,companies,can_edit,tabs,username,created_at')
+    sb.from('app_members').select('user_id,email,display_name,role,companies,can_edit,tabs,username,created_at,job_title,account_type')
       .eq('workspace_id', WORKSPACE_ID)
       .then(function (res) {
         if (res && res.error) { done(false); return; }
@@ -6919,9 +6956,137 @@
       }).catch(function () { done(false); });
   }
 
-  function openAccounts() {
-    if (!isAdminUser()) { window.alert(T('accNoAdmin')); return; }
+  /* شاشة مدير IT: حسابات شركته فقط، وتعديل الصلاحيات فقط */
+  function openManagerAccounts() {
     if (DEMO_MODE) { window.alert(T('accDemoNo')); return; }
+    var wrap = el('div', 'set-wrap');
+    wrap.appendChild(el('div', 'set-note', T('mgrHint')));
+    var listBox = el('div', 'acc-list');
+    wrap.appendChild(listBox);
+    var mine = (MY_COMPANIES || []).map(norm);
+    function inMine(m) {
+      var cos = Array.isArray(m.companies) ? m.companies.map(str) : [];
+      for (var i = 0; i < cos.length; i++) if (mine.indexOf(norm(cos[i])) >= 0) return true;
+      return false;
+    }
+    function openPerms(m) {
+      var body = el('div', 'set-wrap');
+      body.appendChild(el('div', 'acc-form-label', T('accEmpName')));
+      var ro = document.createElement('input');
+      ro.type = 'text';
+      ro.className = 'auth-input';
+      ro.value = str(m.display_name);
+      ro.readOnly = true;
+      body.appendChild(ro);
+      body.appendChild(el('div', 'acc-form-label', T('accCompanies')));
+      var coTxt = el('div', 'hint');
+      coTxt.textContent = (Array.isArray(m.companies) ? m.companies.map(str).filter(Boolean) : []).join('، ') || '—';
+      body.appendChild(coTxt);
+      body.appendChild(el('div', 'acc-form-label', T('accTabsLbl')));
+      var tWrap = el('div', 'acc-co-wrap');
+      var mineTabs = Array.isArray(m.tabs) ? m.tabs.map(str).filter(Boolean) : [];
+      var tCbs = [];
+      tabChoices().forEach(function (t) {
+        var lb = document.createElement('label');
+        lb.className = 'acc-co';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = t.key;
+        cb.checked = mineTabs.indexOf(t.key) >= 0;
+        lb.appendChild(cb);
+        lb.appendChild(document.createTextNode(' ' + t.label));
+        tWrap.appendChild(lb);
+        tCbs.push(cb);
+      });
+      body.appendChild(tWrap);
+      var eLb = document.createElement('label');
+      eLb.className = 'acc-co';
+      var eCb = document.createElement('input');
+      eCb.type = 'checkbox';
+      eCb.checked = m.can_edit !== false;
+      eLb.appendChild(eCb);
+      eLb.appendChild(document.createTextNode(' ' + T('accCanEditLbl')));
+      body.appendChild(eLb);
+      var msg = el('div', 'set-note', '');
+      var save = el('button', 'btn primary', T('accSave'));
+      save.type = 'button';
+      save.addEventListener('click', function () {
+        var tabsSel = tCbs.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+        save.disabled = true;
+        msg.textContent = '';
+        sb.rpc('it_manager_set_permissions', { p_user_id: str(m.user_id), p_can_edit: !!eCb.checked, p_tabs: tabsSel }).then(function (res) {
+          save.disabled = false;
+          if (res && res.error) { msg.textContent = accErrText(res.error); return; }
+          m.tabs = tabsSel;
+          m.can_edit = !!eCb.checked;
+          msg.textContent = T('mgrPermSaved');
+          flashNotice('whoAmI', T('mgrPermSaved'));
+        }).catch(function (e) { save.disabled = false; msg.textContent = accErrText(e); });
+      });
+      body.appendChild(save);
+      body.appendChild(msg);
+      openRec(T('mgrSub'), str(m.display_name) || str(m.username) || T('accTitle'), body, null);
+    }
+    function paintMgr() {
+      listBox.textContent = '';
+      if (!mine.length) { listBox.appendChild(el('div', 'empty-sm', T('mgrNoCompanies'))); return; }
+      var rows = membersList.filter(function (m) {
+        if (!m) return false;
+        if (str(m.role) === 'owner') return false;
+        if (str(m.user_id) === str(WORKSPACE_ID)) return false;
+        if (sbUser && str(m.user_id) === str(sbUser.id)) return false;
+        if (str(m.account_type) === 'freelance') return false;
+        return inMine(m);
+      });
+      listBox.appendChild(el('div', 'acc-form-title', T('mgrTitle')));
+      if (!rows.length) { listBox.appendChild(el('div', 'empty-sm', T('mgrEmpty'))); return; }
+      var wrapT = el('div', 'table-wrap');
+      var table = document.createElement('table');
+      var thead = document.createElement('thead');
+      var hr = document.createElement('tr');
+      [T('accName'), T('accCompanies'), T('accPermCol'), ''].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      rows.forEach(function (m) {
+        var tr = document.createElement('tr');
+        tr.className = 'acc-click';
+        var tdN = document.createElement('td');
+        tdN.appendChild(el('div', 'acc-name-cell', str(m.display_name) || str(m.email) || '—'));
+        if (str(m.job_title)) tdN.appendChild(el('div', 'acc-row-job', str(m.job_title)));
+        var sub = el('div', 'acc-row-mail', str(m.username) ? ('@' + str(m.username)) : str(m.email));
+        sub.dir = 'ltr';
+        tdN.appendChild(sub);
+        tr.appendChild(tdN);
+        tr.appendChild(tdText((Array.isArray(m.companies) ? m.companies.map(str).filter(Boolean) : []).join('، ') || '—'));
+        var tdP = document.createElement('td');
+        tdP.className = 'nowrap';
+        tdP.appendChild(el('span', 'badge ' + (m.can_edit !== false ? 'b-active' : 'b-maint'),
+          m.can_edit !== false ? T('accCanEditLbl') : T('accViewOnly')));
+        tr.appendChild(tdP);
+        var tdA = document.createElement('td');
+        tdA.className = 'nowrap';
+        var open = el('button', 'btn sm', T('accDetails'));
+        open.type = 'button';
+        open.addEventListener('click', function (ev) { ev.stopPropagation(); openPerms(m); });
+        tdA.appendChild(open);
+        tr.appendChild(tdA);
+        tr.addEventListener('click', function () { openPerms(m); });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrapT.appendChild(table);
+      listBox.appendChild(wrapT);
+    }
+    openRec(T('accSub'), T('mgrTitle'), wrap, null);
+    paintMgr();
+    accReloadMembers(function () { paintMgr(); });
+  }
+
+  function openAccounts() {
+    if (!canManageAccounts()) { window.alert(T('accNoAdmin')); return; }
+    if (DEMO_MODE) { window.alert(T('accDemoNo')); return; }
+    if (isItManager() && !isAdminUser()) { openManagerAccounts(); return; }
     var wrap = el('div', 'set-wrap');
     var notice = el('div', 'set-note', ACCOUNTS_READY ? T('accHint') : T('accNotReady'));
     wrap.appendChild(notice);
@@ -6942,10 +7107,26 @@
       if (!form.hidden) { try { fName.focus(); } catch (e) { /* ignore */ } }
     });
     form.appendChild(el('div', 'acc-form-title', T('accNewTitle')));
+    form.appendChild(el('div', 'acc-form-label', T('accTypeLbl')));
+    var typeSel = document.createElement('select');
+    typeSel.className = 'auth-input';
+    typeSel.id = 'accType';
+    typeSel.dir = 'rtl';
+    [{ v: 'basic', l: T('accTypeBasic') }, { v: 'freelance', l: T('accTypeFree') }].forEach(function (o) {
+      var op = document.createElement('option');
+      op.value = o.v;
+      op.textContent = o.l;
+      typeSel.appendChild(op);
+    });
+    form.appendChild(typeSel);
     var fName = document.createElement('input');
     fName.type = 'text'; fName.id = 'accName'; fName.className = 'auth-input';
     fName.setAttribute('placeholder', T('accEmpName'));
     fName.autocomplete = 'off';
+    var fJob = document.createElement('input');
+    fJob.type = 'text'; fJob.id = 'accJob'; fJob.className = 'auth-input';
+    fJob.setAttribute('placeholder', T('accJobTitle'));
+    fJob.autocomplete = 'off';
     var fUser = document.createElement('input');
     fUser.type = 'text'; fUser.id = 'accUser'; fUser.className = 'auth-input';
     fUser.dir = 'ltr';
@@ -6960,6 +7141,7 @@
     fPass.dir = 'ltr';
     fPass.setAttribute('placeholder', T('accPass'));
     form.appendChild(fName);
+    form.appendChild(fJob);
     form.appendChild(el('div', 'acc-form-label', T('accCompanies')));
     var coWrap = el('div', 'acc-co-wrap');
     var boxes = [];
@@ -7050,12 +7232,13 @@
       if (!em) { msg.textContent = T('accNeedEmail'); return; }
       if (pw.length < 6) { msg.textContent = T('accPassShort'); return; }
       if (!cos.length) { msg.textContent = T('accPickCo'); return; }
+      if (str(typeSel.value) === 'basic' && cos.length !== 1) { msg.textContent = T('accBasicOneCo'); return; }
       if (accUsernameTaken(usr, '')) { msg.textContent = T('accUserTaken'); return; }
       btn.disabled = true;
       var tabsSel = tabBoxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
       function done(noTabs) {
         btn.disabled = false;
-        fName.value = ''; fEmail.value = ''; fPass.value = ''; fUser.value = '';
+        fName.value = ''; fEmail.value = ''; fPass.value = ''; fUser.value = ''; fJob.value = '';
         boxes.forEach(function (b) { b.checked = false; });
         editCb.checked = true;
         msg.textContent = noTabs ? T('accCreatedNoTabs') : T('accCreated');
@@ -7071,7 +7254,15 @@
           }
           var newId = str(res && res.data);
           if (!newId) { done(false); return; }
-          sb.from('app_members').update({ tabs: tabsSel, username: usr }).eq('user_id', newId).then(function (r2) {
+          var newRow = { tabs: tabsSel, username: usr, account_type: str(typeSel.value) || 'basic', job_title: str(fJob.value).trim() };
+          sb.from('app_members').update(newRow).eq('user_id', newId).then(function (r2) {
+            if (r2 && r2.error && accNoNewCols(r2.error)) {
+              delete newRow.account_type;
+              delete newRow.job_title;
+              return sb.from('app_members').update(newRow).eq('user_id', newId).then(function (r3) {
+                done(!!(r3 && r3.error));
+              }).catch(function () { done(true); });
+            }
             done(!!(r2 && r2.error));
           }).catch(function () { done(true); });
         }).catch(function (e) {
@@ -7101,6 +7292,27 @@
       nmIn.setAttribute('placeholder', T('accEmpName'));
       body.appendChild(el('div', 'acc-form-label', T('accName')));
       body.appendChild(nmIn);
+      body.appendChild(el('div', 'acc-form-label', T('accJobTitle')));
+      var jobIn = document.createElement('input');
+      jobIn.type = 'text';
+      jobIn.id = 'accEditJob';
+      jobIn.className = 'auth-input';
+      jobIn.value = str(m.job_title);
+      body.appendChild(jobIn);
+
+      body.appendChild(el('div', 'acc-form-label', T('accTypeLbl')));
+      var dType = document.createElement('select');
+      dType.className = 'auth-input';
+      dType.id = 'accEditType';
+      dType.dir = 'rtl';
+      [{ v: 'basic', l: T('accTypeBasic') }, { v: 'freelance', l: T('accTypeFree') }].forEach(function (o) {
+        var op = document.createElement('option');
+        op.value = o.v;
+        op.textContent = o.l;
+        dType.appendChild(op);
+      });
+      dType.value = str(m.account_type) === 'freelance' ? 'freelance' : 'basic';
+      body.appendChild(dType);
 
       body.appendChild(el('div', 'acc-form-label', T('accName')));
       var usrIn = document.createElement('input');
@@ -7172,6 +7384,7 @@
       save.addEventListener('click', function () {
         var cos = cbs.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
         if (!cos.length) { msg.textContent = T('accPickCo'); return; }
+        if (str(dType.value) === 'basic' && cos.length !== 1) { msg.textContent = T('accBasicOneCo'); return; }
         var newUser = str(usrIn.value).trim();
         if (accUsernameTaken(newUser, m.user_id)) { msg.textContent = T('accUserTaken'); return; }
         var newMail = str(mailIn.value).trim();
@@ -7182,6 +7395,8 @@
         function saveRow() {
           var payload = {
             companies: cos,
+            account_type: str(dType.value) === 'freelance' ? 'freelance' : 'basic',
+            job_title: str(jobIn.value).trim(),
             can_edit: !!eCb.checked,
             tabs: tabsSel,
             username: newUser,
@@ -7189,6 +7404,14 @@
           };
           return sb.from('app_members').update(payload).eq('user_id', str(m.user_id)).then(function (res) {
             if (res && res.error) {
+              if (accNoNewCols(res.error)) {
+                delete payload.account_type;
+                delete payload.job_title;
+                return sb.from('app_members').update(payload).eq('user_id', str(m.user_id)).then(function (r3) {
+                  if (r3 && r3.error) throw r3.error;
+                  return true;
+                });
+              }
               if (accNoTabsSupport(res.error)) {
                 noTabs = true;
                 delete payload.tabs;
@@ -7290,12 +7513,29 @@
     function paint() {
       listBox.textContent = '';
       listBox.appendChild(el('div', 'acc-form-title', T('accListTitle')));
-      var rows = membersList.filter(function (m) { return str(m.role) !== 'owner'; });
+      var rows = membersList.filter(function (m) { return !accIsOwnerRow(m); });
       if (!rows.length) {
         listBox.appendChild(el('div', 'empty-sm', T('accEmpty')));
         return;
       }
       listBox.appendChild(el('div', 'hint', T('accOpenHint')));
+      var grpBasic = rows.filter(function (m) { return str(m.account_type) !== 'freelance'; });
+      var grpFree = rows.filter(function (m) { return str(m.account_type) === 'freelance'; });
+      if (!grpBasic.length && !grpFree.length) {
+        listBox.appendChild(el('div', 'empty-sm', T('accEmpty')));
+        return;
+      }
+      if (grpBasic.length) {
+        listBox.appendChild(el('div', 'acc-form-title', T('accGroupBasic')));
+        listBox.appendChild(tableOf(grpBasic));
+      }
+      if (grpFree.length) {
+        listBox.appendChild(el('div', 'acc-form-title', T('accGroupFree')));
+        listBox.appendChild(tableOf(grpFree));
+      }
+    }
+
+    function tableOf(rows) {
       var wrapT = el('div', 'table-wrap');
       var table = document.createElement('table');
       var thead = document.createElement('thead');
@@ -7313,6 +7553,7 @@
         var tdN = document.createElement('td');
         var nm = str(m.display_name) || str(m.email) || '\u2014';
         tdN.appendChild(el('div', 'acc-name-cell', nm));
+        if (str(m.job_title)) tdN.appendChild(el('div', 'acc-row-job', str(m.job_title)));
         var sub = el('div', 'acc-row-mail', str(m.username) ? ('@' + str(m.username)) : str(m.email));
         sub.dir = 'ltr';
         tdN.appendChild(sub);
@@ -7338,7 +7579,7 @@
       });
       table.appendChild(tbody);
       wrapT.appendChild(table);
-      listBox.appendChild(wrapT);
+      return wrapT;
     }
 
     openRec(T('accSub'), T('accTitle'), wrap, null);
@@ -14244,7 +14485,7 @@
     loadProfile();
     renderProfileChip();
     paintNavAvatar();
-    if ($('navAccountsBtn')) $('navAccountsBtn').hidden = !isAdminUser();
+    syncAccountsNav();
     var vb = $('viewerBadge');
     if (vb) vb.hidden = !VIEWER_MODE;
     bindSignOut();
@@ -15108,6 +15349,7 @@
       }
       applyEditMode();
       applyTabPermissions();
+      syncAccountsNav();
       return true;
     }
     return grab().then(function (row) {
@@ -15134,6 +15376,7 @@
       MY_TABS = str(row.role) === 'owner' ? null : (Array.isArray(row.tabs) ? row.tabs.map(str).filter(Boolean) : []);
       applyEditMode();
       applyTabPermissions();
+      syncAccountsNav();
       if (JSON.stringify(MY_COMPANIES) !== beforeCos || str(row.role) !== beforeRole) {
         ensureData();
         renderAll();
