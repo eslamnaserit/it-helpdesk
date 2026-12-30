@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.195';
-  var BUILD_AT = '2026-12-30 17:40';
+  var BUILD = '2026-12-30.196';
+  var BUILD_AT = '2026-12-30 17:50';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7147,9 +7147,35 @@
     return v;
   }
   /* شركة واحدة لكل مجموعة أسماء: ندمج أي تكرار في سجل واحد */
+  /* اسم المورد مش شركة: نشيل أي سجل شركة اتعمل من اسم مورد ومش مستخدم في أي سجل شركة */
+  function coPruneVendors() {
+    var list = coEnsurePrefix();
+    if (!list.length) return list;
+    var supNames = (suppliers || []).map(function (x) { return str(x && x.company); }).filter(Boolean);
+    if (!supNames.length) return list;
+    function usedInRecords(nm) {
+      var srcs = [tickets, inventory, stock, purchases, packages, ipDevices, cpRecords, rdpRecords, maintenance, employees];
+      for (var i = 0; i < srcs.length; i++) {
+        var arr = srcs[i] || [];
+        for (var j = 0; j < arr.length; j++) if (arr[j] && coSame(arr[j].company, nm)) return true;
+      }
+      var extra = [];
+      try { purCompanies().forEach(function (c) { extra.push(c.name); }); } catch (e) { /* ignore */ }
+      try { pkgCompanies().forEach(function (c) { extra.push(c.name); }); } catch (e) { /* ignore */ }
+      return extra.some(function (x) { return coSame(x, nm); });
+    }
+    var keep = list.filter(function (co) {
+      var isVendor = supNames.some(function (v) { return coSame(v, co.name); });
+      if (!isVendor) return true;
+      return usedInRecords(co.name) || str(co.logo) || str(co.nameAr) || str(co.nameEn);
+    });
+    if (keep.length !== list.length) { coSaveList(keep); return keep; }
+    return list;
+  }
+
   /* كل شركة موجودة في أي سجل لازم يكون لها سجل في «كل الشركات» */
   function coEnsureAll() {
-    var list = coEnsurePrefix();
+    var list = coPruneVendors();
     var have = {};
     list.forEach(function (co) { have[coKey(co.name)] = co; });
     var added = false;
@@ -7203,7 +7229,7 @@
     try { pkgCompanies().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
     try { purCompanies().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
     try { coList().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
-    [tickets, solutions, inventory, stock, suppliers, purchases, packages, ipDevices, cpRecords, rdpRecords, maintenance, employees].forEach(function (arr) {
+    [tickets, inventory, stock, purchases, packages, ipDevices, cpRecords, rdpRecords, maintenance, employees].forEach(function (arr) {
       (arr || []).forEach(function (r) { if (r) push(r.company); });
     });
     COMPANY_BASE.forEach(push);
