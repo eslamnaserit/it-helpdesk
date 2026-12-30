@@ -2610,8 +2610,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.161';
-  var BUILD_AT = '2026-12-30 10:25';
+  var BUILD = '2026-12-30.162';
+  var BUILD_AT = '2026-12-30 10:40';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2885,7 +2885,8 @@
     if (isOwnerScope()) return true;
     var co = scopeCompanyOf(key, rec);
     if (co === '\u0000') return false;
-    if (!co) return true;
+    /* سجل بلا شركة يظهر للمالك فقط */
+    if (!co) return false;
     var c = norm(co);
     for (var i = 0; i < MY_COMPANIES.length; i++) {
       if (norm(MY_COMPANIES[i]) === c) return true;
@@ -3613,6 +3614,7 @@
     accEmpName: ['اسم الموظف', 'Employee Name'],
     accUserTaken: ['اسم المستخدم مستخدم بالفعل، اختر اسمًا آخر.', 'This Username Is Already Taken.'],
     scopeNoTabs: ['لم تُحدَّد لك أقسام بعد. راجع صاحب الحساب.', 'No Sections Assigned Yet. Ask The Account Owner.'],
+    profileMemberHint: ['بياناتك الشخصية تُدار من صاحب الحساب.', 'Your Profile Is Managed By The Account Owner.'],
     accEmail: ['البريد الإلكتروني', 'Email'],
     accPass: ['كلمة المرور', 'Password'],
     accCompanies: ['الشركات', 'Companies'],
@@ -6656,12 +6658,13 @@
   var myProfile = null;
 
   function loadProfile() {
-    var p = readObj(KEY_PROFILE) || {};
+    var own = isOwnerScope();
+    var p = own ? (readObj(KEY_PROFILE) || {}) : {};
     myProfile = {
-      name: str(p.name),
-      birthDate: str(p.birthDate),
-      jobTitle: str(p.jobTitle),
-      photo: str(p.photo)
+      name: own ? str(p.name) : (myMember ? str(myMember.display_name) : ''),
+      birthDate: own ? str(p.birthDate) : '',
+      jobTitle: own ? str(p.jobTitle) : '',
+      photo: own ? str(p.photo) : ''
     };
   }
   function saveProfile() { writeKey(KEY_PROFILE, myProfile); }
@@ -6729,7 +6732,7 @@
       });
       inp.click();
     });
-    photoRow.appendChild(photoBtn);
+    if (isOwnerScope()) photoRow.appendChild(photoBtn);
     wrap.appendChild(photoRow);
 
     var mailField = el('div', 'field');
@@ -6762,25 +6765,31 @@
     }
     var nameInp = fieldRow('profileName', 'pfName', myProfile.name, T('profileNameHint'));
     var jobInp = fieldRow('profileJob', 'pfJob', myProfile.jobTitle, '');
-    var birthInp = fieldRow('profileBirth', 'pfBirth', myProfile.birthDate ? fmtDate(myProfile.birthDate) : '', 'DD/MM/YYYY', 'ltr');
-    wrap.appendChild(el('div', 'hint', T('profileBirthHint')));
+    if (!isOwnerScope()) {
+      nameInp.readOnly = true;
+      jobInp.readOnly = true;
+      wrap.appendChild(el('div', 'hint', T('profileMemberHint')));
+    } else {
+      var birthInp = fieldRow('profileBirth', 'pfBirth', myProfile.birthDate ? fmtDate(myProfile.birthDate) : '', 'DD/MM/YYYY', 'ltr');
+      wrap.appendChild(el('div', 'hint', T('profileBirthHint')));
 
-    var saveBtn = el('button', 'btn primary', T('profileSave'));
-    saveBtn.type = 'button';
-    saveBtn.addEventListener('click', function () {
-      var b = str(birthInp.value).trim();
-      var iso = b ? parseDateInput(b) : '';
-      if (b && !iso) { window.alert(T('profileBadDate')); return; }
-      myProfile.name = str(nameInp.value).trim();
-      myProfile.jobTitle = str(jobInp.value).trim();
-      myProfile.birthDate = iso || '';
-      saveProfile();
-      renderProfileChip();
-      paintNavAvatar();
-      flashNotice('whoAmI', T('profileSaved'));
-      closeRec();
-    });
-    wrap.appendChild(saveBtn);
+      var saveBtn = el('button', 'btn primary', T('profileSave'));
+      saveBtn.type = 'button';
+      saveBtn.addEventListener('click', function () {
+        var b = str(birthInp.value).trim();
+        var iso = b ? parseDateInput(b) : '';
+        if (b && !iso) { window.alert(T('profileBadDate')); return; }
+        myProfile.name = str(nameInp.value).trim();
+        myProfile.jobTitle = str(jobInp.value).trim();
+        myProfile.birthDate = iso || '';
+        saveProfile();
+        renderProfileChip();
+        paintNavAvatar();
+        flashNotice('whoAmI', T('profileSaved'));
+        closeRec();
+      });
+      wrap.appendChild(saveBtn);
+    }
 
     var so = $('signOutBtn');
     if (so) {
@@ -11092,7 +11101,7 @@
         var eco = norm(e.co);
         var hit = false;
         for (var ci = 0; ci < MY_COMPANIES.length; ci++) if (norm(MY_COMPANIES[ci]) === eco) hit = true;
-        if (eco && !hit) return false;
+        if (!hit) return false;
       }
       if (!ws.length) return true;
       var act = e.action === 'add' ? 'logAdd' : (e.action === 'edit' ? 'logEdit' : 'logDelete');
@@ -13952,7 +13961,14 @@
     ipDevices = readKey(KEY_IP).map(sanitizeIpDevice).filter(Boolean);
     cpRecords = readKey(KEY_CPANEL).map(sanitizeCp).filter(Boolean);
     rdpRecords = readKey(KEY_RDP).map(sanitizeRdp).filter(Boolean);
-    activityLog = readKey(KEY_LOG).filter(function (x) { return x && typeof x === 'object'; });
+    activityLog = readKey(KEY_LOG).filter(function (x) {
+      if (!x || typeof x !== 'object') return false;
+      if (isOwnerScope()) return true;
+      var lc = norm(x.co || '');
+      if (!lc) return false;
+      for (var li = 0; li < MY_COMPANIES.length; li++) if (norm(MY_COMPANIES[li]) === lc) return true;
+      return false;
+    });
     var nr = readObj(KEY_NOTIF_READ);
     notifRead = (nr && nr.ids && typeof nr.ids === 'object') ? nr.ids : {};
     var rdpM = readObj(KEY_RDP_METHODS);
