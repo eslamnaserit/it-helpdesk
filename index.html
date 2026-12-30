@@ -233,6 +233,19 @@
   input::placeholder, textarea::placeholder { color: #7f897a; }
   input:disabled { background: var(--gray-bg); color: var(--muted); }
   .hint { font-size: 12.5px; color: var(--muted); }
+  .scope-bar { background: #14261c; border-bottom: 1px solid var(--line); color: var(--gold); font-size: 12.5px; padding: 6px 12px; text-align: center; }
+  .acc-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .acc-form-title { font-weight: 700; font-size: 13px; color: var(--gold); margin-top: 4px; }
+  .acc-form-label { font-size: 12.5px; color: var(--muted); }
+  .acc-form .auth-input { width: 100%; }
+  .acc-co-wrap { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 2px 0 6px; }
+  .acc-co { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+  .acc-list { display: flex; flex-direction: column; gap: 10px; }
+  .acc-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .acc-row-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .acc-row-name { font-weight: 700; }
+  .acc-row-mail { font-size: 12px; color: var(--muted); direction: ltr; }
+  .acc-row-tools { display: flex; gap: 8px; justify-content: flex-start; }
   .error-msg { color: var(--red); font-size: 13.5px; min-height: 18px; margin-top: 8px; }
   .notice {
     background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line);
@@ -793,6 +806,10 @@
   body.viewer-mode #btnImport, body.viewer-mode #btnLocalImport,
   body.viewer-mode #empSave, body.viewer-mode #itemSave,
   body.viewer-mode #impCommit, body.viewer-mode #impPick,
+  body.viewer-mode #cpAddOpen, body.viewer-mode #rdAddOpen, body.viewer-mode #pkgAddOpen,
+  body.viewer-mode #ipAddOpen, body.viewer-mode #purAddOpen, body.viewer-mode #pkgCoAdd,
+  body.viewer-mode #coAddOld, body.viewer-mode #coItemAdd, body.viewer-mode #purAddItem,
+  body.viewer-mode .row-actions, body.viewer-mode .act-menu-btn { display: none !important; }
   body.viewer-mode .mut { display: none !important; }
   .viewer-badge { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber);
     border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
@@ -891,7 +908,7 @@
       <button type="button" class="btn sm" id="navClose" aria-label="إغلاق" data-i18n-title="navClose">&#10005;</button>
     </div>
     <nav class="tabs nav-list" role="tablist">
-      <button type="button" class="tab-btn" role="tab" data-tab="activity" id="tabBtnActivity" data-i18n="tabActivity">الخطوات</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="activity" id="tabBtnActivity" data-i18n="tabActivity">سجل النشاط</button>
       <button type="button" class="tab-btn" role="tab" data-tab="tickets" id="tabBtnTickets" data-i18n="tabTickets">التذاكر</button>
       <button type="button" class="tab-btn" role="tab" data-tab="rdp" id="tabBtnRdp" data-i18n="tabRdp">Remote Desktop</button>
       <button type="button" class="tab-btn" role="tab" data-tab="solutions" id="tabBtnSolutions" data-i18n="tabSolutions">الحلول</button>
@@ -1239,7 +1256,7 @@
   <section class="tab-panel" id="panelActivity" role="tabpanel" hidden>
     <div class="card">
       <div class="card-head">
-        <h2 data-i18n="actLogTitle">سجل الخطوات</h2>
+        <h2 data-i18n="actLogTitle">سجل النشاط</h2>
       </div>
       <div class="hint" data-i18n="actLogHint"></div>
       <div class="field" style="max-width:520px">
@@ -2571,8 +2588,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-29.144';
-  var BUILD_AT = '2026-12-29 19:05';
+  var BUILD = '2026-12-30.145';
+  var BUILD_AT = '2026-12-30 08:10';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2590,7 +2607,7 @@
   var KEY_RDP = 'it_helpdesk_remotedesktop_v1';
   var KEY_RDP_METHODS = 'it_helpdesk_rdpmethods_v1';  /* طرق الاتصال المضافة يدوياً */
   var KEY_NOTIF_READ = 'it_helpdesk_notifread_v1';  /* الإشعارات المقروءة */
-  var KEY_LOG = 'it_helpdesk_activity_v1';  /* سجل الخطوات: كل إضافة أو تعديل أو حذف */
+  var KEY_LOG = 'it_helpdesk_activity_v1';  /* سجل النشاط: كل إضافة أو تعديل أو حذف */
   var PUR_CO_DEFAULTS = ['ايكو لايف', 'تكنو اير جات', 'ريفيرا', 'كواركوم الهندسية', 'هامر للاعمال المدنية'];
   var KEY_MT = 'it_helpdesk_maintenance_v1';   /* الصيانة */
   var KEY_DOCS = 'it_helpdesk_docs_v1';        /* العهد الموقّع (صورة/PDF لكل موظف) */
@@ -2685,7 +2702,7 @@
     uniqSorted(vals || []).forEach(function (v) {
       if (!hasValue(out, v)) out.push(v);
     });
-    return out;
+    return scopeCompanies(out);
   }
 
   var CATEGORIES = ['شبكة', 'طابعة', 'بريد إلكتروني', 'جهاز كمبيوتر', 'برامج', 'حساب مستخدم', 'صيانة', 'أخرى'];
@@ -2725,6 +2742,14 @@
   var notifRead = {};
   var activityLog = [];
   var logPrev = {};   /* آخر نسخة معروفة من كل قسم، لمقارنة التغييرات */
+
+  /* ===== حسابات الفريق: المالك يرى كل الشركات، والعضو يرى شركاته فقط ===== */
+  var myMember = null;        /* صف الحساب الحالي من جدول app_members */
+  var membersList = [];       /* كل حسابات مساحة العمل (للمالك) */
+  var MY_COMPANIES = null;    /* null = كل الشركات */
+  var WORKSPACE_ID = '';      /* مساحة العمل التي تُقرأ وتُكتب فيها البيانات */
+  var ACCOUNTS_READY = false; /* هل تم تفعيل جدول الأعضاء على قاعدة البيانات */
+  var membershipTimer = null;
   var RDP_METHOD_DEFAULTS = ['AnyDesk', 'RustDesk', 'TeamViewer', 'Windows Remote Desktop'];
   var purchases = [];
   var packages = [];
@@ -2774,7 +2799,16 @@
   function setDemoMode(v) { DEMO_MODE = !!v; }
   /* وضع المشاهدة: حساب بيقرا بس (مفيش كتابة ولا تعديل) */
   var VIEWER_MODE = false;
-  function readOnly() { return VIEWER_MODE; }
+  function readOnly() {
+    if (VIEWER_MODE) return true;
+    if (DEMO_MODE) return false;
+    if (myMember && str(myMember.role) !== 'owner' && myMember.can_edit === false) return true;
+    return false;
+  }
+  function applyEditMode() {
+    if (DEMO_MODE) return;
+    document.body.classList.toggle('viewer-mode', readOnly());
+  }
   function demoBlockedNotice() { try { flashNotice('demoBar', T('demoBlocked')); } catch (e) { /* ignore */ } }
   function readOnlyNotice() {
     if (DEMO_MODE) { demoBlockedNotice(); return; }
@@ -2786,9 +2820,69 @@
   function readRaw(key) {
     return (key in cloudCache) ? JSON.stringify(cloudCache[key]) : null;
   }
+  /* مفاتيح فيها خانة company، وبتتقيّد بشركات الحساب */
+  var SCOPED = {};
+  SCOPED[KEY_T] = 1;
+  SCOPED[KEY_S] = 1;
+  SCOPED[KEY_I] = 1;
+  SCOPED[KEY_E] = 1;
+  SCOPED[KEY_ST] = 1;
+  SCOPED[KEY_SUP] = 1;
+  SCOPED[KEY_MT] = 1;
+  SCOPED[KEY_PUR] = 1;
+  SCOPED[KEY_PKG] = 1;
+  SCOPED[KEY_IP] = 1;
+  SCOPED[KEY_CPANEL] = 1;
+  SCOPED[KEY_RDP] = 1;
+  SCOPED[KEY_DOCS] = 1;
+
+  function memberIsOwner() {
+    if (DEMO_MODE) return true;
+    if (!myMember) return true;
+    return str(myMember.role) === 'owner';
+  }
+  function isOwnerScope() { return memberIsOwner(); }
+
+  /* شركة السجل: بعض الأقسام مربوطة بالموظف مش بخانة شركة */
+  function scopeCompanyOf(key, rec) {
+    if (!rec || typeof rec !== 'object') return '';
+    if (key === KEY_RDP || key === KEY_DOCS) {
+      var nm = norm(rec.emp || rec.empName || '');
+      if (!nm) return '';
+      for (var i = 0; i < employees.length; i++) {
+        if (norm(employees[i].name) === nm) return str(employees[i].company);
+      }
+      return '\u0000';
+    }
+    return str(rec.company);
+  }
+  function inScope(key, rec) {
+    if (isOwnerScope()) return true;
+    var co = scopeCompanyOf(key, rec);
+    if (co === '\u0000') return false;
+    if (!co) return true;
+    var c = norm(co);
+    for (var i = 0; i < MY_COMPANIES.length; i++) {
+      if (norm(MY_COMPANIES[i]) === c) return true;
+    }
+    return false;
+  }
+  function scopeList(key, arr) {
+    if (!SCOPED[key] || !Array.isArray(arr) || isOwnerScope()) return arr;
+    return arr.filter(function (r) { return inScope(key, r); });
+  }
+  function scopeCompanies(list) {
+    if (isOwnerScope() || !Array.isArray(list)) return list;
+    return list.filter(function (nm) {
+      var c = norm(nm);
+      for (var i = 0; i < MY_COMPANIES.length; i++) if (norm(MY_COMPANIES[i]) === c) return true;
+      return false;
+    });
+  }
+
   function readKey(key) {
     var v = cloudCache[key];
-    return Array.isArray(v) ? v : [];
+    return Array.isArray(v) ? scopeList(key, v) : [];
   }
   function readObj(key) {
     var v = cloudCache[key];
@@ -2797,6 +2891,17 @@
   /* كل إضافة/تعديل/حذف بتمر من هنا: تتحدّث في الذاكرة وتتكتب في السحابة */
   function writeKey(key, val) {
     if (readOnly()) { readOnlyNotice(); return; }
+    if (!isOwnerScope()) {
+      if (key === KEY_PKG_CO || key === KEY_CPRINT_CO || key === KEY_PROFILE) {
+        try { flashNotice('whoAmI', T('scopeNoEdit')); } catch (e) { /* ignore */ }
+        return;
+      }
+      if (SCOPED[key] && Array.isArray(val)) {
+        var fullPrev = Array.isArray(cloudCache[key]) ? cloudCache[key] : [];
+        var keepOut = fullPrev.filter(function (r) { return !inScope(key, r); });
+        val = keepOut.concat(val);
+      }
+    }
     try { logDiff(key, cloudCache[key], val); } catch (e) { /* ignore */ }
     cloudCache[key] = val;
     if (DEMO_MODE) return;   /* demo: memory only, erased on exit */
@@ -2809,7 +2914,7 @@
     writeChain = writeChain.then(function () {
       try {
       return sb.from(TABLE).upsert({
-        user_id: sbUser.id,
+        user_id: WORKSPACE_ID || sbUser.id,
         key: key,
         value: val,
         updated_at: nowIso()
@@ -2903,7 +3008,7 @@
   function writeMany(pairs) {
     if (readOnly()) { demoBlockedNotice(); return Promise.resolve(false); }
     var rows = pairs.map(function (p) {
-      return { user_id: sbUser.id, key: p[0], value: p[1], updated_at: nowIso() };
+      return { user_id: WORKSPACE_ID || sbUser.id, key: p[0], value: p[1], updated_at: nowIso() };
     });
     return sb.from(TABLE).upsert(rows, { onConflict: 'user_id,key' }).then(function (res) {
       if (res && res.error) throw res.error;
@@ -3400,12 +3505,12 @@
     rdPass: ['الباسوورد', 'Password'],
     rdMethod: ['طريقة الاتصال', 'Connection Method'],
     bellTitle: ['الإشعارات', 'Notifications'],
-    tabActivity: ['الخطوات', 'Activity'],
-    actLogTitle: ['سجل الخطوات', 'Activity Log'],
+    tabActivity: ['سجل النشاط', 'Activity Log'],
+    actLogTitle: ['سجل النشاط', 'Activity Log'],
     actLogHint: ['كل إضافة أو تعديل أو حذف في البرنامج: من قام به، ومتى، وعلى أي عنصر.', 'Every Add, Edit And Delete: Who Did It, When, And On Which Item.'],
     actLogSearch: ['بحث في السجل', 'Search The Log'],
     actLogSearchPh: ['ابحث بالحساب أو القسم أو العنصر...', 'Search By Account, Section Or Item...'],
-    actLogCount: ['الخطوات المعروضة: {shown} من {total}', '{shown} Of {total} Entries'],
+    actLogCount: ['سجل النشاط المعروض: {shown} من {total}', '{shown} Of {total} Entries'],
     actLogEmpty: ['لا توجد خطوات مسجلة بعد.', 'No Activity Recorded Yet.'],
     actLogEmptyFiltered: ['لا توجد خطوات مطابقة للبحث.', 'No Entries Match The Search.'],
     logColWhen: ['الوقت', 'When'],
@@ -3418,6 +3523,34 @@
     logDelete: ['حذف', 'Deleted'],
     logGuest: ['زائر (وضع تجريبي)', 'Guest (Demo)'],
     logOwner: ['صاحب الحساب', 'Owner'],
+    accHint: ['أنشئ حسابًا لأي شخص وحدد الشركات التي يعمل عليها. الحساب المحدود يرى شركاته فقط، وكل ما يضيفه يظهر له ولك.', 'Create An Account For Anyone And Choose The Companies They Work On.'],
+    accNewTitle: ['حساب جديد', 'New Account'],
+    accName: ['الاسم', 'Name'],
+    accEmail: ['البريد الإلكتروني', 'Email'],
+    accPass: ['كلمة المرور', 'Password'],
+    accCompanies: ['الشركات', 'Companies'],
+    accCreate: ['إنشاء الحساب', 'Create Account'],
+    accListTitle: ['الحسابات الحالية', 'Current Accounts'],
+    accEmpty: ['لا توجد حسابات بعد.', 'No Accounts Yet.'],
+    accSaveCo: ['حفظ الشركات', 'Save Companies'],
+    accDelete: ['حذف الحساب', 'Delete Account'],
+    accCreated: ['تم إنشاء الحساب.', 'Account Created.'],
+    accSaved: ['تم حفظ الشركات.', 'Companies Saved.'],
+    accDeleted: ['تم حذف الحساب.', 'Account Deleted.'],
+    accDelConfirm: ['حذف هذا الحساب؟ لن يستطيع الدخول بعد ذلك.', 'Delete This Account? It Will No Longer Be Able To Sign In.'],
+    accNeedEmail: ['اكتب البريد الإلكتروني.', 'Enter The Email.'],
+    accPassShort: ['كلمة المرور يجب أن تكون 6 أحرف على الأقل.', 'The Password Must Be At Least 6 Characters.'],
+    accPickCo: ['اختر شركة واحدة على الأقل.', 'Choose At Least One Company.'],
+    accErrEmail: ['هذا البريد مسجل بالفعل.', 'This Email Is Already Registered.'],
+    accErrGeneric: ['تعذر إنشاء الحساب: {m}', 'Could Not Create The Account: {m}'],
+    accNotReady: ['الحسابات غير مفعّلة بعد على قاعدة البيانات. نفّذ كود الإعداد في Supabase مرة واحدة.', 'Accounts Are Not Enabled On The Database Yet.'],
+    accDemoNo: ['الحسابات غير متاحة في الوضع التجريبي.', 'Accounts Are Not Available In Demo Mode.'],
+    scopeNoEdit: ['هذا الجزء خاص بصاحب الحساب.', 'This Part Is For The Account Owner Only.'],
+    scopeNone: ['لم تُحدَّد لك شركات بعد. راجع صاحب الحساب.', 'No Companies Assigned Yet. Ask The Account Owner.'],
+    scopeOn: ['تعمل على: {c}', 'Working On: {c}'],
+    scopeUpdated: ['تم تحديث الشركات المسموح بها.', 'Your Companies Were Updated.'],
+    accCanEditLbl: ['يستطيع الإضافة والتعديل', 'Can Add And Edit'],
+    viewerOnly: ['حسابك للعرض فقط.', 'Your Account Is View Only.'],
     bellEmpty: ['لا توجد إشعارات.', 'No Notifications.'],
     notifPkgTitle: ['تجديد باقة غداً', 'Package Renewal Tomorrow'],
     rdMethodAdd: ['إضافة طريقة أخرى...', 'Add Another Method...'],
@@ -5906,7 +6039,7 @@
   var CO_DEFAULTS = ['Techno Air Gate', 'Quarcom', 'Hammr', 'Eco Life', 'Reavera'];
   function coList() {
     var l = readKey(KEY_CPRINT_CO);
-    return Array.isArray(l) ? l : [];
+    return Array.isArray(l) ? scopeCompanies(l) : [];
   }
   function coSeedDefaults() {
     return CO_DEFAULTS.map(function (nm) {
@@ -6552,13 +6685,208 @@
   }
 
   function isAdminUser() {
-    return !!(!DEMO_MODE && sbUser && SB_CONFIG && SB_CONFIG.adminUserId && sbUser.id === SB_CONFIG.adminUserId);
+    if (DEMO_MODE || !sbUser) return false;
+    if (myMember && str(myMember.role) === 'owner') return true;
+    return !!(SB_CONFIG && SB_CONFIG.adminUserId && sbUser.id === SB_CONFIG.adminUserId);
   }
+  function allCompanyNames() {
+    var out = [];
+    function push(nm) {
+      var v = str(nm).trim();
+      if (v && !out.some(function (x) { return norm(x) === norm(v); })) out.push(v);
+    }
+    try { pkgCompanies().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
+    try { coList().forEach(function (c) { push(c.name); }); } catch (e) { /* ignore */ }
+    COMPANY_BASE.forEach(push);
+    return out;
+  }
+  function accErrText(e) {
+    var m = (e && e.message) ? str(e.message) : str(e);
+    if (m.indexOf('EMAIL_ALREADY_EXISTS') >= 0) return T('accErrEmail');
+    if (m.indexOf('PASSWORD_TOO_SHORT') >= 0) return T('accPassShort');
+    if (m.indexOf('EMAIL_REQUIRED') >= 0) return T('accNeedEmail');
+    if (m.indexOf('ONLY_OWNER') >= 0) return T('accNoAdmin');
+    if (m.indexOf('PGRST202') >= 0 || m.indexOf('does not exist') >= 0 || m.indexOf('schema cache') >= 0) return T('accNotReady');
+    return T('accErrGeneric', { m: m });
+  }
+
+  function accReloadMembers(done) {
+    if (!ACCOUNTS_READY || !sb) { done(false); return; }
+    sb.from('app_members').select('user_id,email,display_name,role,companies,can_edit,created_at')
+      .eq('workspace_id', WORKSPACE_ID)
+      .then(function (res) {
+        if (res && res.error) { done(false); return; }
+        membersList = (res && res.data ? res.data : []).filter(Boolean);
+        done(true);
+      }).catch(function () { done(false); });
+  }
+
   function openAccounts() {
     if (!isAdminUser()) { window.alert(T('accNoAdmin')); return; }
+    if (DEMO_MODE) { window.alert(T('accDemoNo')); return; }
     var wrap = el('div', 'set-wrap');
-    wrap.appendChild(el('div', 'set-note', T('accSoon')));
+    var notice = el('div', 'set-note', ACCOUNTS_READY ? T('accHint') : T('accNotReady'));
+    wrap.appendChild(notice);
+
+    /* نموذج إنشاء حساب */
+    var form = el('div', 'acc-form');
+    form.appendChild(el('div', 'acc-form-title', T('accNewTitle')));
+    var fName = document.createElement('input');
+    fName.type = 'text'; fName.id = 'accName'; fName.className = 'auth-input';
+    fName.setAttribute('placeholder', T('accName'));
+    var fEmail = document.createElement('input');
+    fEmail.type = 'email'; fEmail.id = 'accEmail'; fEmail.className = 'auth-input';
+    fEmail.dir = 'ltr';
+    fEmail.setAttribute('placeholder', T('accEmail'));
+    var fPass = document.createElement('input');
+    fPass.type = 'text'; fPass.id = 'accPass'; fPass.className = 'auth-input';
+    fPass.dir = 'ltr';
+    fPass.setAttribute('placeholder', T('accPass'));
+    form.appendChild(fName);
+    form.appendChild(fEmail);
+    form.appendChild(fPass);
+    form.appendChild(el('div', 'acc-form-label', T('accCompanies')));
+    var coWrap = el('div', 'acc-co-wrap');
+    var boxes = [];
+    allCompanyNames().forEach(function (nm) {
+      var lb = document.createElement('label');
+      lb.className = 'acc-co';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = nm;
+      lb.appendChild(cb);
+      lb.appendChild(document.createTextNode(' ' + nm));
+      coWrap.appendChild(lb);
+      boxes.push(cb);
+    });
+    form.appendChild(coWrap);
+    var editLb = document.createElement('label');
+    editLb.className = 'acc-co';
+    var editCb = document.createElement('input');
+    editCb.type = 'checkbox';
+    editCb.id = 'accCanEdit';
+    editCb.checked = true;
+    editLb.appendChild(editCb);
+    editLb.appendChild(document.createTextNode(' ' + T('accCanEditLbl')));
+    form.appendChild(editLb);
+    var msg = el('div', 'set-note', '');
+    var btn = el('button', 'btn primary', T('accCreate'));
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      var nm = str(fName.value).trim();
+      var em = str(fEmail.value).trim();
+      var pw = str(fPass.value);
+      var cos = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+      msg.textContent = '';
+      if (!em) { msg.textContent = T('accNeedEmail'); return; }
+      if (pw.length < 6) { msg.textContent = T('accPassShort'); return; }
+      if (!cos.length) { msg.textContent = T('accPickCo'); return; }
+      btn.disabled = true;
+      sb.rpc('admin_create_member', { p_email: em, p_password: pw, p_name: nm, p_companies: cos, p_can_edit: !!editCb.checked })
+        .then(function (res) {
+          btn.disabled = false;
+          if (res && res.error) { msg.textContent = accErrText(res.error); return; }
+          fName.value = ''; fEmail.value = ''; fPass.value = '';
+          boxes.forEach(function (b) { b.checked = false; });
+          editCb.checked = true;
+          msg.textContent = T('accCreated');
+          accReloadMembers(function () { paint(); });
+        }).catch(function (e) {
+          btn.disabled = false;
+          msg.textContent = accErrText(e);
+        });
+    });
+    form.appendChild(btn);
+    form.appendChild(msg);
+    wrap.appendChild(form);
+
+    var listBox = el('div', 'acc-list');
+    wrap.appendChild(listBox);
+
+    function paint() {
+      listBox.textContent = '';
+      listBox.appendChild(el('div', 'acc-form-title', T('accListTitle')));
+      var rows = membersList.filter(function (m) { return str(m.role) !== 'owner'; });
+      if (!rows.length) {
+        listBox.appendChild(el('div', 'empty-sm', T('accEmpty')));
+        return;
+      }
+      var allCos = allCompanyNames();
+      rows.forEach(function (m) {
+        var card = el('div', 'acc-row');
+        var head = el('div', 'acc-row-head');
+        head.appendChild(el('div', 'acc-row-name', str(m.display_name) || str(m.email) || '—'));
+        head.appendChild(el('div', 'acc-row-mail', str(m.email)));
+        card.appendChild(head);
+        var cw = el('div', 'acc-co-wrap');
+        var mine = Array.isArray(m.companies) ? m.companies.map(str) : [];
+        var cbs = [];
+        allCos.forEach(function (nm) {
+          var lb = document.createElement('label');
+          lb.className = 'acc-co';
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = nm;
+          cb.checked = mine.some(function (x) { return norm(x) === norm(nm); });
+          lb.appendChild(cb);
+          lb.appendChild(document.createTextNode(' ' + nm));
+          cw.appendChild(lb);
+          cbs.push(cb);
+        });
+        card.appendChild(cw);
+        var eLb = document.createElement('label');
+        eLb.className = 'acc-co';
+        var eCb = document.createElement('input');
+        eCb.type = 'checkbox';
+        eCb.checked = m.can_edit !== false;
+        eLb.appendChild(eCb);
+        eLb.appendChild(document.createTextNode(' ' + T('accCanEditLbl')));
+        card.appendChild(eLb);
+        var tools = el('div', 'acc-row-tools');
+        var save = el('button', 'btn sm primary', T('accSaveCo'));
+        save.type = 'button';
+        save.addEventListener('click', function () {
+          var cos = cbs.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+          if (!cos.length) { window.alert(T('accPickCo')); return; }
+          save.disabled = true;
+          var canEdit = !!eCb.checked;
+          sb.from('app_members').update({ companies: cos, can_edit: canEdit }).eq('user_id', str(m.user_id))
+            .then(function (res) {
+              save.disabled = false;
+              if (res && res.error) { window.alert(accErrText(res.error)); return; }
+              m.companies = cos;
+              m.can_edit = canEdit;
+              flashNotice('whoAmI', T('accSaved'));
+            }).catch(function (e) { save.disabled = false; window.alert(accErrText(e)); });
+        });
+        var del = el('button', 'btn sm danger', T('accDelete'));
+        del.type = 'button';
+        del.addEventListener('click', function () {
+          if (!window.confirm(T('accDelConfirm'))) return;
+          del.disabled = true;
+          sb.rpc('admin_remove_member', { p_user_id: str(m.user_id) })
+            .then(function (res) {
+              del.disabled = false;
+              if (res && res.error) { window.alert(accErrText(res.error)); return; }
+              membersList = membersList.filter(function (x) { return str(x.user_id) !== str(m.user_id); });
+              flashNotice('whoAmI', T('accDeleted'));
+              paint();
+            }).catch(function (e) { del.disabled = false; window.alert(accErrText(e)); });
+        });
+        tools.appendChild(save);
+        tools.appendChild(del);
+        card.appendChild(tools);
+        listBox.appendChild(card);
+      });
+    }
+
     openRec(T('accSub'), T('accTitle'), wrap, null);
+    paint();
+    accReloadMembers(function (ok) {
+      if (!ok) { notice.textContent = T('accNotReady'); return; }
+      notice.textContent = T('accHint');
+      paint();
+    });
   }
   function openSettings() {
     var wrap = el('div', 'set-wrap');
@@ -10244,7 +10572,7 @@
     });
   }
 
-  /* ============ سجل الخطوات ============ */
+  /* ============ سجل النشاط ============ */
   var LOG_SECTIONS = {
     it_helpdesk_tickets_v1: 'tabTickets', it_helpdesk_solutions_v1: 'tabSolutions',
     it_helpdesk_inventory_v1: 'tabInventory', it_helpdesk_employees_v1: 'tabEquipment',
@@ -10299,7 +10627,7 @@
     for (i = 0; i < b.length; i++) if (b[i] && b[i].id) pb[b[i].id] = b[i];
     var who = logWho(), now = new Date().toISOString(), out = [];
     function add(action, rec) {
-      out.push({ id: genId(), at: now, who: who, uid: sbUser ? str(sbUser.id) : '', section: section, action: action, item: logName(rec) });
+      out.push({ id: genId(), at: now, who: who, uid: sbUser ? str(sbUser.id) : '', section: section, action: action, item: logName(rec), co: scopeCompanyOf(key, rec) });
     }
     for (i = 0; i < b.length; i++) {
       var nb = b[i];
@@ -10334,6 +10662,12 @@
     if (!host) return;
     var ws = words(norm($('actSearch') ? $('actSearch').value : '').trim());
     var list = activityLog.filter(function (e) {
+      if (!isOwnerScope()) {
+        var eco = norm(e.co);
+        var hit = false;
+        for (var ci = 0; ci < MY_COMPANIES.length; ci++) if (norm(MY_COMPANIES[ci]) === eco) hit = true;
+        if (eco && !hit) return false;
+      }
       if (!ws.length) return true;
       var act = e.action === 'add' ? 'logAdd' : (e.action === 'edit' ? 'logEdit' : 'logDelete');
       var txt = norm([e.who, logSectionLabel(e.section), e.item, T(act)].join(' '));
@@ -12393,6 +12727,13 @@
       var nm = str(p.company).trim();
       if (nm && !out.some(function (x) { return x.name === nm; })) out.push({ id: '', name: nm, logo: '' });
     });
+    if (!isOwnerScope()) {
+      out = out.filter(function (c) {
+        var n = norm(c.name);
+        for (var i = 0; i < MY_COMPANIES.length; i++) if (norm(MY_COMPANIES[i]) === n) return true;
+        return false;
+      });
+    }
     return out;
   }
   function pkgAddCompany(name, done) {
@@ -12972,6 +13313,7 @@
   }
 
   function renderAll() {
+    try { paintScopeBar(); } catch (e) { /* ignore */ }
     renderTickets();
     renderSolutions();
     renderInventory();
@@ -13173,7 +13515,7 @@
     reconcileLinkedChildren();
     tickets = readKey(KEY_T).map(sanitizeTicket).filter(Boolean);
     solutions = readKey(KEY_S).map(sanitizeSol).filter(Boolean);
-    /* خط الأساس لسجل الخطوات: النسخة بعد التنظيف، عشان المقارنة متحسبش كل صف كأنه تعديل */
+    /* خط الأساس لسجل النشاط: النسخة بعد التنظيف، عشان المقارنة متحسبش كل صف كأنه تعديل */
     logPrev = {};
     logPrev[KEY_T] = logClone(tickets);
     logPrev[KEY_S] = logClone(solutions);
@@ -13956,7 +14298,7 @@
   }
 
   function afterSignIn() {
-    if (VIEWER_MODE || cloudHasData()) { startApp(); return; }
+    if (VIEWER_MODE || cloudHasData()) { watchMembership(); startApp(); return; }
     $('frLocal').hidden = !localDataAvailable();
     showScreen('firstrun');
   }
@@ -13971,7 +14313,7 @@
     if (DEMO_MODE) applyDemoMode();
     showScreen('boot');
     setBootText(T('loadingData'));
-    loadCloud().then(function () {
+    loadMember(user).then(function () { return loadCloud(); }).then(function () {
       starting = false;
       setSyncState('saved');
       afterSignIn();
@@ -13980,6 +14322,87 @@
       showBootError(T('loadFail', { m: (e && e.message) ? e.message : '' }));
       $('bootRetry').hidden = false;
     });
+  }
+
+  /* قراءة عضوية الحساب: تحدد مساحة العمل والشركات المسموح بها */
+  function loadMember(user) {
+    myMember = null;
+    membersList = [];
+    MY_COMPANIES = null;
+    ACCOUNTS_READY = false;
+    WORKSPACE_ID = (user && user.id) ? str(user.id) : '';
+    if (DEMO_MODE || !sb || !user) return Promise.resolve(true);
+    var COLS = 'user_id,email,display_name,role,workspace_id,companies,can_edit';
+    function grab() {
+      return sb.from('app_members').select(COLS).eq('user_id', user.id).then(function (res) {
+        if (res && res.error) throw res.error;
+        return (res && res.data && res.data[0]) || null;
+      });
+    }
+    function adopt(row) {
+      if (!row) return true;
+      ACCOUNTS_READY = true;
+      myMember = row;
+      WORKSPACE_ID = str(row.workspace_id) || str(user.id);
+      if (str(row.role) === 'owner') {
+        MY_COMPANIES = null;
+      } else {
+        MY_COMPANIES = Array.isArray(row.companies) ? row.companies.map(str).filter(Boolean) : [];
+      }
+      applyEditMode();
+      return true;
+    }
+    return grab().then(function (row) {
+      if (row) return adopt(row);
+      /* لا يوجد صف: أول تشغيل للمالك بعد تفعيل الكود */
+      return sb.rpc('claim_owner').then(function (r2) {
+        if (r2 && r2.error) return true;
+        return grab().then(adopt);
+      }).catch(function () { return true; });
+    }).catch(function () { return true; });
+  }
+
+  /* تحديث الصلاحيات تلقائيًا: أي تعديل من المالك على شركات الحساب يظهر عند الحساب نفسه */
+  function refreshMembership(silent) {
+    if (DEMO_MODE || !sb || !sbUser) return;
+    sb.from('app_members').select('user_id,role,workspace_id,companies,can_edit').eq('user_id', sbUser.id).then(function (res) {
+      var row = res && res.data && res.data[0];
+      if (!row) return;
+      var beforeCos = JSON.stringify(MY_COMPANIES);
+      var beforeRole = myMember ? str(myMember.role) : '';
+      myMember = row;
+      WORKSPACE_ID = str(row.workspace_id) || WORKSPACE_ID;
+      MY_COMPANIES = str(row.role) === 'owner' ? null : (Array.isArray(row.companies) ? row.companies.map(str).filter(Boolean) : []);
+      applyEditMode();
+      if (JSON.stringify(MY_COMPANIES) !== beforeCos || str(row.role) !== beforeRole) {
+        ensureData();
+        renderAll();
+        if (!silent) flashNotice('whoAmI', T('scopeUpdated'));
+      }
+    }).catch(function () { /* ignore */ });
+  }
+  function watchMembership() {
+    if (DEMO_MODE || !sb || !sbUser) return;
+    if (membershipTimer) { clearInterval(membershipTimer); membershipTimer = null; }
+    membershipTimer = setInterval(function () {
+      if (document.hidden) return;
+      refreshMembership(true);
+    }, 60000);
+  }
+  function paintScopeBar() {
+    var bar = document.getElementById('scopeBar');
+    if (isOwnerScope()) {
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'scopeBar';
+      bar.className = 'demo-bar scope-bar';
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    var cos = MY_COMPANIES || [];
+    bar.textContent = cos.length ? T('scopeOn', { c: cos.join('، ') }) : T('scopeNone');
   }
 
   function bindSignOut() {
