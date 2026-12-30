@@ -2637,8 +2637,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.173';
-  var BUILD_AT = '2026-12-30 12:42';
+  var BUILD = '2026-12-30.174';
+  var BUILD_AT = '2026-12-30 14:10';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3727,6 +3727,15 @@
     scopeOn: ['تعمل على: {c}', 'Working On: {c}'],
     scopeUpdated: ['تم تحديث الشركات المسموح بها.', 'Your Companies Were Updated.'],
     accCanEditLbl: ['يستطيع الإضافة والتعديل', 'Can Add And Edit'],
+    scopeFixBtn: ['ربط السجلات القديمة بشركة', 'Assign Company To Old Records'],
+    scopeFixTitle: ['ربط السجلات القديمة بشركة', 'Assign Company To Old Records'],
+    scopeFixSub: ['ربط الشركات', 'Company Assignment'],
+    scopeFixHint: ['السجلات اللي اتسجلت قبل ربط الشركات مش بتظهر لحسابات الشركات. اختر الشركة، وبعدين اضغط «ربط» قدام القسم اللي عايز تربطه.', 'Records saved before companies were linked are hidden from company accounts. Pick a company, then press Assign next to the section.'],
+    scopeFixCo: ['الشركة التي ستُربط بها السجلات', 'Company To Assign'],
+    scopeFixApply: ['ربط', 'Assign'],
+    scopeFixPick: ['اختر الشركة أولًا.', 'Pick A Company First.'],
+    scopeFixAllDone: ['كل السجلات في هذا القسم مربوطة بشركة بالفعل.', 'Every Record In This Section Already Has A Company.'],
+    scopeFixDone: ['تم ربط {n} سجل في «{s}» بشركة {c}.', '{n} Records In "{s}" Assigned To {c}.'],
     permAdd: ['إضافة', 'Add'],
     permEdit: ['تعديل', 'Edit'],
     permDelete: ['حذف', 'Delete'],
@@ -3881,6 +3890,7 @@
     coHint: ['اضغط على شركة لكتابة بيانات الجهاز وطباعة العهدةا.', 'Pick A Company, Fill The Device Data And Print Its Custody.'],
     coCompanyN: ['شركة {n}', 'Company {n}'],
     coAddCompany: ['شركة جديدة', 'New Company'],
+    coNoneMine: ['لا توجد شركات مرتبطة بحسابك. راجع المالك في أسماء الشركات المخصصة لحسابك.', 'No Companies Are Linked To Your Account. Ask The Owner To Check Your Account Companies.'],
     coAddAsk: ['اسم الشركة الجديدة؟', 'New Company Name?'],
     coRename: ['تغيير اسم الشركة', 'Rename Company'],
     coSetLogo: ['تحميل شعار الشركة', 'Upload Company Logo'],
@@ -6353,6 +6363,16 @@
     if (!host) return;
     host.textContent = '';
     var list = coEnsurePrefix();
+    if (!isOwnerScope()) {
+      list = list.filter(function (c) {
+        var n = norm(c.name);
+        if (!n) return false;
+        return (MY_COMPANIES || []).some(function (x) {
+          var m = norm(x);
+          return !!m && (m === n || m.indexOf(n) >= 0 || n.indexOf(m) >= 0);
+        });
+      });
+    }
     /* Tecno Air Gate شركة واحدة: لو متسجلين منفصلين مننسجهم */
     var ti = -1, ai = -1;
     list.forEach(function (c, i) {
@@ -6370,7 +6390,7 @@
     var placeholders = list.length > 0 && list.every(function (c) {
       return /^(شركة|Company)\s*\d+$/.test(str(c.name).trim());
     });
-    if (!list.length || placeholders) {
+    if ((!list.length || placeholders) && isOwnerScope()) {
       list = coSeedDefaults();
       coSaveList(list);
     }
@@ -6447,6 +6467,10 @@
       b.addEventListener('click', function () { openCoForm(co.id); });
       host.appendChild(b);
     });
+    if (!isOwnerScope()) {
+      if (!host.children.length) host.appendChild(el('div', 'empty', T('coNoneMine')));
+      return;
+    }
     var add = el('button', 'co-tile co-add');
     add.type = 'button';
     add.innerHTML = '<span class="co-plus">+</span>';
@@ -6758,7 +6782,7 @@
     myProfile = {
       name: own ? str(p.name) : (myMember ? str(myMember.display_name) : ''),
       birthDate: own ? str(p.birthDate) : '',
-      jobTitle: own ? str(p.jobTitle) : '',
+      jobTitle: own ? str(p.jobTitle) : (myMember ? str(myMember.job_title) : ''),
       photo: own ? str(p.photo) : ''
     };
   }
@@ -7671,6 +7695,86 @@
       paint();
     });
   }
+
+  /* ربط السجلات القديمة (بدون شركة) بشركة: للمالك فقط */
+  var SCOPE_FIX_KEYS = [
+    [KEY_T, 'tabTickets'], [KEY_E, 'tabEquipment'], [KEY_I, 'tabInventory'], [KEY_ST, 'tabStock'],
+    [KEY_SUP, 'tabSuppliers'], [KEY_MT, 'tabMaintenance'], [KEY_PUR, 'tabPurchases'],
+    [KEY_PKG, 'tabPackages'], [KEY_IP, 'tabIp'], [KEY_CPANEL, 'tabCpanel'], [KEY_RDP, 'tabRdp']
+  ];
+  function scopeFixMissing(key, list) {
+    return list.filter(function (r) {
+      var c = scopeCompanyOf(key, r);
+      return !str(c).trim() || c === '\u0000';
+    });
+  }
+  function scopeFixAssign(key, co) {
+    var src = cloudCache[key];
+    var arr = (Array.isArray(src) ? src : []).map(function (r) {
+      var o = {};
+      for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) o[k] = r[k];
+      return o;
+    });
+    var n = 0;
+    arr.forEach(function (r) {
+      var c = scopeCompanyOf(key, r);
+      if (!str(c).trim() || c === '\u0000') { r.company = co; n++; }
+    });
+    if (!n) return 0;
+    writeKey(key, arr);
+    return n;
+  }
+  function openScopeFix() {
+    if (!isOwnerScope()) { window.alert(T('accNoAdmin')); return; }
+    var wrap = el('div', 'set-wrap');
+    wrap.appendChild(el('div', 'set-note', T('scopeFixHint')));
+    wrap.appendChild(el('div', 'acc-form-label', T('scopeFixCo')));
+    var coSel = document.createElement('select');
+    coSel.className = 'auth-input';
+    coSel.id = 'scopeFixCo';
+    coSel.dir = 'rtl';
+    allCompanyNames().forEach(function (nm) {
+      var op = document.createElement('option');
+      op.value = str(nm);
+      op.textContent = str(nm);
+      coSel.appendChild(op);
+    });
+    wrap.appendChild(coSel);
+    var msg = el('div', 'set-note', '');
+    var box = el('div', 'acc-list');
+    wrap.appendChild(box);
+    function paint() {
+      box.textContent = '';
+      SCOPE_FIX_KEYS.forEach(function (pair) {
+        var key = pair[0];
+        var list = Array.isArray(cloudCache[key]) ? cloudCache[key] : [];
+        var missing = scopeFixMissing(key, list);
+        var row = el('div', 'acc-add-bar');
+        var label = el('div', 'acc-form-label', T(pair[1]) + ' \u2014 ' + num(missing.length) + ' / ' + num(list.length));
+        label.style.flex = '1 1 auto';
+        row.appendChild(label);
+        var b = el('button', 'btn sm', T('scopeFixApply'));
+        b.type = 'button';
+        b.disabled = !missing.length;
+        b.addEventListener('click', function () {
+          var co = str(coSel.value).trim();
+          if (!co) { window.alert(T('scopeFixPick')); return; }
+          var n = scopeFixAssign(key, co);
+          if (!n) { msg.textContent = T('scopeFixAllDone'); return; }
+          msg.textContent = T('scopeFixDone', { n: num(n), s: T(pair[1]), c: co });
+          ensureData();
+          renderAll();
+          paint();
+        });
+        row.appendChild(b);
+        box.appendChild(row);
+      });
+    }
+    paint();
+    wrap.appendChild(msg);
+    openRec(T('scopeFixSub'), T('scopeFixTitle'), wrap, null);
+  }
+
   function openSettings() {
     var wrap = el('div', 'set-wrap');
     var moved = 0;
@@ -7707,6 +7811,14 @@
       if (!b.hidden) moved++;
       wrap.appendChild(b);
     });
+    if (isOwnerScope()) {
+      var fixBtn = el('button', 'btn', T('scopeFixBtn'));
+      fixBtn.type = 'button';
+      fixBtn.id = 'btnScopeFix';
+      fixBtn.addEventListener('click', function () { openScopeFix(); });
+      wrap.appendChild(fixBtn);
+      moved++;
+    }
     wrap.appendChild(el('div', 'set-note', T('settingsNote')));
     if (!moved) wrap.appendChild(el('div', 'empty-sm', T('settingsNone')));
     openRec(T('settingsSub'), T('settingsTitle'), wrap, null);
@@ -15458,7 +15570,7 @@
     ACCOUNTS_READY = false;
     WORKSPACE_ID = (user && user.id) ? str(user.id) : '';
     if (DEMO_MODE || !sb || !user) return Promise.resolve(true);
-    var COLS = 'user_id,email,display_name,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,username';
+    var COLS = 'user_id,email,display_name,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,username,job_title';
     function grab() {
       return sb.from('app_members').select(COLS).eq('user_id', user.id).then(function (res) {
         if (res && res.error) throw res.error;
@@ -15495,7 +15607,7 @@
   /* تحديث الصلاحيات تلقائيًا: أي تعديل من المالك على شركات الحساب يظهر عند الحساب نفسه */
   function refreshMembership(silent) {
     if (DEMO_MODE || !sb || !sbUser) return;
-    sb.from('app_members').select('user_id,role,workspace_id,companies,can_add,can_edit,can_delete,tabs').eq('user_id', sbUser.id).then(function (res) {
+    sb.from('app_members').select('user_id,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,job_title').eq('user_id', sbUser.id).then(function (res) {
       var row = res && res.data && res.data[0];
       if (!row) return;
       var beforeCos = JSON.stringify(MY_COMPANIES);
