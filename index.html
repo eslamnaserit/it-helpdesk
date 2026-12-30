@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.197';
-  var BUILD_AT = '2026-12-30 18:05';
+  var BUILD = '2026-12-30.198';
+  var BUILD_AT = '2026-12-30 18:30';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7459,7 +7459,7 @@
     head.appendChild(el('span', 'perm-cell', T('permCanDelete')));
     wrap.appendChild(head);
     var boxes = {};
-    var legacy = !!legacyChecked && (!srcPerms || typeof srcPerms !== 'object' || !Object.keys(srcPerms).length);
+    var legacy = !!legacyChecked && (!srcPerms || typeof srcPerms !== 'object');
     PERM_SECTIONS.forEach(function (sec) {
       var row = el('div', 'perm-row');
       row.appendChild(el('span', 'perm-sec', T(sec.label)));
@@ -16396,10 +16396,17 @@
     WORKSPACE_ID = (user && user.id) ? str(user.id) : '';
     if (DEMO_MODE || !sb || !user) return Promise.resolve(true);
     var COLS = 'user_id,email,display_name,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,username,job_title,perms';
+    var COLS_MIN = 'user_id,email,display_name,role,workspace_id,companies,can_add,can_edit,can_delete,tabs';
     function grab() {
       return sb.from('app_members').select(COLS).eq('user_id', user.id).then(function (res) {
         if (res && res.error) throw res.error;
         return (res && res.data && res.data[0]) || null;
+      }).catch(function () {
+        /* عمود اختياري مش موجود في القاعدة: نقرأ الأعمدة الأساسية بدل ما نفقد الصلاحيات كلها */
+        return sb.from('app_members').select(COLS_MIN).eq('user_id', user.id).then(function (res) {
+          if (res && res.error) throw res.error;
+          return (res && res.data && res.data[0]) || null;
+        });
       });
     }
     function adopt(row) {
@@ -16433,7 +16440,7 @@
   /* تحديث الصلاحيات تلقائيًا: أي تعديل من المالك على شركات الحساب يظهر عند الحساب نفسه */
   function refreshMembership(silent) {
     if (DEMO_MODE || !sb || !sbUser) return;
-    sb.from('app_members').select('user_id,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,job_title,perms').eq('user_id', sbUser.id).then(function (res) {
+    function useRow(res) {
       var row = res && res.data && res.data[0];
       if (!row) return;
       var beforeCos = JSON.stringify(MY_COMPANIES);
@@ -16451,7 +16458,10 @@
         renderAll();
         if (!silent) flashNotice('whoAmI', T('scopeUpdated'));
       }
-    }).catch(function () { /* ignore */ });
+    }
+    sb.from('app_members').select('user_id,role,workspace_id,companies,can_add,can_edit,can_delete,tabs,job_title,perms').eq('user_id', sbUser.id).then(useRow).catch(function () {
+      sb.from('app_members').select('user_id,role,workspace_id,companies,can_add,can_edit,can_delete,tabs').eq('user_id', sbUser.id).then(useRow).catch(function () { /* ignore */ });
+    });
   }
   function watchMembership() {
     if (DEMO_MODE || !sb || !sbUser) return;
@@ -16461,14 +16471,16 @@
       refreshMembership(true);
     }, 60000);
   }
+  var DASH_OF = { eqdash: 'equipment', dashboard: 'equipment', invdash: 'inventory', tickdash: 'tickets', mtdash: 'maintenance' };
   function allowedTab(k) {
     if (isOwnerScope()) return true;
     if (k === 'activity') return false;
     if (k === 'companies') return false;
-    var pk = tabKey(k);
+    var pk = tabKey(DASH_OF[k] || k);
     if (pk && myPerms && typeof myPerms === 'object') {
       var p = myPerms[pk];
-      if (p) return !!(p.add || p.edit || p.del);
+      if (!p) return false;
+      return !!(p.add || p.edit || p.del);
     }
     if (!MY_TABS) return true;
     return MY_TABS.indexOf(k) >= 0;
