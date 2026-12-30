@@ -2665,8 +2665,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.187';
-  var BUILD_AT = '2026-12-30 15:34';
+  var BUILD = '2026-12-30.188';
+  var BUILD_AT = '2026-12-30 15:52';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3786,6 +3786,13 @@
     scopeFixHint: ['السجلات اللي اتسجلت قبل ربط الشركات مش بتظهر لحسابات الشركات. اختر الشركة، وبعدين اضغط «ربط» قدام القسم اللي عايز تربطه.', 'Records saved before companies were linked are hidden from company accounts. Pick a company, then press Assign next to the section.'],
     scopeFixCo: ['الشركة التي ستُربط بها السجلات', 'Company To Assign'],
     scopeFixApply: ['ربط', 'Assign'],
+    coNamesBtn: ['تعديل اسم الشركة بالعربي والإنجليزي', 'Edit Company Names'],
+    coNamesTitle: ['أسماء الشركة', 'Company Names'],
+    coNamesHint: ['اكتب اسم الشركة بالعربي وبالإنجليزي. البرنامج يعرض الاسم حسب لغة الواجهة، والاسم القديم يفضل مرجع للسجلات.', 'Enter The Company Name In Arabic And English. The App Shows The One Matching The UI Language, And The Old Name Stays The Reference For Records.'],
+    coNameAr: ['الاسم بالعربي', 'Arabic Name'],
+    coNameEn: ['الاسم بالإنجليزي', 'English Name'],
+    coNamesSave: ['حفظ الأسماء', 'Save Names'],
+    coNamesDone: ['تم حفظ الأسماء.', 'Names Saved.'],
     coRenBtn: ['تغيير اسم شركة في كل السجلات', 'Rename A Company Everywhere'],
     coRenTitle: ['تغيير اسم شركة', 'Rename Company'],
     coRenSub: ['أسماء الشركات', 'Company Names'],
@@ -3974,6 +3981,10 @@
     coAddCompany: ['شركة جديدة', 'New Company'],
     coNoneMine: ['لا توجد شركات مرتبطة بحسابك. راجع المالك في أسماء الشركات المخصصة لحسابك.', 'No Companies Are Linked To Your Account. Ask The Owner To Check Your Account Companies.'],
     coAddAsk: ['اسم الشركة الجديدة؟', 'New Company Name?'],
+    coAddNewTitle: ['شركة جديدة', 'New Company'],
+    coAddSaveBtn: ['حفظ الشركة', 'Save Company'],
+    coAddHint: ['اكتب اسم الشركة بالعربية وبالإنجليزية. الاسم العربي اختياري، وعند عدم كتابته يُعرض الاسم الإنجليزي مكانه.', 'Enter The Company Name In Arabic And English. The Arabic Name Is Optional; When It Is Empty The English Name Is Shown Instead.'],
+    coAddNeed: ['اكتب اسم الشركة بالإنجليزية أو بالعربية.', 'Enter The Company Name In English Or Arabic.'],
     coRename: ['تغيير اسم الشركة', 'Rename Company'],
     coSetLogo: ['تحميل شعار الشركة', 'Upload Company Logo'],
     coNo: ['رقم العهدة', 'Custody No.'],
@@ -6498,7 +6509,7 @@
         box.innerHTML = CO_ICON;
       }
       b.appendChild(box);
-      b.appendChild(el('div', 'co-name', co.name || '—'));
+      b.appendChild(el('div', 'co-name', coLabel(co.name) || '—'));
       var ed = el('span', 'co-edit', '✎');
       ed.setAttribute('role', 'button');
       ed.setAttribute('tabindex', '0');
@@ -6559,16 +6570,7 @@
     add.innerHTML = '<span class="co-plus">+</span>';
     add.appendChild(el('div', 'co-name', T('coAddCompany')));
     add.addEventListener('click', function () {
-      var nm = window.prompt(T('coAddAsk'), '');
-      if (nm === null) return;
-      nm = str(nm).trim();
-      if (!nm) return;
-      var l = coList();
-      var pr = window.prompt(T('coPrefixAsk'), CO_SHORT[nm.toLowerCase()] || '');
-      pr = str(pr === null ? '' : pr).trim().replace(/[\/\\]/g, '-');
-      l.push({ id: genId(), name: nm, short: CO_SHORT[nm.toLowerCase()] || nm, prefix: pr || CO_SHORT[nm.toLowerCase()] || 'CO' });
-      coSaveList(l);
-      renderCoGrid();
+      openCoAdd(function () { renderCoGrid(); });
     });
     host.appendChild(add);
   }
@@ -6724,7 +6726,7 @@
   }
   function coPrintDoc(co, d, no) {
     d = d || {};
-    var coName = str((co && co.name) || '');
+    var coName = str(coLabel(co && co.name) || '');
     var rows = coItemRows(d);
     /* عدد الصفوف = عدد الأصناف بالظبط، مفيش صفوف فاضية زيادة.
        وكل ما الأصناف تزيد بنقصر ارتفاع الصف شوية عشان تفضل صفحة واحدة */
@@ -7036,6 +7038,30 @@
   function coSame(a, b) {
     var x = coKey(a), y = coKey(b);
     return !!x && x === y;
+  }
+  /* اسم الشركة المعروض حسب لغة الواجهة: عربي / إنجليزي */
+  function coEntry(name) {
+    var l = [];
+    try { l = coList(); } catch (e) { l = []; }
+    for (var i = 0; i < l.length; i++) if (coSame(l[i].name, name)) return l[i];
+    return null;
+  }
+  function coLabel(name) {
+    var v = str(name);
+    var e = coEntry(v);
+    if (!e) return v;
+    var ar = str(e.nameAr), en = str(e.nameEn);
+    if (LANG === 'en') return en || ar || v;
+    return ar || en || v;
+  }
+  function coSetNames(id, ar, en) {
+    var l = coList().slice();
+    l.forEach(function (x) {
+      if (x.id !== id) return;
+      x.nameAr = str(ar).trim();
+      x.nameEn = str(en).trim();
+    });
+    coSaveList(l);
   }
 
   function allCompanyNames() {
@@ -7398,7 +7424,7 @@
       if (accNewCoPending && norm(accNewCoPending) === norm(nm)) cb.checked = true;
       if (!accNewCoPending && preName && norm(nm) === norm(preName)) cb.checked = true;
       lb.appendChild(cb);
-      lb.appendChild(document.createTextNode(' ' + nm));
+      lb.appendChild(document.createTextNode(' ' + coLabel(nm)));
       coWrap.appendChild(lb);
       boxes.push(cb);
     });
@@ -7586,7 +7612,7 @@
         cb.value = nm;
         cb.checked = mine.some(function (x) { return norm(x) === norm(nm); });
         lb.appendChild(cb);
-        lb.appendChild(document.createTextNode(' ' + nm));
+        lb.appendChild(document.createTextNode(' ' + coLabel(nm)));
         cw.appendChild(lb);
         cbs.push(cb);
       });
@@ -7886,7 +7912,7 @@
     allCompanyNames().forEach(function (nm) {
       var op = document.createElement('option');
       op.value = str(nm);
-      op.textContent = str(nm);
+      op.textContent = coLabel(nm);
       coSel.appendChild(op);
     });
     wrap.appendChild(coSel);
@@ -8034,7 +8060,7 @@
     allCompanyNames().forEach(function (nm) {
       var op = document.createElement('option');
       op.value = str(nm);
-      op.textContent = str(nm);
+      op.textContent = coLabel(nm);
       fromSel.appendChild(op);
     });
     wrap.appendChild(fromSel);
@@ -8095,16 +8121,7 @@
     addBtn.type = 'button';
     addBtn.id = 'companiesAddBtn';
     addBtn.addEventListener('click', function () {
-      var nm = window.prompt(T('coAddAsk'), '');
-      if (nm === null) return;
-      nm = str(nm).trim();
-      if (!nm) return;
-      var l = coList().slice();
-      if (l.some(function (x) { return norm(x.name) === norm(nm); })) { window.alert(T('accCoExists')); return; }
-      l.push({ id: genId(), name: nm, short: nm.slice(0, 3), prefix: 'CO' });
-      coSaveList(l);
-      addCompanyEverywhere(nm);
-      renderCompanies();
+      openCoAdd(function () { renderCompanies(); });
       try { renderCoGrid(); } catch (e) { /* ignore */ }
     });
     addBar.appendChild(addBtn);
@@ -8118,7 +8135,13 @@
     list.forEach(function (co) {
       var nm = str(co.name).trim();
       var wrap = el('div', 'co-mini');
-      var head = el('div', 'co-mini-head', nm || '\u2014');
+      var head = el('div', 'co-mini-head', coLabel(nm) || '\u2014');
+      var nmBtn = el('button', 'btn sm', '\u270e');
+      nmBtn.type = 'button';
+      nmBtn.title = T('coNamesBtn');
+      nmBtn.style.padding = '1px 7px';
+      nmBtn.addEventListener('click', function (ev) { ev.stopPropagation(); openCoNames(co.id); });
+      head.appendChild(nmBtn);
       wrap.appendChild(head);
       var pplBox = el('div', 'co-mini-people');
       wrap.appendChild(pplBox);
@@ -8163,6 +8186,91 @@
     });
   }
 
+  /* تعديل اسم الشركة بالعربي والإنجليزي */
+  function openCoNames(id) {
+    var co = null;
+    coEnsurePrefix().forEach(function (x) { if (x.id === id) co = x; });
+    if (!co) return;
+    var wrap = el('div', 'set-wrap');
+    wrap.appendChild(el('div', 'set-note', T('coNamesHint')));
+    wrap.appendChild(el('div', 'acc-form-label', T('coNameAr')));
+    var arInp = document.createElement('input');
+    arInp.type = 'text';
+    arInp.id = 'coNameAr';
+    arInp.className = 'auth-input';
+    arInp.value = str(co.nameAr) || '';
+    arInp.setAttribute('placeholder', str(co.name));
+    wrap.appendChild(arInp);
+    wrap.appendChild(el('div', 'acc-form-label', T('coNameEn')));
+    var enInp = document.createElement('input');
+    enInp.type = 'text';
+    enInp.id = 'coNameEn';
+    enInp.className = 'auth-input';
+    enInp.dir = 'ltr';
+    enInp.value = str(co.nameEn) || '';
+    enInp.setAttribute('placeholder', str(co.name));
+    wrap.appendChild(enInp);
+    var msg = el('div', 'set-note', '');
+    var save = el('button', 'btn primary', T('coNamesSave'));
+    save.type = 'button';
+    save.addEventListener('click', function () {
+      coSetNames(id, arInp.value, enInp.value);
+      msg.textContent = T('coNamesDone');
+      try { renderCompanies(); } catch (e) { /* ignore */ }
+      try { renderCoGrid(); } catch (e) { /* ignore */ }
+    });
+    wrap.appendChild(save);
+    wrap.appendChild(msg);
+    openRec(T('coRenSub'), T('coNamesTitle'), wrap, null);
+  }
+
+  /* إضافة شركة جديدة: اسم عربي واسم إنجليزي، والعربي اختياري */
+  function openCoAdd(after) {
+    var wrap = el('div', 'set-wrap');
+    wrap.appendChild(el('div', 'set-note', T('coAddHint')));
+    wrap.appendChild(el('div', 'acc-form-label', T('coNameEn')));
+    var enInp = document.createElement('input');
+    enInp.type = 'text';
+    enInp.id = 'coAddEn';
+    enInp.className = 'auth-input';
+    enInp.dir = 'ltr';
+    wrap.appendChild(enInp);
+    wrap.appendChild(el('div', 'acc-form-label', T('coNameAr')));
+    var arInp = document.createElement('input');
+    arInp.type = 'text';
+    arInp.id = 'coAddAr';
+    arInp.className = 'auth-input';
+    wrap.appendChild(arInp);
+    var msg = el('div', 'set-note', '');
+    var save = el('button', 'btn primary', T('coAddSaveBtn'));
+    save.type = 'button';
+    save.id = 'coAddSave';
+    save.addEventListener('click', function () {
+      var en = str(enInp.value).trim();
+      var ar = str(arInp.value).trim();
+      if (!en && !ar) { msg.textContent = T('coAddNeed'); return; }
+      var base = en || ar;
+      var key = base.toLowerCase();
+      var l = coList().slice();
+      if (l.some(function (x) { return norm(x.name) === norm(base) || (ar && norm(x.name) === norm(ar)); })) {
+        msg.textContent = T('accCoExists');
+        return;
+      }
+      l.push({ id: genId(), name: base, nameEn: en, nameAr: ar, short: CO_SHORT[key] || base, prefix: CO_SHORT[key] || 'CO' });
+      coSaveList(l);
+      addCompanyEverywhere(base);
+      msg.textContent = T('coNamesDone');
+      try { renderCompanies(); } catch (e) { /* ignore */ }
+      try { renderCoGrid(); } catch (e) { /* ignore */ }
+      if (typeof after === 'function') { try { after(); } catch (e) { /* ignore */ } }
+      var cl = document.getElementById('recClose');
+      if (cl) setTimeout(function () { cl.click(); }, 400);
+    });
+    wrap.appendChild(save);
+    wrap.appendChild(msg);
+    openRec(T('coRenSub'), T('coAddNewTitle'), wrap, null);
+  }
+
   function openSettings() {
     var wrap = el('div', 'set-wrap');
     var moved = 0;
@@ -8175,7 +8283,7 @@
     cosList.forEach(function (nm) {
       var op = document.createElement('option');
       op.value = str(nm);
-      op.textContent = str(nm);
+      op.textContent = coLabel(nm);
       coSel.appendChild(op);
     });
     wrap.appendChild(coSel);
@@ -12615,7 +12723,7 @@
         box.innerHTML = CO_ICON;
       }
       tile.appendChild(box);
-      tile.appendChild(el('div', 'co-name', nm));
+      tile.appendChild(el('div', 'co-name', coLabel(nm)));
       if (owed > 0) {
         tile.appendChild(el('div', 'co-sub pur-owed', T('purOwed', { v: fmtMoney(-owed) })));
       } else if (owed < 0) {
@@ -14255,7 +14363,7 @@
         box.innerHTML = CO_ICON;
       }
       tile.appendChild(box);
-      tile.appendChild(el('div', 'co-name', nm));
+      tile.appendChild(el('div', 'co-name', coLabel(nm)));
       if (rows.length) tile.appendChild(el('div', 'co-sub', T('pkgCoCount', { n: num(rows.length) })));
       else tile.appendChild(el('div', 'co-sub pur-owed-none', T('pkgCoNone')));
       var ed = el('span', 'co-edit', '\u270e');
