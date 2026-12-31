@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.201';
-  var BUILD_AT = '2026-12-31 09:05';
+  var BUILD = '2026-12-30.202';
+  var BUILD_AT = '2026-12-31 09:25';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2998,9 +2998,10 @@
     if (isOwnerScope() || !Array.isArray(list)) return list;
     return list.filter(function (nm) {
       var c = norm(nm);
+      var k = coKeyNoList(nm);
       for (var i = 0; i < MY_COMPANIES.length; i++) {
         if (norm(MY_COMPANIES[i]) === c) return true;
-        if (coSame(MY_COMPANIES[i], nm)) return true;
+        if (k && coKeyNoList(MY_COMPANIES[i]) === k) return true;
       }
       return false;
     });
@@ -6511,7 +6512,7 @@
         return (MY_COMPANIES || []).some(function (x) {
           var m = norm(x);
           if (!m) return false;
-          if (coSame(x, c.name)) return true;
+          if (coKeyNoList(x) && coKeyNoList(x) === coKeyNoList(c.name)) return true;
           return m === n || m.indexOf(n) >= 0 || n.indexOf(m) >= 0;
         });
       });
@@ -7116,6 +7117,15 @@
     var n = coNameKey(name);
     return n ? (CO_NAME_MAP[n] || null) : null;
   }
+  /* مفتاح الشركة من غير قراءة سجل الشركات: يُستخدم جوه فلترة السجل نفسه لمنع الاستدعاء الدائري */
+  function coKeyNoList(x) {
+    var n = coNameKey(x);
+    if (!n) return '';
+    if (CO_NAME_MAP[n]) return CO_NAME_MAP[n].id;
+    var a = CO_ALIAS[n] || n;
+    if (CO_NAME_MAP[a]) return CO_NAME_MAP[a].id;
+    return a;
+  }
   function coKey(x) {
     var n = coNameKey(x);
     if (!n) return '';
@@ -7350,7 +7360,7 @@
       var cos = Array.isArray(m.companies) ? m.companies.map(str) : [];
       for (var i = 0; i < cos.length; i++) {
         if (mine.indexOf(norm(cos[i])) >= 0) return true;
-        if ((MY_COMPANIES || []).some(function (x) { return coSame(x, cos[i]); })) return true;
+        if ((MY_COMPANIES || []).some(function (x) { return coKeyNoList(x) && coKeyNoList(x) === coKeyNoList(cos[i]); })) return true;
       }
       return false;
     }
@@ -16572,7 +16582,7 @@
       bar.className = 'demo-bar scope-bar';
       document.body.insertBefore(bar, document.body.firstChild);
     }
-    var cos = MY_COMPANIES || [];
+    var cos = (MY_COMPANIES || []).map(function (c) { return coLabel(c); });
     bar.textContent = cos.length ? T('scopeOn', { c: cos.join('، ') }) : T('scopeNone');
   }
 
