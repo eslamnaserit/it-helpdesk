@@ -848,6 +848,14 @@
   body.viewer-mode #ipAddOpen, body.viewer-mode #purAddOpen, body.viewer-mode #pkgCoAdd,
   body.viewer-mode #coAddOld, body.viewer-mode #coItemAdd, body.viewer-mode #purAddItem,
   body.viewer-mode .row-actions, body.viewer-mode .act-menu-btn { display: none !important; }
+  .co-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .prof-photo-row > .btn { flex: 0 0 auto; width: auto; }
+  .prof-cos { flex: 1 1 260px; min-width: 0; }
+  .prof-cos .acc-form-label { margin-bottom: 6px; }
+  .co-chip { border: 1px solid var(--line, #333); border-radius: 999px; padding: 2px 10px; font-size: 12px; line-height: 1.7; white-space: nowrap; }
+  .sec-locked > *:not(.sec-lock) { display: none !important; }
+  .sec-lock { margin: 18px auto; max-width: 620px; text-align: center; }
+  .sec-lock .sec-lock-mail { direction: ltr; unicode-bidi: embed; font-weight: 700; margin-top: 8px; }
   body.no-add #eqAddEmp, body.no-add #eqImport, body.no-add #eqDemoBtn,
   body.no-add #invAddOpen, body.no-add #invImport, body.no-add #invCard, body.no-add #invDemoBtn,
   body.no-add #stockAddOpen, body.no-add #supCard, body.no-add #supAddOpen,
@@ -2664,8 +2672,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.205';
-  var BUILD_AT = '2026-12-31 09:55';
+  var BUILD = '2026-12-30.207';
+  var BUILD_AT = '2026-12-31 10:20';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3555,6 +3563,7 @@
     navSettingsTitle: ['النسخ الاحتياطي والاسترداد', 'Backup And Restore'],
     profileTitle: ['حسابي', 'My Account'],
     profileSub: ['بياناتك الشخصية', 'Your Profile'],
+    profileCompanies: ['الشركات', 'Companies'],
     profileName: ['الاسم', 'Name'],
     profileNameHint: ['اكتب اسمك', 'Your Name'],
     profileEmail: ['البريد الإلكتروني', 'Email'],
@@ -3839,6 +3848,7 @@
     accDetails: ['تفاصيل', 'Details'],
     accVisHint: ['الظهور مستقل تمامًا عن الصلاحيات: القسم المتعلّم هنا يظهر للحساب حتى لو كل صلاحياته مقفولة.', 'Visibility is independent of permissions: a section ticked here stays visible even with every action permission off.'],
     accPermHint: ['الصلاحيات بتحدد الإضافة والتعديل والمسح داخل القسم، ومش بتتحكم في ظهوره.', 'Permissions gate add, edit and delete inside a section; they do not control whether it is visible.'],
+    secNoPerms: ['ليس لديك صلاحية على هذا القسم. تواصل مع الدعم عبر البريد الإلكتروني الرسمي:', 'You Do Not Have Permission For This Section. Contact Support At The Official Email:'],
     accSave: ['حفظ', 'Save'],
     accNewPass: ['كلمة مرور جديدة', 'New Password'],
     accSetPass: ['تعيين كلمة المرور', 'Set Password'],
@@ -6981,6 +6991,16 @@
       inp.click();
     });
     if (isOwnerScope()) photoRow.appendChild(photoBtn);
+    /* الشركات المرتبطة بالحساب: بجوار الصورة الشخصية */
+    var profCos = isOwnerScope() ? allCompanyNames().slice() : (MY_COMPANIES || []).slice();
+    if (profCos.length) {
+      var coField = el('div', 'field prof-cos');
+      coField.appendChild(el('div', 'acc-form-label', T('profileCompanies')));
+      var coChips = el('div', 'co-chips');
+      profCos.forEach(function (c) { coChips.appendChild(el('span', 'co-chip', coLabel(c))); });
+      coField.appendChild(coChips);
+      photoRow.appendChild(coField);
+    }
     wrap.appendChild(photoRow);
 
     var mailField = el('div', 'field');
@@ -15185,6 +15205,7 @@
     refreshNavCurrent();
     setNavOpen(false);
     try { applyEditMode(); } catch (e) { /* ignore */ }
+    try { applySectionLock(); } catch (e) { /* ignore */ }
     try { window.sessionStorage.setItem(KEY_TAB, activeTab); } catch (e) { /* ignore */ }
     if (activeTab === 'dashboard') renderDashboard();
     if (activeTab === 'invdash') renderInvDashboard();
@@ -16549,6 +16570,38 @@
     });
     return out;
   }
+  /* قسم ظاهر من «الرؤية» لكن من غير أي صلاحية: نعرض رسالة بدل المحتوى */
+  function applySectionLock() {
+    TABS.forEach(function (t) {
+      var p = $(TAB_PANEL[t]);
+      if (!p) return;
+      var old = p.querySelector('.sec-lock');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      p.classList.remove('sec-locked');
+    });
+    if (isOwnerScope()) return;
+    var k = activeTab;
+    var key = tabKey(DASH_OF[k] || k);
+    if (!key) return;
+    var p3 = (myPerms && typeof myPerms === 'object') ? myPerms[key] : null;
+    if (p3 && (p3.add || p3.edit || p3.del)) return;
+    var panel = $(TAB_PANEL[k]);
+    if (!panel) return;
+    var box = el('div', 'card sec-lock');
+    box.appendChild(el('div', 'set-note', T('secNoPerms')));
+    var mail = '';
+    try {
+      (membersList || []).forEach(function (m) { if (!mail && m && str(m.role) === 'owner' && str(m.email)) mail = str(m.email); });
+    } catch (e) { /* ignore */ }
+    if (!mail) mail = 'eslam.naser.it@gmail.com';
+    var a = document.createElement('div');
+    a.className = 'sec-lock-mail';
+    a.textContent = mail;
+    box.appendChild(a);
+    panel.insertBefore(box, panel.firstChild);
+    panel.classList.add('sec-locked');
+  }
+
   function applyTabPermissions() {
     TABS.forEach(function (k) {
       var b = $(TAB_BTN[k]);
