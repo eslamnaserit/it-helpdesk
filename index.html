@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.203';
-  var BUILD_AT = '2026-12-31 09:40';
+  var BUILD = '2026-12-30.204';
+  var BUILD_AT = '2026-12-31 09:45';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2917,9 +2917,10 @@
     if (str(myMember.role) === 'owner') return true;
     var k = key || tabKey(activeTab);
     if (!k) return true;
-    if (!myPerms || typeof myPerms !== 'object') return true;
+    /* مفيش صلاحيات محفوظة = عرض فقط جوه القسم */
+    if (!myPerms || typeof myPerms !== 'object') return false;
     var p = myPerms[k];
-    if (!p) return true;
+    if (!p) return false;
     var op = kind === 'delete' ? 'del' : (kind === 'add' ? 'add' : 'edit');
     return p[op] === true;
   }
@@ -7823,42 +7824,6 @@
       var permWrapD = el('div', 'acc-co-wrap');
       body.appendChild(permWrapD);
       var dPerms = accPermMatrix(permWrapD, m.perms, true);
-      /* الأقسام والصلاحيات التفصيلية مربوطين: العلامة بتعكس اللي محفوظ فعلًا وبس */
-      var mPermsSrc = (m.perms && typeof m.perms === 'object') ? m.perms : null;
-      function permBoxesOf(tab) {
-        var out = [];
-        ['add', 'edit', 'del'].forEach(function (op) {
-          var e = document.getElementById('perm_' + tab + '_' + op);
-          if (e) out.push(e);
-        });
-        return out;
-      }
-      function syncTabFromPerms(tab, cb) {
-        var boxes = permBoxesOf(tab);
-        if (!boxes.length) return;
-        cb.checked = boxes.some(function (e) { return e.checked; });
-      }
-      tCbs.forEach(function (cb) {
-        var tab = str(cb.value);
-        var pk = tabKey(DASH_OF[tab] || tab);
-        var p = (pk && mPermsSrc) ? mPermsSrc[pk] : null;
-        /* فيه صلاحيات محفوظة: هي اللي بتحكم. مفيش: قايمة الأقسام هي اللي بتحكم */
-        cb.checked = mPermsSrc ? !!(p && (p.add || p.edit || p.del)) : (!mineTabs.length || mineTabs.indexOf(tab) >= 0);
-        cb.addEventListener('change', function () {
-          var boxes = permBoxesOf(tab);
-          if (!boxes.length) return;
-          boxes.forEach(function (e) { e.checked = cb.checked; });
-        });
-      });
-      PERM_SECTIONS.forEach(function (sec) {
-        permBoxesOf(sec.tab).forEach(function (e) {
-          e.addEventListener('change', function () {
-            var tb = tCbs.filter(function (c) { return str(c.value) === sec.tab; })[0];
-            if (tb) syncTabFromPerms(sec.tab, tb);
-          });
-        });
-      });
-
       var msg = el('div', 'set-note', '');
       var save = el('button', 'btn primary', T('accSave'));
       save.type = 'button';
@@ -16544,18 +16509,15 @@
     }, 60000);
   }
   var DASH_OF = { eqdash: 'equipment', dashboard: 'equipment', invdash: 'inventory', tickdash: 'tickets', mtdash: 'maintenance' };
+  /* الظهور بيتحدد بقايمة «الأقسام التي يراها» بس. صلاحيات الإضافة/التعديل/المسح بتحكم اللي جوه القسم */
   function allowedTab(k) {
     if (isOwnerScope()) return true;
     if (k === 'activity') return false;
     if (k === 'companies') return false;
-    var pk = tabKey(DASH_OF[k] || k);
-    if (pk && myPerms && typeof myPerms === 'object') {
-      var p = myPerms[pk];
-      if (!p) return false;
-      return !!(p.add || p.edit || p.del);
-    }
     if (!MY_TABS) return true;
-    return MY_TABS.indexOf(k) >= 0;
+    if (MY_TABS.indexOf(k) >= 0) return true;
+    var base = DASH_OF[k] || '';
+    return !!base && MY_TABS.indexOf(base) >= 0;
   }
   function anyTabAllowed() {
     if (isOwnerScope()) return true;
