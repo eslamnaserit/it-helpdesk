@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.200';
-  var BUILD_AT = '2026-12-31 08:45';
+  var BUILD = '2026-12-30.201';
+  var BUILD_AT = '2026-12-31 09:05';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7126,9 +7126,13 @@
     var l = [];
     try { l = coList(); } catch (e) { l = []; }
     for (var i = 0; i < l.length; i++) {
-      if (coNameKey(l[i].name) !== n) continue;
-      var sub = coNameKey(l[i].nameEn) || coNameKey(l[i].nameAr);
-      if (sub && CO_NAME_MAP[sub]) return CO_NAME_MAP[sub].id;
+      /* الصف بيتعرف بكل أسمائه: المخزّن والعربي والإنجليزي، فالمطابقة مش بتتأثر باللغة */
+      var rn = coNameKey(l[i].name), re = coNameKey(l[i].nameEn), ra = coNameKey(l[i].nameAr);
+      if (n !== rn && (!re || n !== re) && (!ra || n !== ra)) continue;
+      var idn = re || rn || ra;
+      if (!idn) continue;
+      if (CO_NAME_MAP[idn]) return CO_NAME_MAP[idn].id;
+      return idn;
     }
     return a;
   }
@@ -7148,17 +7152,15 @@
     }
     return hit;
   }
+  /* اسم الشركة المعروض: إنجليزي دائمًا، والاسم العربي المخزّن بيتستخدم في المطابقة بس */
   function coLabel(name) {
     var v = str(name);
     var b = coBuiltin(v);
     var e = coEntry(v);
-    var ar = e ? str(e.nameAr).trim() : '';
     var en = e ? str(e.nameEn).trim() : '';
-    if (ar || en) {
-      if (b) { if (!ar) ar = b.ar; if (!en) en = b.en; }
-      return LANG === 'en' ? (en || ar || v) : (ar || en || v);
-    }
-    if (b) return LANG === 'en' ? b.en : b.ar;
+    if (!en && b) en = b.en;
+    if (en) return en;
+    if (b) return b.en;
     return v;
   }
   /* شركة واحدة لكل مجموعة أسماء: ندمج أي تكرار في سجل واحد */
