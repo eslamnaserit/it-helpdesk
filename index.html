@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.199';
-  var BUILD_AT = '2026-12-31 08:36';
+  var BUILD = '2026-12-30.200';
+  var BUILD_AT = '2026-12-31 08:45';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2998,7 +2998,10 @@
     if (isOwnerScope() || !Array.isArray(list)) return list;
     return list.filter(function (nm) {
       var c = norm(nm);
-      for (var i = 0; i < MY_COMPANIES.length; i++) if (norm(MY_COMPANIES[i]) === c) return true;
+      for (var i = 0; i < MY_COMPANIES.length; i++) {
+        if (norm(MY_COMPANIES[i]) === c) return true;
+        if (coSame(MY_COMPANIES[i], nm)) return true;
+      }
       return false;
     });
   }
@@ -5605,7 +5608,7 @@
       var b = el('button', 'btn nocust-item');
       b.type = 'button';
       b.appendChild(el('span', 'nocust-name', str(e.name) || '—'));
-      var meta = [str(e.jobTitle), str(e.company)].filter(function (x) { return x.trim(); }).join(' — ');
+      var meta = [str(e.jobTitle), coLabel(e.company)].filter(function (x) { return x.trim(); }).join(' — ');
       if (meta) b.appendChild(el('span', 'nocust-meta', meta));
       b.addEventListener('click', function () {
         closeRec();
@@ -5689,7 +5692,7 @@
 
     tr.appendChild(tdText(e.empId, 'nowrap', true));
     tr.appendChild(tdText(e.jobTitle));
-    tr.appendChild(tdText(e.company));
+    tr.appendChild(tdText(coLabel(e.company)));
 
     var tdCount = document.createElement('td');
     var total = (e.items || []).length;
@@ -6507,7 +6510,9 @@
         if (!n) return false;
         return (MY_COMPANIES || []).some(function (x) {
           var m = norm(x);
-          return !!m && (m === n || m.indexOf(n) >= 0 || n.indexOf(m) >= 0);
+          if (!m) return false;
+          if (coSame(x, c.name)) return true;
+          return m === n || m.indexOf(n) >= 0 || n.indexOf(m) >= 0;
         });
       });
     }
@@ -7068,9 +7073,9 @@
   /* الأسماء المعتمدة لكل شركة: عربي وإنجليزي، وتُطابق مع أي كتابة قريبة للاسم */
   var CO_NAMES = [
     { id: 'tagegy', ar: 'تكنو اير جات مصر', en: 'Techno Air Gate EGY',
-      keys: ['techno air gate', 'tag_egy', 'tag egy', 'techno_air_gate_egy', 'technoairgateegy', 'technoairgate', 'تكنوايرجيت', 'تكنو اير جيت', 'تكنو اير جات', 'تكنو اير جات مصر'] },
+      keys: ['techno air gate', 'tag_egy', 'tag egy', 'techno_air_gate_egy', 'technoairgateegy', 'technoairgate', 'techbo air gate', 'techbo air gate egy', 'techboairgateegy', 'techboairgate', 'تكنوايرجيت', 'تكنو اير جيت', 'تكنو اير جات', 'تكنو اير جات مصر'] },
     { id: 'tagksa', ar: 'تكنو اير جات السعودية', en: 'Techno Air Gate KSA',
-      keys: ['tag_ksa', 'tag ksa', 'technoairgateksa', 'تكنوايرجيت السعودية', 'تكنو اير جيت السعودية'] },
+      keys: ['tag_ksa', 'tag ksa', 'technoairgateksa', 'techbo air gate ksa', 'techboairgateksa', 'تكنوايرجيت السعودية', 'تكنو اير جيت السعودية'] },
     { id: 'quarcom', ar: 'كواركوم الهندسية', en: 'Quarcom',
       keys: ['quaram', 'كواركوم'] },
     { id: 'hmmr', ar: 'هامر للاعمال المدنية', en: 'HMMR',
@@ -7081,7 +7086,8 @@
       keys: ['rivera'] }
   ];
   function coNameKey(x) {
-    return norm(str(x)).replace(/[\s_\-\.\/]+/g, '');
+    /* أي كتابة قريبة للاسم (زي Techbo بدل Techno) بتتطابق مع نفس الشركة */
+    return norm(str(x)).replace(/[\s_\-\.\/]+/g, '').replace(/techbo/g, 'techno');
   }
   var CO_NAME_MAP = {};
   (function () {
@@ -7111,7 +7117,7 @@
     return n ? (CO_NAME_MAP[n] || null) : null;
   }
   function coKey(x) {
-    var n = norm(str(x)).replace(/[\s_\-\.\/]+/g, '');
+    var n = coNameKey(x);
     if (!n) return '';
     if (CO_NAME_MAP[n]) return CO_NAME_MAP[n].id;
     var a = CO_ALIAS[n] || n;
@@ -7191,12 +7197,26 @@
     var out = [], byKey = {}, changed = false;
     (list || []).forEach(function (co) {
       if (!co) return;
+      /* اسم الشركة المعتمد: أي كتابة قديمة (زي Techbo) بتتصحّح لاسم الشركة المعروف */
+      var bi0 = coBuiltin(co.name);
+      if (bi0 && (str(co.nameAr) || str(co.nameEn)) && str(co.name) !== bi0.en) { co.name = bi0.en; changed = true; }
       var k = coKey(co.name);
       var cur = byKey[k];
       if (!cur) { byKey[k] = co; out.push(co); return; }
       changed = true;
       var curNamed = str(cur.nameAr) || str(cur.nameEn);
       var thisNamed = str(co.nameAr) || str(co.nameEn);
+      /* لو الصف اللي جه هو الصف المعتمد للشركة، هو اللي بيفضل وننقل له بيانات التاني */
+      if (!coBuiltin(cur.name) && coBuiltin(co.name)) {
+        if (!str(co.nameAr)) co.nameAr = str(cur.nameAr);
+        if (!str(co.nameEn)) co.nameEn = str(cur.nameEn);
+        if (!str(co.logo) && str(cur.logo)) co.logo = cur.logo;
+        if (!str(co.prefix) && str(cur.prefix)) co.prefix = cur.prefix;
+        if (!str(co.short) && str(cur.short)) co.short = cur.short;
+        byKey[k] = co;
+        out[out.indexOf(cur)] = co;
+        return;
+      }
       if (!curNamed && thisNamed) { cur.nameAr = str(co.nameAr); cur.nameEn = str(co.nameEn); }
       if (!str(cur.logo) && str(co.logo)) cur.logo = co.logo;
       if (!str(cur.prefix) && str(co.prefix)) cur.prefix = co.prefix;
@@ -7237,6 +7257,8 @@
   function addCompanyEverywhere(nm) {
     var name = str(nm).trim();
     if (!name) return false;
+    /* شركة معروفة بالفعل (زي TAG_EGY): مفيش صف جديد، بنستخدم اللي موجود */
+    if (coBuiltin(name)) return false;
     var added = false;
     try {
       var st = pkgCoSeed();
@@ -7324,7 +7346,10 @@
     var mine = (MY_COMPANIES || []).map(norm);
     function inMine(m) {
       var cos = Array.isArray(m.companies) ? m.companies.map(str) : [];
-      for (var i = 0; i < cos.length; i++) if (mine.indexOf(norm(cos[i])) >= 0) return true;
+      for (var i = 0; i < cos.length; i++) {
+        if (mine.indexOf(norm(cos[i])) >= 0) return true;
+        if ((MY_COMPANIES || []).some(function (x) { return coSame(x, cos[i]); })) return true;
+      }
       return false;
     }
     function openPerms(m) {
@@ -7338,7 +7363,7 @@
       body.appendChild(ro);
       body.appendChild(el('div', 'acc-form-label', T('accCompanies')));
       var coTxt = el('div', 'hint');
-      coTxt.textContent = (Array.isArray(m.companies) ? m.companies.map(str).filter(Boolean) : []).join('، ') || '—';
+      coTxt.textContent = (Array.isArray(m.companies) ? m.companies.map(function (c) { return coLabel(c); }).filter(Boolean) : []).join('، ') || '—';
       body.appendChild(coTxt);
       body.appendChild(el('div', 'acc-form-label', T('accTabsLbl')));
       var tWrap = el('div', 'acc-co-wrap');
@@ -7414,7 +7439,7 @@
         sub.dir = 'ltr';
         tdN.appendChild(sub);
         tr.appendChild(tdN);
-        tr.appendChild(tdText((Array.isArray(m.companies) ? m.companies.map(str).filter(Boolean) : []).join('، ') || '—'));
+        tr.appendChild(tdText((Array.isArray(m.companies) ? m.companies.map(function (c) { return coLabel(c); }).filter(Boolean) : []).join('، ') || '—'));
         var tdP = document.createElement('td');
         tdP.className = 'nowrap';
         var secN = 0, addN = 0, editN = 0, delN = 0;
@@ -7588,7 +7613,7 @@
     coAddBtn.addEventListener('click', function () {
       var nm = str(coNew.value).trim();
       if (!nm) return;
-      var exists = allCompanyNames().some(function (x) { return norm(x) === norm(nm); });
+      var exists = !!coBuiltin(nm) || allCompanyNames().some(function (x) { return norm(x) === norm(nm) || coSame(x, nm); });
       if (exists) { window.alert(T('accCoExists')); return; }
       addCompanyEverywhere(nm);
       accNewCoPending = nm;
@@ -7692,7 +7717,7 @@
     wrap.appendChild(listBox);
 
     function accCosText(m) {
-      var cos = Array.isArray(m.companies) ? m.companies.map(str).filter(Boolean) : [];
+      var cos = Array.isArray(m.companies) ? m.companies.map(function (c) { return coLabel(c); }).filter(Boolean) : [];
       return cos.length ? cos.join('\u060c ') : '\u2014';
     }
 
@@ -7757,7 +7782,7 @@
         var cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.value = nm;
-        cb.checked = mine.some(function (x) { return norm(x) === norm(nm); });
+        cb.checked = mine.some(function (x) { return norm(x) === norm(nm) || coSame(x, nm); });
         lb.appendChild(cb);
         lb.appendChild(document.createTextNode(' ' + coLabel(nm)));
         cw.appendChild(lb);
@@ -8281,7 +8306,7 @@
     host.appendChild(addBar);
     if (!list.length) { host.appendChild(el('div', 'empty', T('coNoneMine'))); return; }
     function cnt(arr, nm) {
-      return (arr || []).filter(function (r) { return norm(str(r.company)) === norm(nm); }).length;
+      return (arr || []).filter(function (r) { return norm(str(r.company)) === norm(nm) || coSame(str(r.company), nm); }).length;
     }
     var mgo = coMergeList(list);
     list = mgo.list;
@@ -9636,7 +9661,7 @@
     var rows = list.map(function (t) {
       var pr = findIn(PRIORITIES, t.priority);
       var st = findIn(TICKET_STATUSES, t.status);
-      return [fmtDate(t.openedDate), dayNameOf(t.openedDate), str(t.openedTime), str(t.user), str(t.empId), str(t.company),
+      return [fmtDate(t.openedDate), dayNameOf(t.openedDate), str(t.openedTime), str(t.user), str(t.empId), coLabel(t.company),
         str(t.dept), str(t.device), catLabel(t.category), pr ? T(pr.tk) : str(t.priority), st ? T(st.tk) : str(t.status),
         t.resolvedDate ? fmtDateTime(t.resolvedDate, t.resolvedTime) : '', str(t.description), str(t.notes)];
     });
@@ -10340,7 +10365,7 @@
         tdName.appendChild(nameWrap);
         tr.appendChild(tdName);
         tr.appendChild(tdText(g.emp ? str(g.emp.empId) : '', 'nowrap', true));
-        tr.appendChild(tdText(g.emp ? str(g.emp.company) : ''));
+        tr.appendChild(tdText(g.emp ? coLabel(g.emp.company) : ''));
         tr.appendChild(tdText(g.emp ? str(g.emp.location) : ''));
         var tdCount = document.createElement('td');
         tdCount.appendChild(el('span', 'count-pill', num(g.assets.length)));
@@ -10455,7 +10480,7 @@
         tr.appendChild(tdText(r[k], ltr ? 'nowrap' : '', ltr));
       });
       tr.appendChild(tdText(invEmployeeOf(r)));
-      tr.appendChild(tdText(r.company));
+      tr.appendChild(tdText(coLabel(r.company)));
       tr.appendChild(tdText(r.tag, 'nowrap', true));
 
       var tdAct = document.createElement('td');
@@ -11319,7 +11344,7 @@
       }
       tr.appendChild(tdUser);
 
-      tr.appendChild(tdText(t.company));
+      tr.appendChild(tdText(coLabel(t.company)));
       tr.appendChild(tdText(t.device, 'nowrap', true));
 
       var tdCat = document.createElement('td');
@@ -11547,7 +11572,7 @@
     var dl = el('dl', 'details');
     addDetailRow(dl, T('cEmployee'), str(t.user), !t.user);
     addDetailRow(dl, T('cEmpId'), str(t.empId), !t.empId);
-    addDetailRow(dl, T('cCompany'), str(t.company), !t.company);
+    addDetailRow(dl, T('cCompany'), coLabel(t.company), !t.company);
     addDetailRow(dl, T('cDepartment'), str(t.dept), !t.dept);
     addDetailRow(dl, T('cJobTitle'), str(t.jobTitle), !t.jobTitle);
     addDetailRow(dl, T('cLocation'), str(t.location), !t.location);
@@ -11571,7 +11596,7 @@
     var rows = list.map(function (t) {
       var pr = findIn(PRIORITIES, t.priority);
       var st = findIn(TICKET_STATUSES, t.status);
-      return [t.user, t.empId, t.company, t.dept, t.jobTitle, t.location, t.device, catLabel(t.category),
+      return [t.user, t.empId, coLabel(t.company), t.dept, t.jobTitle, t.location, t.device, catLabel(t.category),
         pr ? T(pr.tk) : str(t.priority), st ? T(st.tk) : str(t.status), fmtDate(t.openedDate), str(t.openedTime), fmtDate(t.resolvedDate), str(t.resolvedTime), t.description, t.notes];
     });
     exportXlsx('fileTickets', 'sheetTickets', headers, rows);
@@ -11655,7 +11680,7 @@
       tdName.appendChild(el('div', 'emp-name', s.name));
       tr.appendChild(tdName);
       tr.appendChild(tdText(s.phone, 'nowrap', true));
-      tr.appendChild(tdText(s.company));
+      tr.appendChild(tdText(coLabel(s.company)));
       tr.appendChild(tdText(s.supplies));
       var tdSt = document.createElement('td');
       tdSt.className = 'nowrap';
@@ -11904,7 +11929,7 @@
       tr.appendChild(tdText(ipTypeText(d.type) || '\u2014', 'nowrap'));
       tr.appendChild(tdText(d.addr || '\u2014', 'nowrap', true));
       tr.appendChild(tdText(d.mac || '\u2014', 'nowrap', true));
-      tr.appendChild(tdText(d.company));
+      tr.appendChild(tdText(coLabel(d.company)));
       tr.appendChild(tdText(d.location));
       tr.appendChild(tdText(d.notes));
       var tdAct = document.createElement('td');
@@ -12175,7 +12200,7 @@
     for (var i = 0; i < cpRecords.length; i++) if (cpRecords[i].id === id) rec = cpRecords[i];
     if (!rec) return;
     var dl = el('dl', 'details');
-    addDetailRow(dl, T('cCompany'), rec.company, !rec.company);
+    addDetailRow(dl, T('cCompany'), coLabel(rec.company), !rec.company);
     addDetailRow(dl, T('cpDomain'), rec.domain, !rec.domain);
     addDetailRow(dl, T('cpUser'), rec.user, !rec.user);
     addDetailRow(dl, T('cpPass'), rec.pass ? '\u2022\u2022\u2022\u2022\u2022\u2022' : '', !rec.pass);
@@ -13745,7 +13770,7 @@
       tdE.appendChild(el('div', 'emp-name', r.employee));
       if (r.empId) tdE.appendChild(el('div', 'sub-line', r.empId));
       tr.appendChild(tdE);
-      tr.appendChild(tdText(r.company, 'nowrap'));
+      tr.appendChild(tdText(coLabel(r.company), 'nowrap'));
       tr.appendChild(tdClip(r.device));
       tr.appendChild(tdClip(r.problem || r.work));
       tr.appendChild(tdClip(r.solution));
