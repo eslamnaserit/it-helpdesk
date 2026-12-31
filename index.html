@@ -2672,8 +2672,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.211';
-  var BUILD_AT = '2026-12-31 11:52';
+  var BUILD = '2026-12-30.213';
+  var BUILD_AT = '2026-12-31 12:38';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -15045,34 +15045,24 @@
     addDetailRow(dl, T('pkgLocation'), rec.location, !rec.location);
     addDetailRow(dl, T('pkgRenew'), rec.renew ? fmtDate(rec.renew) : '', !rec.renew);
     addDetailRow(dl, T('pkgAppUser'), rec.appUser, !rec.appUser);
-    addDetailRow(dl, T('pkgAppPass'), rec.appPass ? '\u2022\u2022\u2022\u2022\u2022\u2022' : '', !rec.appPass);
+    addDetailRow(dl, T('pkgAppPass'), rec.appPass, !rec.appPass);
     addDetailRow(dl, T('pkgRouterUser'), rec.routerUser, !rec.routerUser);
-    addDetailRow(dl, T('pkgRouterPass'), rec.routerPass ? '\u2022\u2022\u2022\u2022\u2022\u2022' : '', !rec.routerPass);
+    addDetailRow(dl, T('pkgRouterPass'), rec.routerPass, !rec.routerPass);
     addDetailRow(dl, T('pkgWifiUser'), rec.wifiUser, !rec.wifiUser);
-    addDetailRow(dl, T('pkgWifiPass'), rec.wifiPass ? '\u2022\u2022\u2022\u2022\u2022\u2022' : '', !rec.wifiPass);
+    addDetailRow(dl, T('pkgWifiPass'), rec.wifiPass, !rec.wifiPass);
     addDetailRow(dl, T('pkgDetails'), rec.details, !rec.details);
     openRec(T('tabPackages') + (rec.company ? ' \u2014 ' + rec.company : ''), T('pkgViewTitle'), dl, null);
   }
   function pkgHay(p) {
     return norm([p.number, p.name, p.price, p.isp, p.location, p.renew, p.appUser, p.routerUser, p.wifiUser, p.details].join(' '));
   }
+  /* باسورد الباقة بيتعرض نص صريح زي ما إسلام طلب */
   function pkgCredCell(user, pass, key) {
     var td = document.createElement('td');
     var wrap = el('div', 'pkg-cred');
     wrap.appendChild(el('div', 'pkg-cred-u', user || '\u2014'));
     var line = el('div', 'pkg-cred-p');
-    var shown = !!pkgShown[key];
-    line.appendChild(el('span', 'pkg-pass', pass ? (shown ? pass : '\u2022\u2022\u2022\u2022\u2022\u2022') : '\u2014'));
-    if (pass) {
-      var b = el('button', 'pkg-eye-btn', shown ? '\ud83d\ude48' : '\ud83d\udc41');
-      b.type = 'button';
-      b.title = T(shown ? 'pkgHide' : 'pkgShow');
-      b.addEventListener('click', function () {
-        pkgShown[key] = !pkgShown[key];
-        renderPackages();
-      });
-      line.appendChild(b);
-    }
+    line.appendChild(el('span', 'pkg-pass', pass ? pass : '\u2014'));
     wrap.appendChild(line);
     td.appendChild(wrap);
     return td;
