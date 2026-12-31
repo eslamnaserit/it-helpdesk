@@ -2672,8 +2672,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.210';
-  var BUILD_AT = '2026-12-31 11:45';
+  var BUILD = '2026-12-30.211';
+  var BUILD_AT = '2026-12-31 11:52';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -6447,7 +6447,22 @@
   var CO_DEFAULTS = ['Techno Air Gate', 'Quarcom', 'Hammr', 'Eco Life', 'Reavera'];
   function coList() {
     var l = readKey(KEY_CPRINT_CO);
-    return Array.isArray(l) ? scopeCompanies(l) : [];
+    if (!Array.isArray(l)) return [];
+    if (isOwnerScope()) return l;
+    /* الحساب المحدود يشوف صفوف شركاته بس: بمطابقة الاسم أو الكود، من غير قراءة السجل نفسه */
+    return l.filter(function (c) {
+      if (!c) return false;
+      var cands = [norm(c.name), norm(c.nameAr), norm(c.nameEn)].filter(Boolean);
+      if (!cands.length) return false;
+      return (MY_COMPANIES || []).some(function (x) {
+        var m = norm(x);
+        if (!m) return false;
+        if (cands.indexOf(m) >= 0) return true;
+        var kx = coKeyNoList(x);
+        if (!kx) return false;
+        return cands.some(function (n) { return coKeyNoList(n) === kx; });
+      });
+    });
   }
   function coSeedDefaults() {
     return CO_DEFAULTS.map(function (nm) {
