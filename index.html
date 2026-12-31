@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.198';
-  var BUILD_AT = '2026-12-30 18:30';
+  var BUILD = '2026-12-30.199';
+  var BUILD_AT = '2026-12-31 08:36';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7263,7 +7263,7 @@
   function accNoNewCols(e) {
     var m = str(e && e.message ? e.message : e);
     return m.indexOf('account_type') >= 0 || m.indexOf('job_title') >= 0 ||
-      m.indexOf('can_add') >= 0 || m.indexOf('can_delete') >= 0;
+      m.indexOf('can_add') >= 0 || m.indexOf('can_delete') >= 0 || m.indexOf('perms') >= 0;
   }
 
   function accNoTabsSupport(e) {
