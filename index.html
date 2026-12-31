@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.204';
-  var BUILD_AT = '2026-12-31 09:45';
+  var BUILD = '2026-12-30.205';
+  var BUILD_AT = '2026-12-31 09:55';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3819,7 +3819,7 @@
     scopeFixAllAsk: ['هيتم ربط كل السجلات اللي بلا شركة ({n} سجل) بشركة {c}. تكمل؟', 'All Records Without A Company ({n}) Will Be Assigned To {c}. Continue?'],
     scopeFixPick: ['اختر الشركة أولًا.', 'Pick A Company First.'],
     scopeFixDone: ['تم ربط {n} سجل في «{s}» بشركة {c}.', '{n} Records In "{s}" Assigned To {c}.'],
-    accPermsLbl: ['الصلاحيات', 'Permissions'],
+    accPermsLbl: ['الصلاحيات — ما يستطيع فعله داخل كل قسم', 'Permissions — What It Can Do Inside Each Section'],
     permCanAdd: ['يضيف', 'Can Add'],
     permCanEdit: ['يعدل', 'Can Edit'],
     permCanDelete: ['يمسح', 'Can Delete'],
@@ -3832,11 +3832,13 @@
     permNone: ['عرض فقط', 'View Only'],
     accAddOpen: ['+ إضافة حساب', '+ Add Account'],
     accPermCol: ['الصلاحية', 'Permission'],
-    accTabsLbl: ['الأقسام التي يراها في القائمة', 'Sections Visible To This Account'],
+    accTabsLbl: ['الرؤية — الأقسام التي تظهر لهذا الحساب', 'Visibility — Sections This Account Sees'],
     accCreatedNoTabs: ['تم إنشاء الحساب. تحديد الأقسام يحتاج تفعيل إضافة صغيرة في قاعدة البيانات.', 'Account Created. Choosing Sections Needs One Small Database Update.'],
     accSavedNoTabs: ['تم الحفظ. تحديد الأقسام يحتاج تفعيل إضافة صغيرة في قاعدة البيانات.', 'Saved. Choosing Sections Needs One Small Database Update.'],
     accViewOnly: ['عرض فقط', 'View Only'],
     accDetails: ['تفاصيل', 'Details'],
+    accVisHint: ['الظهور مستقل تمامًا عن الصلاحيات: القسم المتعلّم هنا يظهر للحساب حتى لو كل صلاحياته مقفولة.', 'Visibility is independent of permissions: a section ticked here stays visible even with every action permission off.'],
+    accPermHint: ['الصلاحيات بتحدد الإضافة والتعديل والمسح داخل القسم، ومش بتتحكم في ظهوره.', 'Permissions gate add, edit and delete inside a section; they do not control whether it is visible.'],
     accSave: ['حفظ', 'Save'],
     accNewPass: ['كلمة مرور جديدة', 'New Password'],
     accSetPass: ['تعيين كلمة المرور', 'Set Password'],
@@ -7379,6 +7381,7 @@
       coTxt.textContent = (Array.isArray(m.companies) ? m.companies.map(function (c) { return coLabel(c); }).filter(Boolean) : []).join('، ') || '—';
       body.appendChild(coTxt);
       body.appendChild(el('div', 'acc-form-label', T('accTabsLbl')));
+      body.appendChild(el('div', 'hint', T('accVisHint')));
       var tWrap = el('div', 'acc-co-wrap');
       var mineTabs = Array.isArray(m.tabs) ? m.tabs.map(str).filter(Boolean) : [];
       var tCbs = [];
@@ -7395,6 +7398,8 @@
         tCbs.push(cb);
       });
       body.appendChild(tWrap);
+      body.appendChild(el('div', 'acc-form-label', T('accPermsLbl')));
+      body.appendChild(el('div', 'hint', T('accPermHint')));
       var permWrapM = el('div', 'acc-co-wrap');
       body.appendChild(permWrapM);
       var mPerms = accPermMatrix(permWrapM, m.perms, true);
@@ -7651,6 +7656,7 @@
     passWrap.appendChild(passEye);
     form.appendChild(passWrap);
     form.appendChild(el('div', 'acc-form-label', T('accTabsLbl')));
+    form.appendChild(el('div', 'hint', T('accVisHint')));
     var tabWrap = el('div', 'acc-co-wrap');
     var tabBoxes = [];
     tabChoices().forEach(function (t) {
@@ -7666,6 +7672,8 @@
       tabBoxes.push(cb);
     });
     form.appendChild(tabWrap);
+    form.appendChild(el('div', 'acc-form-label', T('accPermsLbl')));
+    form.appendChild(el('div', 'hint', T('accPermHint')));
     var permWrapC = el('div', 'acc-co-wrap');
     form.appendChild(permWrapC);
     var newPerms = accPermMatrix(permWrapC, null, false);
@@ -7804,6 +7812,7 @@
       body.appendChild(cw);
 
       body.appendChild(el('div', 'acc-form-label', T('accTabsLbl')));
+      body.appendChild(el('div', 'hint', T('accVisHint')));
       var tWrap = el('div', 'acc-co-wrap');
       var mineTabs = Array.isArray(m.tabs) ? m.tabs.map(str).filter(Boolean) : [];
       var tCbs = [];
@@ -7821,6 +7830,8 @@
       });
       body.appendChild(tWrap);
 
+      body.appendChild(el('div', 'acc-form-label', T('accPermsLbl')));
+      body.appendChild(el('div', 'hint', T('accPermHint')));
       var permWrapD = el('div', 'acc-co-wrap');
       body.appendChild(permWrapD);
       var dPerms = accPermMatrix(permWrapD, m.perms, true);
