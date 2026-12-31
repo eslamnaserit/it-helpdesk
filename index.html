@@ -2664,8 +2664,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.202';
-  var BUILD_AT = '2026-12-31 09:25';
+  var BUILD = '2026-12-30.203';
+  var BUILD_AT = '2026-12-31 09:40';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -7823,6 +7823,41 @@
       var permWrapD = el('div', 'acc-co-wrap');
       body.appendChild(permWrapD);
       var dPerms = accPermMatrix(permWrapD, m.perms, true);
+      /* الأقسام والصلاحيات التفصيلية مربوطين: العلامة بتعكس اللي محفوظ فعلًا وبس */
+      var mPermsSrc = (m.perms && typeof m.perms === 'object') ? m.perms : null;
+      function permBoxesOf(tab) {
+        var out = [];
+        ['add', 'edit', 'del'].forEach(function (op) {
+          var e = document.getElementById('perm_' + tab + '_' + op);
+          if (e) out.push(e);
+        });
+        return out;
+      }
+      function syncTabFromPerms(tab, cb) {
+        var boxes = permBoxesOf(tab);
+        if (!boxes.length) return;
+        cb.checked = boxes.some(function (e) { return e.checked; });
+      }
+      tCbs.forEach(function (cb) {
+        var tab = str(cb.value);
+        var pk = tabKey(DASH_OF[tab] || tab);
+        var p = (pk && mPermsSrc) ? mPermsSrc[pk] : null;
+        /* فيه صلاحيات محفوظة: هي اللي بتحكم. مفيش: قايمة الأقسام هي اللي بتحكم */
+        cb.checked = mPermsSrc ? !!(p && (p.add || p.edit || p.del)) : (!mineTabs.length || mineTabs.indexOf(tab) >= 0);
+        cb.addEventListener('change', function () {
+          var boxes = permBoxesOf(tab);
+          if (!boxes.length) return;
+          boxes.forEach(function (e) { e.checked = cb.checked; });
+        });
+      });
+      PERM_SECTIONS.forEach(function (sec) {
+        permBoxesOf(sec.tab).forEach(function (e) {
+          e.addEventListener('change', function () {
+            var tb = tCbs.filter(function (c) { return str(c.value) === sec.tab; })[0];
+            if (tb) syncTabFromPerms(sec.tab, tb);
+          });
+        });
+      });
 
       var msg = el('div', 'set-note', '');
       var save = el('button', 'btn primary', T('accSave'));
