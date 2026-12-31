@@ -710,6 +710,13 @@
     border-radius: 8px; padding: 8px 10px; font-size: 13.5px; }
   .auth-ok:empty { display: none; }
   .auth-note { color: var(--muted); font-size: 12.5px; text-align: center; margin-top: 4px; }
+  .auth-support {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    flex-wrap: wrap; margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+  }
+  .auth-support-label { color: var(--muted); font-size: 12.5px; }
+  .auth-support-mail { color: var(--text-strong); font-size: 13px; font-weight: 600; unicode-bidi: embed; }
   #bootScreen .auth-card { align-items: center; }
   .who-chip {
     max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -960,6 +967,7 @@
     <button class="btn auth-btn demo-btn" id="loginDemo" type="button" data-i18n="demoBtn">عرض تجريبي</button>
     <button class="btn auth-link" id="loginReset" type="button" data-i18n="loginForgot">نسيت كلمة المرور؟</button>
     <button class="btn auth-lang" id="loginLang" type="button" data-i18n="langSwitch">English</button>
+    <div class="auth-support"><span class="auth-support-label" data-i18n="loginSupport">للدعم:</span> <span class="auth-support-mail" id="loginSupportMail" dir="ltr"></span></div>
   </form>
   <div class="co-marquee" id="coMarquee" aria-label="الشركات">
     <div class="co-track">
@@ -2761,8 +2769,10 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.220';
-  var BUILD_AT = '2026-12-31 15:12';
+  var BUILD = '2026-12-30.221';
+  var BUILD_AT = '2026-12-31 16:01';
+  /* بريد الدعم الرسمي: هو البريد اللي بيظهر للمستخدم في رسالة «ليس لديك صلاحية» */
+  var SUPPORT_EMAIL = 'Eslatech.Support@gmail.com';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3714,6 +3724,7 @@
     loginPass: ['كلمة المرور', 'Password'],
     loginBtn: ['دخول', 'Sign In'],
     loginForgot: ['نسيت كلمة المرور؟', 'Forgot Password?'],
+    loginSupport: ['للدعم:', 'Support:'],
     signingIn: ['جارٍ تسجيل الدخول…', 'Signing In…'],
     loginMissing: ['اكتب البريد الإلكتروني وكلمة المرور.', 'Enter Your Email And Password.'],
     loginNeedEmail: ['اكتب البريد الإلكتروني أولاً لإرسال رابط إعادة التعيين.', 'Enter Your Email First So We Can Send The Reset Link.'],
@@ -16647,6 +16658,8 @@
     }
     $('loginForm').addEventListener('submit', function (e) { e.preventDefault(); doSignIn(); });
     $('loginReset').addEventListener('click', doReset);
+    var loginMailEl = $('loginSupportMail');
+    if (loginMailEl) loginMailEl.textContent = SUPPORT_EMAIL;
     var db = $('loginDemo');
     if (db) db.addEventListener('click', startDemo);
     $('loginLang').addEventListener('click', function () {
@@ -16922,14 +16935,9 @@
     if (!panel) return;
     var box = el('div', 'card sec-lock');
     box.appendChild(el('div', 'set-note', T('secNoPerms')));
-    var mail = '';
-    try {
-      (membersList || []).forEach(function (m) { if (!mail && m && str(m.role) === 'owner' && str(m.email)) mail = str(m.email); });
-    } catch (e) { /* ignore */ }
-    if (!mail) mail = 'eslam.naser.it@gmail.com';
     var a = document.createElement('div');
     a.className = 'sec-lock-mail';
-    a.textContent = mail;
+    a.textContent = SUPPORT_EMAIL;
     box.appendChild(a);
     panel.insertBefore(box, panel.firstChild);
     panel.classList.add('sec-locked');
