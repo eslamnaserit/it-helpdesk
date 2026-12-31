@@ -2672,8 +2672,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.209';
-  var BUILD_AT = '2026-12-31 11:35';
+  var BUILD = '2026-12-30.210';
+  var BUILD_AT = '2026-12-31 11:45';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2987,17 +2987,50 @@
     }
     return str(rec.company);
   }
+  /* كل الصور اللي بتعرف بيها الشركة: النص، الكود، وصف السجل بأي اسم من أسمائه */
+  function coIdentity(x) {
+    var out = [];
+    var n = norm(x);
+    if (!n) return out;
+    out.push('n:' + n);
+    var k = coKeyNoList(x);
+    if (k) out.push('k:' + k);
+    var key = coNameKey(x);
+    var mp = CO_NAME_MAP[key];
+    if (mp && mp.id) out.push('k:' + mp.id);
+    var l = [];
+    try { l = coList(); } catch (e) { l = []; }
+    for (var i = 0; i < l.length; i++) {
+      var rn = coNameKey(l[i].name), re = coNameKey(l[i].nameEn), ra = coNameKey(l[i].nameAr);
+      if (key === rn || (re && key === re) || (ra && key === ra)) { out.push('r:' + str(l[i].id)); break; }
+    }
+    return out;
+  }
+  var SCOPE_CO_KEYS = null, SCOPE_CO_SRC = '';
+  /* هل الشركة دي من شركات الحساب؟ بنفس مطابقة أسماء الشركات (كود/عربي/إنجليزي) */
+  function scopeCoMatch(co) {
+    if (!co) return false;
+    if (!MY_COMPANIES || !MY_COMPANIES.length) return false;
+    var src = MY_COMPANIES.join('\u0001');
+    if (!SCOPE_CO_KEYS || SCOPE_CO_SRC !== src) {
+      var all = [];
+      for (var j = 0; j < MY_COMPANIES.length; j++) all = all.concat(coIdentity(MY_COMPANIES[j]));
+      SCOPE_CO_KEYS = all;
+      SCOPE_CO_SRC = src;
+    }
+    var ids = coIdentity(co);
+    for (var a = 0; a < ids.length; a++) {
+      if (SCOPE_CO_KEYS.indexOf(ids[a]) >= 0) return true;
+    }
+    return false;
+  }
   function inScope(key, rec) {
     if (isOwnerScope()) return true;
     var co = scopeCompanyOf(key, rec);
     if (co === '\u0000') return false;
     /* سجل بلا شركة يظهر للمالك فقط */
     if (!co) return false;
-    var c = norm(co);
-    for (var i = 0; i < MY_COMPANIES.length; i++) {
-      if (norm(MY_COMPANIES[i]) === c) return true;
-    }
-    return false;
+    return scopeCoMatch(co);
   }
   function scopeList(key, arr) {
     if (!SCOPED[key] || !Array.isArray(arr) || isOwnerScope()) return arr;
