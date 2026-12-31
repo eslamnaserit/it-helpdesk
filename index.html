@@ -2672,8 +2672,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.207';
-  var BUILD_AT = '2026-12-31 10:20';
+  var BUILD = '2026-12-30.209';
+  var BUILD_AT = '2026-12-31 11:35';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -2789,7 +2789,7 @@
       if (out.some(function (x) { return coSame(x, t); })) return;
       out.push(t);
     }
-    allCompanyNames().forEach(add);
+    accountCompanies().forEach(add);
     uniqSorted(vals || []).forEach(add);
     return scopeCompanies(out);
   }
@@ -4833,7 +4833,7 @@
     if (key === 'itype') return INVENTORY_TYPES;
     if (key === 'cstatus') return STATUS_BASE;
     if (key === 'istatus') return INV_STATUS_BASE;
-    if (key === 'ccompany' || key === 'icompany' || key === 'tcompany') return allCompanyNames();
+    if (key === 'ccompany' || key === 'icompany' || key === 'tcompany') return accountCompanies();
     return [];
   }
   function typeGroupOf(key) {
@@ -4899,6 +4899,13 @@
         seenCo.push(v);
         return true;
       });
+      /* الحساب المحدود يشوف شركاته هو بس في خانة الشركة، والمالك يشوف الكل */
+      if (!isOwnerScope()) {
+        var mineCos = accountCompanies();
+        out = out.filter(function (v) {
+          return mineCos.some(function (x) { return coSame(x, v) || norm(x) === norm(v); });
+        });
+      }
     }
     if (!base.length) {
       out.sort(function (a, b) { return a.localeCompare(b, LANG === 'ar' ? 'ar' : 'en'); });
@@ -7268,6 +7275,11 @@
     coSaveList(l);
   }
 
+  /* المصدر الوحيد لشركات الحساب: المالك كل الشركات، والحساب المحدود شركاته بس */
+  function accountCompanies() {
+    if (isOwnerScope()) return allCompanyNames();
+    return (MY_COMPANIES || []).slice();
+  }
   function allCompanyNames() {
     var out = [];
     function push(nm) {
