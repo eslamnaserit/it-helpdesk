@@ -1636,7 +1636,12 @@
       <div class="card" id="pkgCard" hidden>
         <h2 id="pkgFormTitle" data-i18n="pkgFormAdd">باقة إنترنت جديدة</h2>
         <form id="pkgForm" novalidate autocomplete="off">
-          <input type="hidden" id="pkgCompany">
+          <div class="pur-grid3">
+            <div class="field">
+              <label for="pkgCompany" data-i18n="pkgCompanyLbl">الشركة</label>
+              <select id="pkgCompany" dir="rtl"></select>
+            </div>
+          </div>
           <div class="pur-grid3">
             <div class="field">
               <label for="pkgNumber" data-i18n="pkgNumber">الرقم</label>
@@ -2672,8 +2677,8 @@
      مفاتيح التخزين المحلي
      ============================================================ */
   /* رقم النسخة: بيتغيّر مع كل تحديث وبيبان آخر الصفحة، وبيستخدم للتحديث التلقائي */
-  var BUILD = '2026-12-30.213';
-  var BUILD_AT = '2026-12-31 12:38';
+  var BUILD = '2026-12-30.215';
+  var BUILD_AT = '2026-12-31 12:56';
 
   var KEY_T = 'it_helpdesk_tickets_v1';
   var KEY_S = 'it_helpdesk_solutions_v1';
@@ -3673,6 +3678,14 @@
     exportAllHint: ['ينزّل بيانات الشركة المختارة في ملف Excel واحد، فيه شيت لكل قسم.', 'Downloads The Selected Company Into One Excel File, With A Sheet Per Section.'],
     exportDone: ['جارٍ تنزيل ملف البيانات.', 'The Data File Is Downloading.'],
     exportCompanyLbl: ['الشركة المطلوب تصديرها', 'Company To Export'],
+    backupSection: ['النسخة الاحتياطية', 'Backup'],
+    backupCompanyBtn: ['تنزيل نسخة احتياطية للشركة', 'Download Company Backup'],
+    backupCompanyHint: ['ملف JSON فيه كل بيانات الشركة: السجلات، عهد الشركة المطبوعة وأرشيفها، صور العهد الموقّعة، وسجل الشركة مع الحسابات وصلاحياتها.', 'A JSON File With All Of The Company Data: Records, Printed Custody And Its Archive, Signed Custody Images, And The Company Row With Its Accounts And Permissions.'],
+    backupFullBtn: ['تصدير نسخة احتياطية كاملة', 'Export Full Backup'],
+    backupDone: ['تم تنزيل النسخة الاحتياطية.', 'Backup Downloaded.'],
+    backupNoCompany: ['اختر شركة أولاً.', 'Choose A Company First.'],
+    backupNotYours: ['الشركة دي مش من شركات حسابك.', 'This Company Is Not On Your Account.'],
+    backupPickCompany: ['الشركة المطلوب أخذ نسخة لها', 'Company To Back Up'],
     exportPickCompany: ['اختر شركة أولًا.', 'Choose A Company First.'],
     exportNoData: ['لا توجد بيانات لهذه الشركة.', 'There Is No Data For This Company.'],
     btnImport: ['استيراد نسخة احتياطية', 'Import Backup'],
@@ -3969,6 +3982,8 @@
     pkgFormEdit: ['تعديل الباقة', 'Edit Package'],
     pkgSubmitAdd: ['حفظ الباقة', 'Save Package'],
     pkgSubmitSave: ['حفظ التعديل', 'Save Changes'],
+    pkgCompanyLbl: ['الشركة', 'Company'],
+    pkgCompanyFixed: ['الشركة ثابتة على شركات حسابك.', 'The Company Is Fixed To Your Account Companies.'],
     pkgNumber: ['الرقم', 'Number'],
     pkgName: ['الباقة', 'Package'],
     pkgPrice: ['السعر', 'Price'],
@@ -7057,6 +7072,30 @@
       photoRow.appendChild(coField);
     }
     wrap.appendChild(photoRow);
+    /* النسخة الاحتياطية: متاحة لكل حساب، وبشركاته هو بس */
+    var bkCos = accountCompanies();
+    if (bkCos.length) {
+      var bk = el('div', 'prof-backup');
+      bk.appendChild(el('div', 'acc-form-label', T('backupSection')));
+      var bkSel = document.createElement('select');
+      bkSel.className = 'auth-input';
+      bkSel.id = 'profBackupCo';
+      bkSel.dir = 'rtl';
+      bkCos.forEach(function (nm) {
+        var op = document.createElement('option');
+        op.value = str(nm);
+        op.textContent = coLabel(nm);
+        bkSel.appendChild(op);
+      });
+      bk.appendChild(bkSel);
+      var bkBtn = el('button', 'btn primary', T('backupCompanyBtn'));
+      bkBtn.type = 'button';
+      bkBtn.id = 'btnProfCoBackup';
+      bkBtn.addEventListener('click', function () { exportCompanyBackup(bkSel.value); });
+      bk.appendChild(bkBtn);
+      bk.appendChild(el('div', 'hint', T('backupCompanyHint')));
+      wrap.appendChild(bk);
+    }
 
     var mailField = el('div', 'field');
     var mailLab = document.createElement('label');
@@ -8728,6 +8767,13 @@
     wrap.appendChild(expAll);
     wrap.appendChild(el('div', 'hint', T('exportAllHint')));
     moved++;
+    /* نسخة احتياطية لشركة واحدة (نفس الشركة المختارة فوق) */
+    var expCoBackup = el('button', 'btn', T('backupCompanyBtn'));
+    expCoBackup.type = 'button';
+    expCoBackup.id = 'btnExportCoBackup';
+    expCoBackup.addEventListener('click', function () { exportCompanyBackup(coSel.value); });
+    wrap.appendChild(expCoBackup);
+    wrap.appendChild(el('div', 'hint', T('backupCompanyHint')));
     var adminTools = !!(!DEMO_MODE && sbUser && SB_CONFIG && SB_CONFIG.adminUserId && sbUser.id === SB_CONFIG.adminUserId);
     ['btnExport', 'btnImport', 'btnLocalImport'].forEach(function (id) {
       var b = $(id);
@@ -14941,6 +14987,32 @@
       b.title = T(shown ? 'pkgHide' : 'pkgShow');
     });
   }
+  /* شركات الباقة: المالك كل الشركات، والحساب المحدود شركاته (واحدة = ثابتة) */
+  function pkgFillCompanySelect(selected) {
+    var sel = $('pkgCompany');
+    if (!sel) return;
+    var cos = accountCompanies().slice();
+    var cur = str(selected || sel.value || pkgCo || '').trim();
+    var keep = '';
+    if (cur) { for (var i = 0; i < cos.length; i++) { if (coMatchTo(cos[i], cur)) { keep = str(cos[i]); break; } } }
+    sel.textContent = '';
+    if (!cos.length) {
+      var none = document.createElement('option');
+      none.value = '';
+      none.textContent = '\u2014';
+      sel.appendChild(none);
+      sel.disabled = true;
+      return;
+    }
+    cos.forEach(function (nm) {
+      var op = document.createElement('option');
+      op.value = str(nm);
+      op.textContent = coLabel(nm);
+      sel.appendChild(op);
+    });
+    sel.value = keep || str(cos[0]);
+    sel.disabled = !isOwnerScope() && cos.length < 2;
+  }
   function resetPkgForm() {
     editingPkgId = null;
     ['pkgNumber', 'pkgName', 'pkgPrice', 'pkgIsp', 'pkgLocation', 'pkgAppUser', 'pkgAppPass', 'pkgRouterUser', 'pkgRouterPass', 'pkgWifiUser', 'pkgWifiPass', 'pkgDetails'].forEach(function (id) {
@@ -14948,7 +15020,7 @@
     });
     ['pkgAppPass', 'pkgRouterPass', 'pkgWifiPass'].forEach(function (id) { if ($(id)) $(id).type = 'password'; });
     pkgPassPaint();
-    if ($('pkgCompany')) $('pkgCompany').value = pkgCo || '';
+    pkgFillCompanySelect(pkgCo || '');
     if ($('pkgRenew')) $('pkgRenew').value = '';
     dateSegSet('pkgRenew', '');
     if ($('pkgError')) $('pkgError').textContent = '';
@@ -14963,7 +15035,7 @@
     if (!rec) return;
     editingPkgId = id;
     pkgCo = str(rec.company) || pkgCo;
-    if ($('pkgCompany')) $('pkgCompany').value = pkgCo;
+    pkgFillCompanySelect(pkgCo);
     $('pkgNumber').value = rec.number || '';
     $('pkgName').value = rec.name || '';
     $('pkgPrice').value = rec.price || '';
@@ -14994,7 +15066,7 @@
     if (!nm) { $('pkgError').textContent = T('pkgErrName'); $('pkgName').focus(); return; }
     var data = {
       id: editingPkgId || genId(),
-      company: pkgCo || str($('pkgCompany').value).trim(),
+      company: str($('pkgCompany') && $('pkgCompany').value).trim() || pkgCo,
       number: str($('pkgNumber').value).trim(),
       name: nm,
       price: str($('pkgPrice').value).trim(),
@@ -15079,7 +15151,7 @@
     if ($('pkgGridCard')) $('pkgGridCard').hidden = true;
     if ($('pkgCoView')) $('pkgCoView').hidden = false;
     if ($('pkgCoTitle')) $('pkgCoTitle').textContent = T('tabPackages') + ' — ' + pkgCo;
-    if ($('pkgCompany')) $('pkgCompany').value = pkgCo;
+    pkgFillCompanySelect(pkgCo);
     renderPackages();
   }
   function renderPackages() {
@@ -15302,27 +15374,154 @@
   }
 
   /* ---------- النسخ الاحتياطي ---------- */
+  /* ============================================================
+     النسخ الاحتياطية: نسخة كاملة للمالك، ونسخة لكل شركة
+     ============================================================ */
+  function coRawRows() {
+    var l = readKey(KEY_CPRINT_CO);
+    return Array.isArray(l) ? l : [];
+  }
+  /* مطابقة سجل شركة معينة بكل صور اسم الشركة (كود/عربي/إنجليزي) */
+  function coMatchTo(recCo, co) {
+    if (!str(recCo) || !str(co)) return false;
+    var a = coIdentity(recCo), b = coIdentity(co);
+    for (var i = 0; i < a.length; i++) { if (b.indexOf(a[i]) >= 0) return true; }
+    return false;
+  }
+  function pickByCompany(key, arr, co) {
+    return (Array.isArray(arr) ? arr : []).filter(function (r) { return coMatchTo(scopeCompanyOf(key, r), co); });
+  }
+  function backupHead(kind, co) {
+    var head = {
+      app: 'it_helpdesk',
+      kind: kind,
+      version: BUILD,
+      versionAt: BUILD_AT,
+      exportedAt: new Date().toISOString(),
+      exportedBy: (sbUser && sbUser.email) ? str(sbUser.email) : ''
+    };
+    if (kind === 'company') head.company = str(co);
+    return head;
+  }
+  /* المالك: لو قائمة الحسابات لسه مش محمّلة، بنحمّلها قبل النسخة */
+  function loadMembersForBackup(cb) {
+    if (!isOwnerScope() || (Array.isArray(membersList) && membersList.length) || !sb || !sbUser) { cb(); return; }
+    sb.from('app_members').select('user_id,email,display_name,role,companies,tabs,perms,username').eq('workspace_id', WORKSPACE_ID).then(function (res) {
+      if (res && !res.error && Array.isArray(res.data)) membersList = res.data;
+      cb();
+    }, function () { cb(); });
+  }
+  function accountsForBackup(co) {
+    var out = [];
+    var rows = Array.isArray(membersList) ? membersList : [];
+    if (isOwnerScope()) {
+      rows.forEach(function (m) {
+        if (!m) return;
+        if (co && !(Array.isArray(m.companies) ? m.companies : []).some(function (x) { return coMatchTo(x, co); })) return;
+        out.push({
+          email: str(m.email), display_name: str(m.display_name), role: str(m.role),
+          companies: Array.isArray(m.companies) ? m.companies.slice() : [],
+          tabs: Array.isArray(m.tabs) ? m.tabs.slice() : [],
+          perms: (m.perms && typeof m.perms === 'object') ? m.perms : {},
+          username: str(m.username)
+        });
+      });
+      return out;
+    }
+    /* الحساب المحدود: صف حسابه هو بس، مش حسابات غيره */
+    var me = myMember || {};
+    out.push({
+      email: str(me.email), display_name: str(me.display_name), role: str(me.role),
+      companies: Array.isArray(me.companies) ? me.companies.slice() : [],
+      tabs: Array.isArray(me.tabs) ? me.tabs.slice() : [],
+      perms: (me.perms && typeof me.perms === 'object') ? me.perms : {},
+      username: str(me.username)
+    });
+    return out;
+  }
+  function printCustodyFor(co) {
+    var all = readObj(KEY_CPRINT_DATA) || {};
+    var arch = [];
+    var l = readKey(KEY_CPRINT_ARCH);
+    if (Array.isArray(l)) arch = l;
+    var seq = readObj(KEY_CPRINT_SEQ) || {};
+    if (!co) return { seq: seq, data: all, archive: arch };
+    var rows = coRawRows();
+    var ids = [];
+    rows.forEach(function (r) {
+      if (r && (coMatchTo(r.name, co) || coMatchTo(r.nameAr, co) || coMatchTo(r.nameEn, co))) ids.push(str(r.id));
+    });
+    var data = {};
+    Object.keys(all).forEach(function (k) { if (ids.indexOf(str(k)) >= 0) data[k] = all[k]; });
+    var archOut = arch.filter(function (r) {
+      if (!r) return false;
+      if (ids.indexOf(str(r.coId)) >= 0) return true;
+      return coMatchTo(r.coName, co);
+    });
+    var seqOut = {};
+    ids.forEach(function (id) { if (seq[id] !== undefined) seqOut[id] = seq[id]; });
+    return { seq: seqOut, data: data, archive: archOut };
+  }
+  function docsForCompany(co) {
+    var docs = Array.isArray(empDocs) ? empDocs : [];
+    if (!co) return docs;
+    var ids = pickByCompany(KEY_E, employees, co).map(function (e) { return str(e.id); });
+    return docs.filter(function (d) { return d && ids.indexOf(str(d.empId)) >= 0; });
+  }
+  function backupBody(co) {
+    var pay = backupHead(co ? 'company' : 'full', co);
+    var pickFn = function (key, arr) { return co ? pickByCompany(key, arr, co) : (Array.isArray(arr) ? arr.slice() : []); };
+    pay.tickets = pickFn(KEY_T, tickets);
+    pay.solutions = pickFn(KEY_S, solutions);
+    pay.employees = pickFn(KEY_E, employees);
+    pay.inventory = pickFn(KEY_I, inventory);
+    pay.stock = pickFn(KEY_ST, stock);
+    pay.suppliers = pickFn(KEY_SUP, suppliers);
+    pay.packages = pickFn(KEY_PKG, packages);
+    pay.purchases = pickFn(KEY_PUR, purchases);
+    pay.maintenance = pickFn(KEY_MT, maintenance);
+    pay.ip = pickFn(KEY_IP, ipDevices);
+    pay.cpanel = pickFn(KEY_CPANEL, cpRecords);
+    pay.rdp = pickFn(KEY_RDP, rdpRecords);
+    pay.activity = (Array.isArray(activityLog) ? activityLog : []).filter(function (e) {
+      return !co || coMatchTo(e && e.co, co);
+    });
+    pay.lists = customLists || {};
+    pay.companies = co ? coRawRows().filter(function (r) {
+      return r && (coMatchTo(r.name, co) || coMatchTo(r.nameAr, co) || coMatchTo(r.nameEn, co));
+    }) : coRawRows();
+    pay.custodyPrint = printCustodyFor(co);
+    pay.docs = docsForCompany(co);
+    pay.accounts = accountsForBackup(co);
+    return pay;
+  }
+  function downloadBackupJson(pay, name) {
+    var json = JSON.stringify(pay, null, 2);
+    downloadBlob(new Blob([json], { type: 'application/json' }), name);
+  }
+  /* النسخة الكاملة: كل الشركات — للمالك فقط */
   function exportBackup() {
     loadDocs(function () {
-      var payload = {
-        app: 'it_helpdesk',
-        version: 7,
-        exportedAt: new Date().toISOString(),
-        tickets: tickets,
-        solutions: solutions,
-        employees: employees,
-        inventory: inventory,
-        stock: stock,
-        suppliers: suppliers,
-        ip: ipDevices,
-        cpanel: cpRecords,
-        rdp: rdpRecords,
-        maintenance: maintenance,
-        lists: customLists,
-        docs: empDocs || []
-      };
-      var json = JSON.stringify(payload, null, 2);
-      downloadBlob(new Blob([json], { type: 'application/json' }), 'helpdesk-backup-' + todayStr() + '.json');
+      loadMembersForBackup(function () {
+        downloadBackupJson(backupBody(null), 'helpdesk-backup-' + todayStr() + '.json');
+        flashNotice('whoAmI', T('backupDone'));
+      });
+    });
+  }
+  /* نسخة شركة واحدة */
+  function exportCompanyBackup(co) {
+    var target = str(co).trim();
+    if (!target) { window.alert(T('backupNoCompany')); return; }
+    if (!isOwnerScope() && !(MY_COMPANIES || []).some(function (x) { return coMatchTo(x, target); })) {
+      window.alert(T('backupNotYours'));
+      return;
+    }
+    loadDocs(function () {
+      loadMembersForBackup(function () {
+        var safeCo = target.replace(/[\\\/:*?"<>|]/g, '-').trim() || 'company';
+        downloadBackupJson(backupBody(target), 'eslam-it-backup-' + safeCo + '-' + todayStr() + '.json');
+        flashNotice('whoAmI', T('backupDone'));
+      });
     });
   }
 
